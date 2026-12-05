@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OROCHIKING - Painel Unificado
 // @namespace    orochiking.painel
-// @version      258.0
+// @version      259.0
 // @description  Painel único (preto/dourado) OROCHIKING. Abre pela bolinha no canto, navega e ativa cada script no lugar certo (com confirmação de 1 clique pra não cair no bloqueio de popup), com monitor de captcha (alerta visual + sonoro contínuo).
 // @match        https://*/game.php*
 // @match        http://*/game.php*
@@ -280,7 +280,7 @@
      rodando — sem depender de adivinhar se o GitHub já propagou.
      No Console (F12) digite:  __ORK_VERSAO__
   ============================================================ */
-  window.__ORK_VERSAO__ = 258;
+  window.__ORK_VERSAO__ = 259;
   try { localStorage.removeItem('Alvos_Muralha'); } catch (e) {} // v83: lista antiga do Farm Hard que só crescia
 
   /* ============================================================
@@ -344,6 +344,16 @@
   })();
 
   var ORK_NOVIDADES = [
+    {
+      id: '2026-12-05-v259',
+      data: '05/12/2026',
+      titulo: '🔬 Pesquisa em segundo plano',
+      itens: [
+        '🔬 A pesquisa das automações <b>N0/N1, N4 e N9</b> agora roda <b>em segundo plano</b> a cada 3 min, <b>sem precisar abrir a tela de Pesquisa</b>.',
+        'Sem conta <b>Premium</b>, ela abre o Ferreiro de cada aldeia por trás e pesquisa do mesmo jeito.',
+        'Você escolhe de quanto em quanto tempo ela pesquisa (seg ou min) no <b>Pesquisar em Massa</b>; nas automações o padrão é <b>a cada 1 min</b>.'
+      ]
+    },
     {
       id: '2026-12-05-v258',
       data: '05/12/2026',
@@ -18752,6 +18762,33 @@
     if (!/[?&]h=/.test(url)) { url += (url.indexOf('?') === -1 ? '?' : '&') + 'h=' + encodeURIComponent(csrf); }
     return url;
   }
+  // v258: SEM CONTA PREMIUM — lista as suas aldeias pelo mapa do mundo e abre o Ferreiro de cada uma (por trás, sem trocar de tela)
+  async function pmMinhasAldeiasSemPremium() {
+    var meu = String((window.game_data && game_data.player && game_data.player.id) || ''), ids = [];
+    try {
+      var r = await fetch('/map/village.txt', { credentials: 'include' }), t = await r.text();
+      t.split('\n').forEach(function (l) { var p = l.split(','); if (p.length >= 5 && p[4] === meu) { ids.push(p[0]); } });
+    } catch (e) {}
+    if (!ids.length && window.game_data && game_data.village) { ids.push(String(game_data.village.id)); }
+    return ids;
+  }
+  async function pmSemPremium(cfg, sel, nivelAlvo, simular, mostrar, res) {
+    res.semPremium = true;
+    var un = Object.keys(sel), ids = await pmMinhasAldeiasSemPremium();
+    res.aldeias = ids.length;
+    if (simular) { res.aPesquisar = 0; mostrar('Sem Premium: pesquisa pelo Ferreiro de cada aldeia (' + ids.length + ') — "Conferir" não se aplica.'); return; }
+    var feitas = 0;
+    for (var i = 0; i < ids.length && !pmParar; i++) {
+      var rp;
+      try { rp = await gerPesquisarAldeia(ids[i], un, function () { return !pmParar; }, nivelAlvo); } catch (e) { res.erro = (e && e.message) || String(e); continue; }
+      rp.pesquisou.forEach(function (u) { res.pesquisou++; res.porUn[u] = (res.porUn[u] || 0) + 1; });
+      if (rp.erro && !rp.pesquisou.length) { res.recusou++; res.ultimoErro = rp.erro; }
+      feitas++;
+      mostrar('Sem Premium — Ferreiro ' + (i + 1) + '/' + ids.length + ' — ' + res.pesquisou + ' pesquisa(s) mandada(s)', (i + 1) / ids.length);
+      var a = Math.max(0.2, +cfg.eMin || 0.5), z = Math.max(a, +cfg.eMax || 1.2);
+      await gerEsperar(gerEntre(Math.round(a * 1000), Math.round(z * 1000)));
+    }
+  }
   async function pmExecutar(cfg, simular, mostrar) { var _rpv = await orkFilaEntrar('Pesquisa', simular); try { return await pmExecutarInterno(cfg, simular, mostrar); } finally { _rpv(); } }
   async function pmExecutarInterno(cfg, simular, mostrar) {
     pmRodando = true; pmParar = false;
@@ -18780,6 +18817,10 @@
           cont[b.est]++;
           return b.est === 'pode' && (b.nivel === null || b.nivel < nivelAlvo);
         });
+        if (!lido.bolas.length && !pmParar) { // v258: sem Premium a tela de Pesquisa em massa não existe — pesquisa pelo Ferreiro de cada aldeia
+          await pmSemPremium(cfg, sel, nivelAlvo, simular, mostrar, res);
+          break;
+        }
         res.aldeias = Object.keys(lido.bolas.reduce(function (a, b) { a[b.vid] = 1; return a; }, {})).length;
         res.cont = cont;
         if (simular) { res.aPesquisar = alvo.length; alvo.forEach(function (b) { res.porUn[b.u] = (res.porUn[b.u] || 0) + 1; }); break; }
@@ -18831,7 +18872,9 @@
               '<span id="ork-pm-tipo" style="color:#888">detectando ferreiro...</span></div>' +
             '<div style="display:flex;gap:6px;align-items:center;font-size:10.5px;color:#bbb;margin-top:5px"><span data-dica="Pausa entre um pedido de pesquisa e o próximo, sorteada entre o mínimo e o máximo. Menor = mais rápido, maior = mais seguro contra captcha.">Entre pesquisas (seg)</span>' +
               '<input id="ork-pm-emin" type="number" step="0.1" min="0.2" value="' + c.eMin + '" style="width:46px;' + inp + ';text-align:center"><span>a</span>' +
-              '<input id="ork-pm-emax" type="number" step="0.1" min="0.2" value="' + c.eMax + '" style="width:46px;' + inp + ';text-align:center"></div></div>' +
+              '<input id="ork-pm-emax" type="number" step="0.1" min="0.2" value="' + c.eMax + '" style="width:46px;' + inp + ';text-align:center"></div>' +
+            '<div style="display:flex;gap:6px;align-items:center;font-size:10.5px;color:#bbb;margin-top:5px"><span data-dica="Só vale nas AUTOMAÇÕES (N0/N1, N4, N9): de quanto em quanto tempo a pesquisa roda sozinha em segundo plano, em qualquer tela do jogo. Padrão: 1 minuto.">Automação: repetir a cada</span>' +
+              '<input id="ork-pm-rep" type="number" min="1" value="' + (c.repetir || 1) + '" style="width:46px;' + inp + ';text-align:center"><select id="ork-pm-repun" style="' + inp + ';padding:3px 4px"><option value="seg"' + (c.repetirUni === 'seg' ? ' selected' : '') + '>seg</option><option value="min"' + (c.repetirUni !== 'seg' ? ' selected' : '') + '>min</option></select></div></div>' +
           '<div style="' + sec + '"><div style="' + stit + '">Tropas (clique pra marcar/desmarcar)</div>' +
             '<div id="ork-pm-uns" style="display:flex;flex-wrap:wrap;gap:4px">' + uns.map(function (u) {
               return '<label class="ork-pm-un" data-u="' + u + '" title="' + gerHtml((typeof NOB_NOME_UN !== 'undefined' && NOB_NOME_UN[u]) || u) + '" style="display:flex;flex-direction:column;align-items:center;gap:2px;width:52px;padding:4px 0;border-radius:7px;cursor:pointer;border:1px solid ' + (marc[u] ? '#FFC400' : '#2c2c2c') + ';background:' + (marc[u] ? '#241f08' : '#111') + '">' +
@@ -18877,7 +18920,8 @@
       n.unidades = [].slice.call(ov.querySelectorAll('.ork-pm-un input:checked')).map(function (i) { return i.getAttribute('data-u'); });
       var mxN = parseInt(v('ork-pm-nivel').max, 10) || 0, nvN = Math.max(1, parseInt(v('ork-pm-nivel').value, 10) || 1); n.nivel = (mxN && nvN >= mxN) ? 0 : nvN; // máximo do mundo = automático (0)
       n.eMin = Math.max(0.2, parseFloat(v('ork-pm-emin').value) || 0.5); n.eMax = Math.max(n.eMin, parseFloat(v('ork-pm-emax').value) || 1.2);
-      delete n.porModelo; // ajustou na mão: vale a sua escolha de tropas
+      n.repetir = Math.max(1, parseInt(v('ork-pm-rep').value, 10) || 1); n.repetirUni = v('ork-pm-repun').value === 'seg' ? 'seg' : 'min';
+      try { var antes = (pmLerCfg().unidades || []).slice().sort().join(','); if (antes !== n.unidades.slice().sort().join(',')) { delete n.porModelo; } } catch (e) { delete n.porModelo; } // mudou as tropas na mão: vale a sua escolha de tropas
       pmGravarCfg(n); return n;
     }
     function mostrar(t, frac) { var s = v('ork-pm-status'); if (s) { s.textContent = t; } if (frac != null && v('ork-pm-barra')) { v('ork-pm-barra').style.width = Math.round(frac * 100) + '%'; } }
@@ -18930,12 +18974,33 @@
       if (fim) { setTimeout(function () { try { b.remove(); } catch (e) {} }, 20000); }
     };
   }
+  // v258: nas AUTOMAÇÕES (N0/N1, N4, N9) a pesquisa roda em segundo plano a cada 3 min, em qualquer tela do jogo (não precisa abrir a Pesquisa)
+  function pmFundoIniciar() {
+    if (window.__ORK_PM_FUNDO__) { return; }
+    window.__ORK_PM_FUNDO__ = true;
+    var K = 'ork_pm_fundo_' + ((window.game_data && game_data.world) || '');
+    function tick() {
+      try {
+        var c = pmLerCfg();
+        if (!c.ativo || !(c.fundo || c.porModelo) || pmRodando || window.__ORK_CAPTCHA_BLOQUEADO__) { return; }
+        var ms = Math.max(10000, (Math.max(1, +c.repetir || 1)) * (c.repetirUni === 'seg' ? 1000 : 60000));
+        var ult = parseInt(localStorage.getItem(K) || '0', 10) || 0;
+        if (Date.now() - ult < ms - 3000) { return; } // outra aba já rodou há pouco / ainda não deu o tempo
+        localStorage.setItem(K, String(Date.now()));
+        pmRetomar(true);
+      } catch (e) {}
+    }
+    setTimeout(tick, gerEntre(15000, 25000));
+    setInterval(tick, 10000);
+  }
   function pmNaTela() { return !!(window.game_data && game_data.screen === 'overview_villages' && (game_data.mode === 'tech' || /[?&]mode=tech\b/.test(location.href))); }
   function crNaTela() { return !!(window.game_data && game_data.screen === 'overview_villages' && (game_data.mode === 'buildings' || /[?&]mode=buildings\b/.test(location.href))); }
-  async function pmRetomar() {
+  async function pmRetomar(forcado) {
     var c = pmLerCfg();
-    if (!c.ativo || !pmNaTela() || pmRodando || !(c.unidades || []).length) { return; }
-    var mostrar = orkAutoTela('pm', '🔬', 'Pesquisar em Massa', function () { var n = pmLerCfg(); n.ativo = false; pmGravarCfg(n); pmParar = true; });
+    if (!c.ativo || (forcado !== true && !pmNaTela()) || pmRodando || !(c.unidades || []).length) { return; }
+    var mostrar = (forcado === true && !pmNaTela())
+      ? function (t) { try { console.log('[OROCHIKING] Pesquisa (fundo): ' + t); } catch (e) {} }  // em segundo plano, sem balão na tela
+      : orkAutoTela('pm', '🔬', 'Pesquisar em Massa', function () { var n = pmLerCfg(); n.ativo = false; pmGravarCfg(n); pmParar = true; });
     mostrar('lendo a pesquisa das aldeias...');
     var r = await pmExecutar(c, false, function (t) { mostrar(t); });
     mostrar(r.erro ? 'erro: ' + r.erro : ('✔ ' + r.pesquisou + ' pesquisa(s) mandada(s)' + (r.recusou ? ', ' + r.recusou + ' recusada(s) (recurso/fila)' : '') + (r.pesquisou || r.recusou ? '' : ' — nada pra pesquisar agora')), true);
@@ -21675,7 +21740,7 @@
     try { var api = window.__OROCHIKING__; if (api && api.cfg) { var live = api.cfg(); for (var k2 in over) { live[k2] = over[k2]; } } } catch (e) {}
   }
   function n0PesqCfg() {
-    var c = pmLerCfg(); c.porModelo = 'n0';
+    var c = pmLerCfg(); c.porModelo = 'n0'; c.fundo = true; c.repetir = 1; c.repetirUni = 'min'; // v259: padrão das automações = a cada 1 min
     var units = (window.game_data && game_data.units && game_data.units.length) ? game_data.units.filter(function (u) { return u !== 'militia' && u !== 'knight' && u !== 'snob'; }) : ['spear', 'sword', 'axe', 'spy', 'light', 'heavy', 'ram', 'catapult'];
     c.ativo = false; c.grupo = '0'; c.nivel = 0; c.unidades = units; c.eMin = 0.5; c.eMax = 1.2;
     return c;
@@ -21729,7 +21794,7 @@
       else if (id === 'rec') { recGravar(n0RecCfg(c.recModo)); recMostrarBolinha(); recRodarCiclo(); }
       else if (id === 'ci') { var ci = ciLer(); ci.ativo = true; ci.proximoEm = 0; ciGravar(ci); ciMostrarBolinha(); ciRodarCiclo(); }
       else if (id === 'coletor') { var api = window.__OROCHIKING__; if (api && api.cfg) { var cc = api.cfg(); cc.ativo = true; cc.repetir = true; try { api.abrir(); } catch (e) {} try { api.iniciar(); } catch (e) {} } }
-      else if (id === 'pesq') { var pm = pmLerCfg(); pm.ativo = true; pmGravarCfg(pm); if (typeof pmNaTela === 'function' && pmNaTela()) { try { pmRetomar(); } catch (e) {} } }
+      else if (id === 'pesq') { var pm = pmLerCfg(); pm.ativo = true; pmGravarCfg(pm); try { setTimeout(function () { pmRetomar(true); }, 4000); } catch (e) {} }
       else if (id === 'cunhar') { n0LigarCunhar(); }
     } catch (e) { console.warn('[OROCHIKING] N0/N1 ligar ' + id, e); }
   }
@@ -21942,7 +22007,7 @@
     try { var api = window.__OROCHIKING__; if (api && api.cfg) { var live = api.cfg(); for (var k2 in over) { live[k2] = over[k2]; } } } catch (e) {}
   }
   function n9PesqCfg() {
-    var c = pmLerCfg(); c.porModelo = 'n9';
+    var c = pmLerCfg(); c.porModelo = 'n9'; c.fundo = true; c.repetir = 1; c.repetirUni = 'min'; // v259: padrão das automações = a cada 1 min
     var todas = ['spear', 'sword', 'axe', 'archer', 'spy', 'light', 'marcher', 'heavy', 'ram', 'catapult'];
     var doMundo = (window.game_data && Array.isArray(game_data.units)) ? game_data.units : null;
     c.ativo = false; c.grupo = '0'; c.nivel = 0; c.unidades = doMundo ? todas.filter(function (u) { return doMundo.indexOf(u) >= 0; }) : todas; c.eMin = 0.5; c.eMax = 0.7;
@@ -22033,7 +22098,7 @@
     if (c.rec) { try { recGravar(n9RecCfg()); recMostrarBolinha(); recRodarCiclo(); } catch (e) {} }
     if (c.ci) { try { var ci = n9CiCfg(); ci.ativo = true; ciGravar(ci); ciMostrarBolinha(); ciRodarCiclo(); } catch (e) {} }
     if (c.coletor) { try { n9ColetorPadrao(); var api = window.__OROCHIKING__; if (api && api.cfg) { var cc = api.cfg(); cc.ativo = true; cc.repetir = true; try { api.abrir(); } catch (e) {} try { api.iniciar(); } catch (e) {} } } catch (e) {} }
-    if (c.pesq) { try { var pm = n9PesqCfg(); pm.ativo = true; pmGravarCfg(pm); if (typeof pmNaTela === 'function' && pmNaTela()) { pmRetomar(); } } catch (e) {} }
+    if (c.pesq) { try { var pm = n9PesqCfg(); pm.ativo = true; pmGravarCfg(pm); setTimeout(function () { pmRetomar(true); }, 4000); } catch (e) {} }
     if (c.cunhar) { try { n9CunharPadrao(); n0LigarCunhar(); } catch (e) {} }
     if (c.noblar) { try { var nb = n9NobCfg(); nb.ativo = true; nobGravar(nb); nobRetomar(); } catch (e) {} }
     if (c.ger) { try { n9GerConfigurar(true); } catch (e) {} }
@@ -22171,7 +22236,7 @@
     try { var api = window.__OROCHIKING__; if (api && api.cfg) { var live = api.cfg(); for (var k2 in over) { live[k2] = over[k2]; } } } catch (e) {}
   }
   function n4PesqCfg() {
-    var c = pmLerCfg(); c.porModelo = 'n4';
+    var c = pmLerCfg(); c.porModelo = 'n4'; c.fundo = true; c.repetir = 1; c.repetirUni = 'min'; // v259: padrão das automações = a cada 1 min
     var todas = ['spear', 'sword', 'axe', 'spy', 'light', 'heavy', 'ram', 'catapult'];
     var doMundo = (window.game_data && Array.isArray(game_data.units)) ? game_data.units : null;
     c.ativo = false; c.grupo = '0'; c.nivel = 0; c.unidades = doMundo ? todas.filter(function (u) { return doMundo.indexOf(u) >= 0; }) : todas; c.eMin = 0.5; c.eMax = 1.2;
@@ -22254,7 +22319,7 @@
     try { clearInterval(n4PesqTimer); } catch (e) {}
     n4PesqTimer = null;
     if (!ligar) { return; }
-    // Pesquisa em Massa a cada 3 min (roda quando a tela de Pesquisa estiver aberta)
+    // Pesquisa em Massa a cada 3 min (v258: o timer de fundo pmFundoIniciar roda em qualquer tela)
     n4PesqTimer = setInterval(function () { try { if (pmNaTela() && !pmRodando) { pmRetomar(); } } catch (e) {} }, 180000);
   }
   function n4Ligar() {
@@ -22265,7 +22330,7 @@
     if (c.rec) { try { recGravar(n4RecCfg()); recMostrarBolinha(); recRodarCiclo(); } catch (e) {} }
     if (c.ci) { try { var ci = n4CiCfg(); ci.ativo = true; ciGravar(ci); ciMostrarBolinha(); ciRodarCiclo(); } catch (e) {} }
     if (c.coletor) { try { n4ColetorPadrao(); var api = window.__OROCHIKING__; if (api && api.cfg) { var cc = api.cfg(); cc.ativo = true; try { api.abrir(); } catch (e) {} try { api.iniciar(); } catch (e) {} } } catch (e) {} }
-    if (c.pesq) { try { var pm = n4PesqCfg(); pm.ativo = true; pmGravarCfg(pm); if (pmNaTela()) { pmRetomar(); } n4PesqAgendar(true); } catch (e) {} }
+    if (c.pesq) { try { var pm = n4PesqCfg(); pm.ativo = true; pmGravarCfg(pm); setTimeout(function () { pmRetomar(true); }, 4000); n4PesqAgendar(true); } catch (e) {} }
     if (c.cunhar) { try { n4CunharPadrao(); n0LigarCunhar(); } catch (e) {} }
     if (c.noblar) { try { var nb = n4NobCfg(); nb.ativo = true; nobGravar(nb); nobRetomar(); } catch (e) {} }
     if (c.ger) { try { n4GerConfigurar(true); } catch (e) {} }
@@ -22338,7 +22403,7 @@
           '<div class="row"><span class="ico">⚔️</span><div class="nm">Atacar / Apoiar <small>desligado · você configura manual (⚙)</small></div><span class="pill" style="opacity:.55;cursor:default">Manual</span><span class="cfg" data-cfg="ataque">⚙</span></div>' +
           '<div class="sec" style="color:#8a8a8a">EXTRAS <small>— rodam junto, espaçados</small></div>' +
           linha('⛏️', 'Coletor Hard', '1 min · raio 550', 'coletor', 'coletor') +
-          linha('🔬', 'Pesquisar em Massa', 'todas as tropas · nível 1 · a cada 3 min', 'pesq', 'pesq') +
+          linha('🔬', 'Pesquisar em Massa', 'todas as tropas · nível automático · a cada 1 min', 'pesq', 'pesq') +
           linha('🪙', 'Cunhagem', 'todas as páginas · guardar 0 · a cada 1:30', 'cunhar', 'cunhar') +
           '<button class="ligar" id="n4-ligar">▶ Ligar N4</button>' +
           '<div class="ft"><button class="parar" id="n4-parar">⏸ Parar tudo</button><button class="fechar" id="n4-fechar">Fechar</button></div>' +
@@ -23480,7 +23545,7 @@
       nome: 'N4 — Automático',
       abrev: 'N4 Automático',
       icone: '⚡',
-      dica: 'Preset automático com a sua setagem: Farm Hard (2x, 4 grupos, 1 aba), Construtor no modelo do GC (fila 5, 1 min), Recrutador (Ataque, Defesa ou Farmar), Coletor Hard, Pesquisa em Massa (a cada 3 min, detecta Ferreiro simples ou de níveis; em níveis, só as tropas do modelo Ataque/Defesa/Farmar), Cunhagem (3 min) e Noblar de bárbaras (4 por bárbara, distância 100, ciclo 22s, produz até 5 na Academia).',
+      dica: 'Preset automático com a sua setagem: Farm Hard (2x, 4 grupos, 1 aba), Construtor no modelo do GC (fila 5, 1 min), Recrutador (Ataque, Defesa ou Farmar), Coletor Hard, Pesquisa em Massa (a cada 1 min, detecta Ferreiro simples ou de níveis; em níveis, só as tropas do modelo Ataque/Defesa/Farmar), Cunhagem (3 min) e Noblar de bárbaras (4 por bárbara, distância 100, ciclo 22s, produz até 5 na Academia).',
       checar: checaN4,
       rodar: rodarN4,
       destino: null
@@ -24624,6 +24689,7 @@
     try { if (nplLer().ativo) { setTimeout(nplRetomar, gerEntre(4500, 6000)); } } catch (e) {}
     try { if (pmLerCfg().ativo && pmNaTela()) { setTimeout(pmRetomar, gerEntre(1200, 2000)); } } catch (e) {}
     try { laRetomar(); } catch (e) {}
+    try { pmFundoIniciar(); } catch (e) {}
     try { if (crLerCfg().ativo && crNaTela()) { setTimeout(crRetomar, gerEntre(1200, 2000)); } } catch (e) {}
     try { if (raLer().ativo) { setTimeout(raRetomar, gerEntre(2000, 3500)); } } catch (e) {}
     try { if (etqLer().ativo) { setTimeout(etqRetomar, gerEntre(2500, 4000)); } } catch (e) {}
