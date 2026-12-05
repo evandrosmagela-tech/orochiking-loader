@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OROCHIKING - Painel Unificado
 // @namespace    orochiking.painel
-// @version      260.0
+// @version      262.0
 // @description  Painel único (preto/dourado) OROCHIKING. Abre pela bolinha no canto, navega e ativa cada script no lugar certo (com confirmação de 1 clique pra não cair no bloqueio de popup), com monitor de captcha (alerta visual + sonoro contínuo).
 // @match        https://*/game.php*
 // @match        http://*/game.php*
@@ -280,7 +280,7 @@
      rodando — sem depender de adivinhar se o GitHub já propagou.
      No Console (F12) digite:  __ORK_VERSAO__
   ============================================================ */
-  window.__ORK_VERSAO__ = 260;
+  window.__ORK_VERSAO__ = 262;
   try { localStorage.removeItem('Alvos_Muralha'); } catch (e) {} // v83: lista antiga do Farm Hard que só crescia
 
   /* ============================================================
@@ -344,6 +344,24 @@
   })();
 
   var ORK_NOVIDADES = [
+    {
+      id: '2026-12-05-v262',
+      data: '05/12/2026',
+      titulo: '🆓 Mais ferramentas sem conta Premium',
+      itens: [
+        '🏛️ <b>Construtor Independente</b> e 🪙 <b>Cunhagem</b> agora funcionam <b>sem conta Premium</b>: listam as suas aldeias pelo mapa do mundo e trabalham aldeia por aldeia, em segundo plano.',
+        'Só entram nesse modo quando a conta <b>não tem Premium ativo</b>; com Premium nada muda. Sem Premium os grupos não valem (vale todas as aldeias).'
+      ]
+    },
+    {
+      id: '2026-12-05-v261',
+      data: '05/12/2026',
+      titulo: '⚔️ Recrutador sem conta Premium',
+      itens: [
+        '⚔️ O <b>Recrutador</b> agora funciona <b>sem conta Premium</b>: sem a lista de aldeias das Visualizações, ele usa as suas aldeias do mapa do mundo e recruta em cada uma, igual.',
+        'Sem Premium os <b>grupos</b> não existem no jogo, então a regra vale pra todas as aldeias. Aldeias recém-conquistadas podem demorar algumas horas pra aparecer no mapa.'
+      ]
+    },
     {
       id: '2026-12-05-v260',
       data: '05/12/2026',
@@ -9762,6 +9780,69 @@
     atualizarStatusCunhar('Academia: nada pra formar/cunhar agora.');
     return false;
   }
+  /* v262: CUNHAGEM SEM PREMIUM (várias aldeias) — sem a cunhagem em massa do jogo, passa por cada aldeia sua em segundo plano:
+     abre a Academia (screen=snob) da aldeia, forma nobre se der e cunha o máximo (respeitando "máx por aldeia" e "guardar"). */
+  var cunharSPRodando = false;
+  async function cunharSemPremiumCiclo() {
+    if (cunharSPRodando) { return; }
+    cunharSPRodando = true;
+    var res = { aldeias: 0, moedas: 0, nobres: 0, falhas: 0 };
+    try {
+      var cfg = lerConfigCunhar(), regras = lerRegrasCunhar(), vs = await orkMinhasAldeiasMapa();
+      for (var i = 0; i < vs.length && lerConfigCunhar().ativo; i++) {
+        while (window.__ORK_CAPTCHA_BLOQUEADO__ || (typeof window.orkFarmCedendo === 'function' && window.orkFarmCedendo())) { await gerEsperar(gerEntre(3000, 5000)); if (!lerConfigCunhar().ativo) { break; } }
+        atualizarStatusCunhar('Cunhagem sem Premium: aldeia ' + (i + 1) + '/' + vs.length);
+        try {
+          var doc = new DOMParser().parseFromString(await (await fetch('/game.php?village=' + vs[i].id + '&screen=snob', { credentials: 'include' })).text(), 'text/html');
+          if (cfg.formarNobres !== false) {
+            var lk = doc.querySelector('a.btn-recruit[href*="action=train"], a[href*="screen=snob"][href*="action=train"]');
+            var tr0 = lk && lk.closest('tr');
+            if (lk && !(tr0 && /n[ãa]o [ée] poss[íi]vel|not possible|no es posible|impossible/i.test(tr0.textContent || ''))) {
+              await gerEsperar(gerEntre(500, 1100));
+              var rn = await fetch(lk.getAttribute('href'), { credentials: 'include' });
+              if (rn.ok) { res.nobres++; doc = new DOMParser().parseFromString(await (await fetch('/game.php?village=' + vs[i].id + '&screen=snob', { credentials: 'include' })).text(), 'text/html'); }
+            }
+          }
+          var form = null;
+          [].slice.call(doc.querySelectorAll('form')).some(function (f) { if (/action=coin/.test(f.getAttribute('action') || '') && f.querySelector('input[name=count], input[type=number], input[type=text]')) { form = f; return true; } return false; });
+          if (form) {
+            var inp = form.querySelector('input[name=count], input[type=number], input[type=text]');
+            var zona = inp.closest('td') || inp.parentElement || form, mm = (zona.textContent || '').match(/\((\d+)\)/) || (form.textContent || '').match(/\((\d+)\)/), max = mm ? parseInt(mm[1], 10) : 0;
+            var alvo = Math.max(0, max - (regras.guardar || 0)); if (regras.max > 0) { alvo = Math.min(alvo, regras.max); }
+            if (alvo > 0) {
+              var body = new URLSearchParams();
+              [].slice.call(form.querySelectorAll('input, select')).forEach(function (el) { if (!el.name || el.type === 'submit' || el.type === 'button') { return; } if ((el.type === 'checkbox' || el.type === 'radio') && !el.checked) { return; } body.append(el.name, el.value); });
+              body.set(inp.name || 'count', String(alvo));
+              await gerEsperar(gerEntre(500, 1100));
+              var act = form.getAttribute('action') || ('/game.php?village=' + vs[i].id + '&screen=snob&action=coin');
+              var rc = await fetch(act, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: body.toString() });
+              if (rc.ok) { res.moedas += alvo; res.aldeias++; } else { res.falhas++; }
+            }
+          }
+        } catch (e) { res.falhas++; }
+        await gerEsperar(gerEntre(700, 1500));
+      }
+    } catch (e) { console.warn('[OROCHIKING] Cunhagem sem Premium:', e); }
+    cunharSPRodando = false;
+    var txt = 'Cunhagem sem Premium: ' + res.moedas + ' moeda(s) em ' + res.aldeias + ' aldeia(s)' + (res.nobres ? ', ' + res.nobres + ' nobre(s) formado(s)' : '') + (res.falhas ? ', ' + res.falhas + ' falha(s)' : '') + '.';
+    atualizarStatusCunhar(txt); console.log('[OROCHIKING] ' + txt);
+  }
+  function cunharFundoIniciar() {
+    if (window.__ORK_CUN_SP__) { return; }
+    window.__ORK_CUN_SP__ = true;
+    var K = 'ork_cunhar_sp_prox_' + ((window.game_data && game_data.world) || '');
+    setInterval(function () {
+      try {
+        var cfg = lerConfigCunhar();
+        if (!cfg.ativo || !orkSemPremium(false) || cunharAldeiaUnica() || cunharSPRodando || window.__ORK_CAPTCHA_BLOQUEADO__) { return; }
+        if (typeof cunhagemPodeAgir === 'function' && !cunhagemPodeAgir()) { return; }
+        var prox = parseInt(localStorage.getItem(K) || '0', 10) || 0;
+        if (Date.now() < prox) { return; }
+        localStorage.setItem(K, String(Date.now() + Math.max(60000, +cfg.intervaloMs || 180000) + gerEntre(3000, 15000)));
+        cunharSemPremiumCiclo();
+      } catch (e) {}
+    }, 10000);
+  }
   function clicarCunhar() {
     // No freio, se o farm está farmando agora, segura — tenta de novo em alguns segundos
     if (!cunhagemPodeAgir()) {
@@ -18059,7 +18140,13 @@
       var lista = [], vistas = {};
       for (var ri = 0; ri < regrasOk.length; ri++) {
         recStatus('lendo o grupo ' + (regrasOk[ri].grupoNome || regrasOk[ri].grupo));
-        var lp = (await balDadosProducao(regrasOk[ri].grupo || '0')).list_production || [];
+        var lp = [];
+        try { lp = (await balDadosProducao(regrasOk[ri].grupo || '0')).list_production || []; } catch (e) { lp = []; }
+        if (!lp.length && orkSemPremium(true)) { // v261: SEM CONTA PREMIUM não existe a lista de aldeias (Visualizações) — usa as suas aldeias do mapa do mundo (grupos não existem sem Premium: vale todas)
+          var idsSP = await pmMinhasAldeiasSemPremium();
+          lp = idsSP.map(function (x) { return { id: x }; });
+          if (lp.length && !res.semPremium) { res.semPremium = true; recLog('sem Premium: usando as ' + lp.length + ' aldeia(s) do mapa do mundo (grupos não valem).'); }
+        }
         lp.forEach(function (v) { if (!vistas[v.id]) { vistas[v.id] = 1; lista.push({ id: v.id, regra: regrasOk[ri] }); } });
         if (ri < regrasOk.length - 1) { await gerEsperar(gerEntre(500, 1100)); }
       }
@@ -18773,15 +18860,7 @@
     return url;
   }
   // v258: SEM CONTA PREMIUM — lista as suas aldeias pelo mapa do mundo e abre o Ferreiro de cada uma (por trás, sem trocar de tela)
-  async function pmMinhasAldeiasSemPremium() {
-    var meu = String((window.game_data && game_data.player && game_data.player.id) || ''), ids = [];
-    try {
-      var r = await fetch('/map/village.txt', { credentials: 'include' }), t = await r.text();
-      t.split('\n').forEach(function (l) { var p = l.split(','); if (p.length >= 5 && p[4] === meu) { ids.push(p[0]); } });
-    } catch (e) {}
-    if (!ids.length && window.game_data && game_data.village) { ids.push(String(game_data.village.id)); }
-    return ids;
-  }
+  async function pmMinhasAldeiasSemPremium() { return (await orkMinhasAldeiasMapa()).map(function (v) { return v.id; }); }
   async function pmSemPremium(cfg, sel, nivelAlvo, simular, mostrar, res) {
     res.semPremium = true;
     var un = Object.keys(sel), ids = await pmMinhasAldeiasSemPremium();
@@ -18827,7 +18906,7 @@
           cont[b.est]++;
           return b.est === 'pode' && (b.nivel === null || b.nivel < nivelAlvo);
         });
-        if (!lido.bolas.length && !pmParar) { // v258: sem Premium a tela de Pesquisa em massa não existe — pesquisa pelo Ferreiro de cada aldeia
+        if (!lido.bolas.length && !pmParar && orkSemPremium(true)) { // v258: sem Premium a tela de Pesquisa em massa não existe — pesquisa pelo Ferreiro de cada aldeia
           await pmSemPremium(cfg, sel, nivelAlvo, simular, mostrar, res);
           break;
         }
@@ -20377,8 +20456,69 @@
     } catch (e) {}
     return v;
   }
+
+  /* ============================================================
+     SEM CONTA PREMIUM (v262) — só entra quando a conta NÃO tem Premium ativo.
+     Sem Premium o jogo não tem as Visualizações (lista de aldeias, Edifícios, Coleta em massa, Cunhagem em massa):
+     as ferramentas listam as suas aldeias pelo mapa do mundo e leem/mandam em cada aldeia, uma a uma.
+  ============================================================ */
+  function orkSemPremium(listaVazia) {
+    var g = window.game_data || {};
+    if (g.player && g.player.premium === false) { return true; }
+    if (g.features && g.features.Premium && g.features.Premium.active === false) { return true; }
+    if (g.player && g.player.premium === true) { return false; }
+    if (g.features && g.features.Premium && g.features.Premium.active === true) { return false; }
+    return !!listaVazia; // não deu pra saber pelo jogo: só considera "sem Premium" se a lista de aldeias vier vazia
+  }
+  async function orkMinhasAldeiasMapa() {
+    var meu = String((window.game_data && game_data.player && game_data.player.id) || ''), out = [];
+    try {
+      var r = await fetch('/map/village.txt', { credentials: 'include' }), t = await r.text();
+      t.split('\n').forEach(function (l) { var p = l.split(','); if (p.length >= 5 && p[4] === meu) { var x = +p[2], y = +p[3]; out.push({ id: String(p[0]), x: x, y: y, coord: x + '|' + y }); } });
+    } catch (e) {}
+    if (!out.length && window.game_data && game_data.village) { out.push({ id: String(game_data.village.id), x: game_data.village.x, y: game_data.village.y, coord: game_data.village.x + '|' + game_data.village.y }); }
+    return out;
+  }
+  // Construtor sem Premium: lê a tela Edifício principal de cada aldeia (níveis, fila, fazenda e armazém)
+  function crLerMainHtml(html, v) {
+    var doc = new DOMParser().parseFromString(html, 'text/html'), niv = {}, naFila = {}, fila = 0;
+    var i = html.search(/BuildingMain\.buildings\s*=\s*\{/);
+    if (i >= 0) {
+      var j = html.indexOf('{', i), d = 0, k = j, str = false, esc = false;
+      for (; k < html.length; k++) {
+        var c = html[k];
+        if (str) { if (esc) { esc = false; } else if (c === '\\') { esc = true; } else if (c === '"') { str = false; } continue; }
+        if (c === '"') { str = true; } else if (c === '{') { d++; } else if (c === '}') { d--; if (d === 0) { break; } }
+      }
+      try { var o = JSON.parse(html.slice(j, k + 1)); Object.keys(o).forEach(function (b) { if (o[b] && o[b].level != null) { niv[b] = parseInt(o[b].level, 10) || 0; } }); } catch (e) {}
+    }
+    if (!Object.keys(niv).length) {
+      doc.querySelectorAll('tr[id^="main_buildrow_"]').forEach(function (tr) { var b = tr.id.replace('main_buildrow_', ''), m = (tr.textContent || '').match(/(\d+)\s*$/m) || (tr.textContent || '').match(/(?:N[ií]vel|Level|Stufe)\s*(\d+)/i); niv[b] = m ? +m[1] : 0; });
+    }
+    doc.querySelectorAll('#buildqueue tr[class*="buildorder_"], tr[class*="buildorder_"]').forEach(function (tr) {
+      var m = (tr.className || '').match(/buildorder_(\w+)/); if (m) { naFila[m[1]] = (naFila[m[1]] || 0) + 1; fila++; }
+    });
+    function num(id) { var e = doc.getElementById(id); return e ? (parseInt(String(e.textContent).replace(/\D/g, ''), 10) || 0) : 0; }
+    var pc = num('pop_current_label'), pm = num('pop_max_label'), cap = num('storage'), mx = Math.max(num('wood'), num('stone'), num('iron'));
+    return { id: v.id, coord: v.coord, niv: niv, naFila: naFila, fila: fila, usoSP: pm > 0 ? pc / pm : 0, armzSP: cap > 0 ? mx / cap : 0 };
+  }
+  async function crLerAldeiasSemPremium(mostrar) {
+    var vs = await orkMinhasAldeiasMapa(), out = [], presentes = {};
+    for (var i = 0; i < vs.length; i++) {
+      if (typeof crParar !== 'undefined' && crParar) { break; }
+      try {
+        var r = await fetch('/game.php?village=' + vs[i].id + '&screen=main', { credentials: 'include' });
+        var a = crLerMainHtml(await r.text(), vs[i]);
+        if (Object.keys(a.niv).length) { Object.keys(a.niv).forEach(function (b) { presentes[b] = 1; }); out.push(a); }
+      } catch (e) {}
+      if (mostrar) { mostrar('sem Premium — lendo aldeia ' + (i + 1) + '/' + vs.length); }
+      await gerEsperar(gerEntre(300, 700));
+    }
+    return { aldeias: out, presentes: presentes, semPremium: true };
+  }
   // lê todas as páginas da tela Edifícios: id da aldeia, nível de cada edifício e o que já está na fila
   async function crLerAldeias(grupo, mostrar) {
+    if (orkSemPremium(false)) { return await crLerAldeiasSemPremium(mostrar); }
     var out = [], vistos = {}, presentes = {};
     var pag = 0;
     await balCarregarTodas(game_data.link_base_pure + 'overview_villages&mode=buildings&group=' + encodeURIComponent(grupo || '0'), function (doc) {
@@ -20402,6 +20542,7 @@
       });
       if (mostrar) { mostrar('lendo página ' + pag + ' — ' + out.length + ' aldeia(s)'); }
     });
+    if (!out.length && orkSemPremium(true)) { return await crLerAldeiasSemPremium(mostrar); }
     return { aldeias: out, presentes: presentes };
   }
   async function crExecutar(cfg, simular, mostrar) {
@@ -20844,8 +20985,8 @@
         ciStatus('lendo o grupo ' + (regras[ri].grupoNome || regras[ri].grupo));
         var lido = await crLerAldeias(regras[ri].grupo);
         var uso = null, armz = {};
-        if (cfg.fazendaPct > 0 || cfg.armazemPct > 0) { try { var dp = await balDadosProducao(regras[ri].grupo); uso = dp.map_farm_usage; (dp.list_production || []).forEach(function (v) { if (v.capacity > 0) { armz[v.coord] = Math.max(v.wood, v.stone, v.iron) / v.capacity; } }); } catch (e) { uso = null; } }
-        lido.aldeias.forEach(function (a) { if (!vistas[a.id]) { vistas[a.id] = 1; todas.push({ a: a, modelo: porId[regras[ri].modelo], uso: uso ? (uso.get(a.coord) || 0) : 0, armz: armz[a.coord] || 0 }); } });
+        if ((cfg.fazendaPct > 0 || cfg.armazemPct > 0) && !lido.semPremium) { try { var dp = await balDadosProducao(regras[ri].grupo); uso = dp.map_farm_usage; (dp.list_production || []).forEach(function (v) { if (v.capacity > 0) { armz[v.coord] = Math.max(v.wood, v.stone, v.iron) / v.capacity; } }); } catch (e) { uso = null; } }
+        lido.aldeias.forEach(function (a) { if (!vistas[a.id]) { vistas[a.id] = 1; todas.push({ a: a, modelo: porId[regras[ri].modelo], uso: a.usoSP != null ? a.usoSP : (uso ? (uso.get(a.coord) || 0) : 0), armz: a.armzSP != null ? a.armzSP : (armz[a.coord] || 0) }); } });
         if (ri < regras.length - 1) { await gerEsperar(gerEntre(500, 1100)); }
       }
       res.aldeias = todas.length;
@@ -24749,6 +24890,7 @@
     try { if (pmLerCfg().ativo && pmNaTela()) { setTimeout(pmRetomar, gerEntre(1200, 2000)); } } catch (e) {}
     try { laRetomar(); } catch (e) {}
     try { pmFundoIniciar(); } catch (e) {}
+    try { cunharFundoIniciar(); } catch (e) {}
     try { if (crLerCfg().ativo && crNaTela()) { setTimeout(crRetomar, gerEntre(1200, 2000)); } } catch (e) {}
     try { if (raLer().ativo) { setTimeout(raRetomar, gerEntre(2000, 3500)); } } catch (e) {}
     try { if (etqLer().ativo) { setTimeout(etqRetomar, gerEntre(2500, 4000)); } } catch (e) {}
