@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OROCHIKING - Painel Unificado
 // @namespace    orochiking.painel
-// @version      259.0
+// @version      260.0
 // @description  Painel único (preto/dourado) OROCHIKING. Abre pela bolinha no canto, navega e ativa cada script no lugar certo (com confirmação de 1 clique pra não cair no bloqueio de popup), com monitor de captcha (alerta visual + sonoro contínuo).
 // @match        https://*/game.php*
 // @match        http://*/game.php*
@@ -280,7 +280,7 @@
      rodando — sem depender de adivinhar se o GitHub já propagou.
      No Console (F12) digite:  __ORK_VERSAO__
   ============================================================ */
-  window.__ORK_VERSAO__ = 259;
+  window.__ORK_VERSAO__ = 260;
   try { localStorage.removeItem('Alvos_Muralha'); } catch (e) {} // v83: lista antiga do Farm Hard que só crescia
 
   /* ============================================================
@@ -344,6 +344,15 @@
   })();
 
   var ORK_NOVIDADES = [
+    {
+      id: '2026-12-05-v260',
+      data: '05/12/2026',
+      titulo: '🔬 Pesquisa: corrigida + bolinha',
+      itens: [
+        '🔧 <b>Corrigido</b>: a Pesquisa em Massa achava que as tropas com bolinha <b>verde</b> já estavam prontas e ficava em "nada pra pesquisar". Agora a bolinha verde também conta como "pode pesquisar" e quem decide é o <b>nível</b> (pesquisa até o nível alvo).',
+        '🔬 Nova <b>bolinha</b> da Pesquisa (como a do Construtor/Recrutador) com a contagem pra próxima rodada. Clique nela pra ver o que aconteceu na última rodada, <b>Rodar agora</b> ou <b>Parar</b>.'
+      ]
+    },
     {
       id: '2026-12-05-v259',
       data: '05/12/2026',
@@ -18737,7 +18746,8 @@
     doc.querySelectorAll('.rtt[id]').forEach(function (el) {
       var mm = (el.id || '').match(/^(\d+)_([a-z]+)$/); if (!mm) { return; }
       var cl = ' ' + (el.className || '') + ' ';
-      var est = /\sbrown\s/.test(cl) ? 'pode' : /\syellow\s/.test(cl) ? 'fila' : /\sgreen\s/.test(cl) ? 'pronta' : /\sgrey\s|\sgray\s/.test(cl) ? 'nao' : 'outro';
+      // v260: no jogo a bolinha VERDE também é "pode pesquisar" (a aldeia nova mostrava 0● verde e o painel achava que já estava pronta). Quem decide é o nível: só pesquisa se nível < alvo.
+      var est = /\sbrown\s|\sgreen\s/.test(cl) ? 'pode' : /\syellow\s/.test(cl) ? 'fila' : /\sgrey\s|\sgray\s|\sred\s/.test(cl) ? 'nao' : 'outro';
       var cel = el.closest('td') || el, nv = (cel.textContent || '').replace(/[^0-9]/g, '');
       bolas.push({ vid: mm[1], u: mm[2], est: est, nivel: nv === '' ? null : +nv });
     });
@@ -18992,9 +19002,52 @@
     }
     setTimeout(tick, gerEntre(15000, 25000));
     setInterval(tick, 10000);
+    setInterval(pmBolinha, 1000); pmBolinha();
   }
   function pmNaTela() { return !!(window.game_data && game_data.screen === 'overview_villages' && (game_data.mode === 'tech' || /[?&]mode=tech\b/.test(location.href))); }
   function crNaTela() { return !!(window.game_data && game_data.screen === 'overview_villages' && (game_data.mode === 'buildings' || /[?&]mode=buildings\b/.test(location.href))); }
+  // v260: bolinha 🔬 (igual às outras ferramentas) com contagem e o que aconteceu na última rodada
+  var PM_ST = window.__ORK_PM_ST__ = window.__ORK_PM_ST__ || { quando: 0, texto: 'ainda não rodou', pesq: 0, rec: 0, aldeias: 0, cont: null, erro: '', modo: '' };
+  function pmIntervaloMs(c) { return Math.max(10000, (Math.max(1, +c.repetir || 1)) * (c.repetirUni === 'seg' ? 1000 : 60000)); }
+  function pmBolinha() {
+    try { if (window.top !== window.self) { return; } } catch (e) { return; }
+    var c = pmLerCfg(), b = document.getElementById('ork-pm-bolinha');
+    if (!c.ativo || !(c.fundo || c.porModelo)) { if (b) { b.remove(); } return; }
+    if (!b) {
+      b = document.createElement('div'); b.id = 'ork-pm-bolinha';
+      b.style.cssText = 'position:fixed;left:10px;bottom:20px;width:54px;height:54px;border-radius:50%;background:linear-gradient(100deg,#e8ac0a,#ffdc63 50%,#e8ac0a);color:#1a1400;border:1px solid rgba(255,196,0,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;box-shadow:0 10px 26px rgba(0,0,0,.5);font-family:"Segoe UI",Arial,sans-serif;z-index:9999996;line-height:1';
+      b.innerHTML = '<span style="font-size:18px">🔬</span><span id="ork-pm-tempo" style="font-size:8.5px;font-weight:800;margin-top:2px">PESQUISA</span>';
+      b.addEventListener('click', pmBolinhaInfo);
+      document.body.appendChild(b);
+    }
+    var el = document.getElementById('ork-pm-tempo'); if (!el) { return; }
+    var t;
+    if (window.__ORK_CAPTCHA_BLOQUEADO__) { t = window.orkTxtPausa ? window.orkTxtPausa('CAPTCHA') : 'CAPTCHA'; }
+    else if (pmRodando) { t = 'PESQ.'; }
+    else {
+      var ult = parseInt(localStorage.getItem('ork_pm_fundo_' + game_data.world) || '0', 10) || 0, sg = Math.max(0, Math.round((ult + pmIntervaloMs(c) - Date.now()) / 1000));
+      t = Math.floor(sg / 60) + ':' + ('0' + (sg % 60)).slice(-2);
+    }
+    if (el.textContent !== t) { el.textContent = t; }
+    b.title = 'Pesquisa em Massa — ' + PM_ST.texto + '\n(clique pra ver detalhes)';
+  }
+  function pmBolinhaInfo() {
+    var velho = document.getElementById('ork-pm-info'); if (velho) { velho.remove(); return; }
+    var c = pmLerCfg(), d = document.createElement('div'); d.id = 'ork-pm-info';
+    d.style.cssText = 'position:fixed;left:72px;bottom:20px;z-index:9999997;background:linear-gradient(160deg,#1a1a1a,#050505);border:1px solid #FFC400;border-radius:12px;padding:10px 12px;color:#eee;font:11.5px "Segoe UI",Arial,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.55);max-width:300px;line-height:1.45';
+    var ct = PM_ST.cont ? ('<br>Bolinhas lidas: <b>' + PM_ST.cont.pode + '</b> podem pesquisar · ' + PM_ST.cont.fila + ' na fila · ' + PM_ST.cont.nao + ' sem recurso/prédio · ' + PM_ST.cont.outro + ' outras') : '';
+    d.innerHTML = '<b style="color:#FFC400">🔬 Pesquisa em Massa (automático)</b><br>' +
+      'Repete a cada <b>' + (c.repetir || 1) + ' ' + (c.repetirUni === 'seg' ? 'seg' : 'min') + '</b> · nível alvo: <b>' + (PM_ST.nivelAlvo || (c.nivel || 'auto')) + '</b>' + (PM_ST.modo ? ' · ' + gerHtml(PM_ST.modo) : '') + '<br>' +
+      'Última rodada: ' + (PM_ST.quando ? new Date(PM_ST.quando).toLocaleTimeString('pt-BR') : '—') + ' — ' + gerHtml(PM_ST.texto) + ct +
+      (PM_ST.erro ? '<br><span style="color:#ff9c9c">⚠ ' + gerHtml(PM_ST.erro) + '</span>' : '') +
+      '<div style="display:flex;gap:6px;margin-top:8px"><button id="ork-pm-i-ag" style="flex:1;background:#FFC400;color:#141200;border:0;border-radius:7px;padding:5px;font-weight:800;cursor:pointer">Rodar agora</button>' +
+      '<button id="ork-pm-i-pa" style="flex:1;background:#2a1010;color:#ff6b6b;border:1px solid #4a1c1c;border-radius:7px;padding:5px;font-weight:800;cursor:pointer">Parar</button>' +
+      '<button id="ork-pm-i-x" style="background:#232323;color:#ddd;border:1px solid #3a3a3a;border-radius:7px;padding:5px 9px;cursor:pointer">✕</button></div>';
+    document.body.appendChild(d);
+    d.querySelector('#ork-pm-i-x').onclick = function () { d.remove(); };
+    d.querySelector('#ork-pm-i-ag').onclick = function () { d.remove(); try { localStorage.setItem('ork_pm_fundo_' + game_data.world, String(Date.now())); } catch (e) {} pmRetomar(true); };
+    d.querySelector('#ork-pm-i-pa').onclick = function () { d.remove(); var n = pmLerCfg(); n.ativo = false; pmGravarCfg(n); pmParar = true; pmBolinha(); };
+  }
   async function pmRetomar(forcado) {
     var c = pmLerCfg();
     if (!c.ativo || (forcado !== true && !pmNaTela()) || pmRodando || !(c.unidades || []).length) { return; }
@@ -19003,6 +19056,12 @@
       : orkAutoTela('pm', '🔬', 'Pesquisar em Massa', function () { var n = pmLerCfg(); n.ativo = false; pmGravarCfg(n); pmParar = true; });
     mostrar('lendo a pesquisa das aldeias...');
     var r = await pmExecutar(c, false, function (t) { mostrar(t); });
+    try {
+      PM_ST.quando = Date.now(); PM_ST.pesq = r.pesquisou; PM_ST.rec = r.recusou; PM_ST.aldeias = r.aldeias || 0; PM_ST.cont = r.cont || null; PM_ST.nivelAlvo = r.nivelAlvo || 0; PM_ST.erro = r.erro || (r.recusou && !r.pesquisou ? ('o jogo recusou: ' + (r.ultimoErro || 'sem recurso/fila cheia')) : '');
+      PM_ST.modo = r.semPremium ? 'sem Premium (Ferreiro aldeia por aldeia)' : 'tela de Pesquisa em massa';
+      PM_ST.texto = r.erro ? 'erro' : (r.pesquisou ? (r.pesquisou + ' pesquisa(s) mandada(s)') : 'nada pra pesquisar agora') + (r.aldeias ? ' em ' + r.aldeias + ' aldeia(s)' : '');
+      pmBolinha();
+    } catch (e) {}
     mostrar(r.erro ? 'erro: ' + r.erro : ('✔ ' + r.pesquisou + ' pesquisa(s) mandada(s)' + (r.recusou ? ', ' + r.recusou + ' recusada(s) (recurso/fila)' : '') + (r.pesquisou || r.recusou ? '' : ' — nada pra pesquisar agora')), true);
   }
   async function crRetomar() {
@@ -22874,7 +22933,7 @@
      O Coletor Hard continua no canto direito. */
   (function bolinhasNoCanto() {
     var IDS = ['ork-painel-bolinha', 'ork-cunhar-bolinha', 'ork-kp-bolinha', 'ork-auto-bolinha', 'ork-bal-bolinha', 'ork-ger-bolinha', 'ork-nob-bolinha',
-      'ork-npl-bolinha', 'ork-fh-bolinha', 'ork-ra-bolinha', 'ork-etq-bolinha', 'ork-snp-bolinha', 'ork-ren-bolinha', 'ork-aa-bolinha', 'ork-col-bolinha', 'ork-mpp-bolinha', 'ork-rec-bolinha', 'ork-ci-bolinha', 'ork-dt-bolinha'];
+      'ork-npl-bolinha', 'ork-fh-bolinha', 'ork-ra-bolinha', 'ork-etq-bolinha', 'ork-snp-bolinha', 'ork-ren-bolinha', 'ork-aa-bolinha', 'ork-col-bolinha', 'ork-mpp-bolinha', 'ork-rec-bolinha', 'ork-ci-bolinha', 'ork-dt-bolinha', 'ork-pm-bolinha'];
     // v110: uma ACIMA da outra no canto esquerdo, já no lugar certo ao aparecer (sem passar pelo meio)
     function arrumar() {
       var y = 20;
