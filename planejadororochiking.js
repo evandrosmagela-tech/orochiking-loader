@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OROCHIKING - Painel Unificado
 // @namespace    orochiking.painel
-// @version      252.0
+// @version      258.0
 // @description  Painel único (preto/dourado) OROCHIKING. Abre pela bolinha no canto, navega e ativa cada script no lugar certo (com confirmação de 1 clique pra não cair no bloqueio de popup), com monitor de captcha (alerta visual + sonoro contínuo).
 // @match        https://*/game.php*
 // @match        http://*/game.php*
@@ -280,7 +280,7 @@
      rodando — sem depender de adivinhar se o GitHub já propagou.
      No Console (F12) digite:  __ORK_VERSAO__
   ============================================================ */
-  window.__ORK_VERSAO__ = 256;
+  window.__ORK_VERSAO__ = 258;
   try { localStorage.removeItem('Alvos_Muralha'); } catch (e) {} // v83: lista antiga do Farm Hard que só crescia
 
   /* ============================================================
@@ -344,6 +344,29 @@
   })();
 
   var ORK_NOVIDADES = [
+    {
+      id: '2026-12-05-v258',
+      data: '05/12/2026',
+      titulo: '🔬 Pesquisa detecta o tipo de Ferreiro',
+      itens: [
+        '🔬 A <b>Pesquisa em Massa</b> das automações <b>N0/N1, N4 e N9</b> agora detecta sozinha o Ferreiro do mundo: <b>simples</b> pesquisa 1 nível; <b>de níveis</b> pesquisa até o máximo (ex.: 3), repetindo as passadas.',
+        '🏛️ <b>N9</b>: Construtor com as mesmas opções da N4 — modelo <b>OROCHI + 9444 CONQUISTADORES</b>, fila 5, a cada <b>44 seg</b>, fazenda ≤ 15%, armazém ≥ 80%, extras desligados.',
+        '🏛️ <b>N4</b>: o Construtor setado agora é igual ao seu: modelo <b>N4 — Modelo Orochi</b> (Todas as aldeias), fila 5, a cada <b>44 seg</b>, fazenda ≤ 15%, armazém ≥ 80%, extras desligados.',
+        '🎯 Nova ferramenta em <b>Farm</b>: <b>Config. Assistente de Saque</b> — com 1 clique abre o Assistente do jogo, põe <b>1 explorador no Modelo A</b>, marca as tropas e liga os filtros certos. Em <b>Ligar N4</b> e <b>Ligar N9</b> ele roda primeiro (a página vai pro Assistente de Saque) e <b>depois</b> liga o resto sozinho.',
+        'Em Ferreiro de níveis, só pesquisa as tropas do modelo do <b>Recrutador</b>: <b>Ataque</b> = bárbaro, explorador, cav. leve, aríete e catapulta; <b>Defesa</b> = lanceiro, espadachim, explorador, cav. leve e aríete; <b>Farmar</b> = lanceiro, explorador e cav. leve. Clique em <b>Setar Configuração</b> de novo pra aplicar.'
+      ]
+    },
+    {
+      id: '2026-12-03-v257',
+      data: '03/12/2026',
+      titulo: '⚡ N4 e N0/N1: mesmo padrão da N9',
+      itens: [
+        '⚔️ <b>Recrutador</b> da <b>N4</b> e da <b>N0/N1</b> agora tem <b>Ataque</b>, <b>Defesa</b> ou <b>Farmar</b>, igual na N9 (Farmar: 8000 lanceiros, 100 exploradores, 3000 cav. leve, a cada 50 seg).',
+        '👑 <b>Noblar da N4</b>: 4 por bárbara, distância 100, escolta 122 lanceiros + 22 cav. leve + 100 bárbaros + 22 cav. pesada, produz até 5 nobres na Academia. Clique em <b>Setar Configuração N4</b> pra aplicar.',
+        '🔻 <b>Noblar — Reduzir regras automaticamente</b> corrigido: agora também reduz o espaçamento (de 1 em 1) quando acha só <b>alguns</b> alvos e sobra nobre em casa; antes só reduzia com zero alvos. Vale pro Noblar avulso e pras automações.',
+        '🏛️ <b>Construtor</b> da <b>N0/N1</b> com as mesmas opções da N4/N9 (fila 5, a cada 1 min, fazenda 15%, armazém 80%). O farm da N0/N1 continua o KeyPress.'
+      ]
+    },
     {
       id: '2026-12-02-v256',
       data: '02/12/2026',
@@ -15118,7 +15141,9 @@
     function add(mud, txt) { var n = JSON.parse(JSON.stringify(niveis.length ? niveis[niveis.length - 1].cfg : base)); for (var k in mud) { n[k] = mud[k]; } niveis.push({ cfg: n, txt: txt }); }
     if (cfg.soBonus) { add({ soBonus: false, priorizarBonus: true }, 'aceita bárbara sem bônus (bônus ainda primeiro)'); }
     if (+cfg.vizMin > 0) { add({ vizMin: 0 }, 'sem priorizar vizinhas'); }
-    var passos = [Math.round(esp * 0.75), Math.round(esp * 0.5), Math.round(esp * 0.25), 1].filter(function (v, i, arr) { return v >= 1 && v < esp && arr.indexOf(v) === i; });
+    var passos = [];
+    if (esp <= 8) { for (var pe = esp - 1; pe >= 1; pe--) { passos.push(pe); } } // v257: espaçamento pequeno cai de 1 em 1 (5 → 4 → 3 → 2 → 1)
+    else { passos = [Math.round(esp * 0.75), Math.round(esp * 0.5), Math.round(esp * 0.25), 1].filter(function (v, i, arr) { return v >= 1 && v < esp && arr.indexOf(v) === i; }); }
     passos.forEach(function (e) { add({ espacamento: e }, 'espaçamento ' + e); });
     if (cfg.espacoMinhas !== false) { add({ espacoMinhas: false }, 'espaçamento sem contar suas aldeias'); }
     return niveis;
@@ -15199,13 +15224,18 @@
       var prog = await nobBuscaProgressiva(cfg, origensBase, raio, distMax, parar);
       var p = prog.plano, busca = prog.busca, relax = '';
       var novosP = function (pp) { return pp.plano.filter(function (x) { return !x.reforco; }).length; };
-      if (cfg.reduzirAuto && !novosP(p) && p.capacidade > 0 && p.vagas > 0) {
+      // v257: reduz também quando acha ALGUNS alvos mas sobra nobre sem bárbara (antes só reduzia com zero alvos e a noblagem ficava curta).
+      // Escolhe o 1º nível que completa a capacidade; se nenhum completar, o que der mais alvos.
+      if (cfg.reduzirAuto && !p.cheio && p.capacidade > 0 && p.vagas > 0) {
         var niveisR = nobNiveisReducao(cfg), raioR = (cfg.continentes && nobLerConts(cfg.continentes).length) ? Infinity : (busca.raioLido || raio);
+        var base0 = novosP(p), melhorN = base0, melhorI = -1;
         for (var nr = 0; nr < niveisR.length; nr++) {
-          var pr = nobPlanejar(niveisR[nr].cfg, origensBase, busca.lista, distMax, raioR);
-          if (novosP(pr)) { p = pr; relax = niveisR.slice(0, nr + 1).map(function (x) { return x.txt; }).join(' → '); break; }
+          var pr = nobPlanejar(niveisR[nr].cfg, origensBase, busca.lista, distMax, raioR), nn = novosP(pr);
+          if (nn > melhorN) { melhorN = nn; melhorI = nr; p = pr; }
+          if (pr.cheio) { break; }
         }
-        nobLog(relax ? '🔻 sem bárbara nas regras normais — reduzi: ' + relax + ' (' + novosP(p) + ' alvo(s)).' : '🔻 sem bárbara mesmo com as regras reduzidas ao mínimo (dentro da Dist. máxima/continentes/pontos).');
+        if (melhorI >= 0) { relax = niveisR.slice(0, melhorI + 1).map(function (x) { return x.txt; }).join(' → '); }
+        nobLog(relax ? '🔻 poucas bárbaras nas regras normais (' + base0 + ') — reduzi: ' + relax + ' (' + novosP(p) + ' alvo(s)).' : (base0 ? '🔻 já usei o máximo possível de alvos (' + base0 + ') — reduzir não achou mais.' : '🔻 sem bárbara mesmo com as regras reduzidas ao mínimo (dentro da Dist. máxima/continentes/pontos).'));
       }
       retorno = { plano: p, busca: busca, aldeias: todas.length, origensLidas: origensBase.length, distMax: distMax, relax: relax };
       if (!simular && !p.plano.length) {
@@ -18727,10 +18757,22 @@
     pmRodando = true; pmParar = false;
     var res = { pesquisou: 0, recusou: 0, passadas: 0, porUn: {}, erro: '' };
     try {
-      var nivelAlvo = Math.max(1, cfg.nivel || 1);
+      // v258: nível 0 = AUTOMÁTICO — detecta o Ferreiro do mundo (simples = 1, de níveis = 3 ou 10) e pesquisa até o máximo
+      var nivelAlvo = cfg.nivel > 0 ? cfg.nivel : Math.max(1, await gerNivelMaxFerreiro());
       var sel = {}; (cfg.unidades || []).forEach(function (u) { sel[u] = 1; });
+      // v258: nas automações, em Ferreiro de NÍVEIS só pesquisa as tropas do modelo do Recrutador (Ataque = ataque, Defesa = defesa, Farmar = farm)
+      if (cfg.porModelo && nivelAlvo > 1) {
+        try {
+          var lerA = cfg.porModelo === 'n4' ? n4Ler : (cfg.porModelo === 'n9' ? n9Ler : n0Ler), aut = lerA();
+          if (aut && aut.rec !== false) {
+            var pesosM = orkRecModelo(aut.recModo === 'def' || aut.recModo === 'farm' ? aut.recModo : (cfg.porModelo === 'n9' && aut.recModo !== 'atk' ? 'farm' : 'atk')).regras[0].pesos;
+            var so = {}; Object.keys(sel).forEach(function (u) { if (pesosM[u] != null) { so[u] = 1; } });
+            if (Object.keys(so).length) { sel = so; }
+          }
+        } catch (e) {}
+      }
       for (var passada = 1; passada <= nivelAlvo && !pmParar; passada++) {
-        res.passadas = passada;
+        res.passadas = passada; res.nivelAlvo = nivelAlvo;
         var lido = await pmLerTudo(cfg.grupo || '0', function (t) { mostrar('Passada ' + passada + '/' + nivelAlvo + ': ' + t); });
         var cont = { pode: 0, fila: 0, pronta: 0, nao: 0, outro: 0 };
         var alvo = lido.bolas.filter(function (b) {
@@ -18784,7 +18826,7 @@
             '<div style="display:flex;gap:4px;align-items:center;margin-bottom:5px"><select id="ork-pm-grupo" style="flex:1;' + inp + '"></select>' +
               '<button type="button" id="ork-pm-lergr" title="Ler os grupos do jogo" style="background:#232323;color:#FFC400;border:1px solid #3a3a3a;border-radius:6px;padding:4px 8px;cursor:pointer;font-weight:700;font-size:10.5px;font-family:inherit">🔄</button></div>' +
             '<div style="display:flex;gap:6px;align-items:center;font-size:10.5px;color:#bbb">' +
-              '<span data-dica="Até que nível pesquisar. Ferreiro simples = 1. Ferreiro de níveis: escolha até onde ir (o máximo do mundo é detectado sozinho).">Pesquisar até o nível</span>' +
+              '<span data-dica="Até que nível pesquisar. Ferreiro simples = 1. Ferreiro de níveis: deixe no máximo e ele pesquisa tudo (o tipo de ferreiro do mundo é detectado sozinho, também nas automações N0/N1, N4 e N9); ou escolha um nível menor.">Pesquisar até o nível</span>' +
               '<input id="ork-pm-nivel" type="number" min="1" value="1" style="width:52px;' + inp + ';text-align:center">' +
               '<span id="ork-pm-tipo" style="color:#888">detectando ferreiro...</span></div>' +
             '<div style="display:flex;gap:6px;align-items:center;font-size:10.5px;color:#bbb;margin-top:5px"><span data-dica="Pausa entre um pedido de pesquisa e o próximo, sorteada entre o mínimo e o máximo. Menor = mais rápido, maior = mais seguro contra captcha.">Entre pesquisas (seg)</span>' +
@@ -18822,7 +18864,7 @@
     gerNivelMaxFerreiro().then(function (mx) {
       var t = v('ork-pm-tipo'); if (!t) { return; }
       t.textContent = mx > 1 ? 'Ferreiro de níveis (máx. ' + mx + ')' : 'Ferreiro simples';
-      var n = v('ork-pm-nivel'); n.max = mx; n.value = Math.min(mx, c.nivel || mx);
+      var n = v('ork-pm-nivel'); n.max = mx; n.value = Math.min(mx, c.nivel || mx); n.title = 'No máximo (' + mx + ') = automático: acompanha o Ferreiro do mundo.';
     }).catch(function () { var t = v('ork-pm-tipo'); if (t) { t.textContent = ''; } });
     v('ork-pm-lergr').addEventListener('click', async function () {
       var b = this; b.disabled = true; b.textContent = '...';
@@ -18833,8 +18875,9 @@
       var n = pmLerCfg();
       n.grupo = v('ork-pm-grupo').value || '0';
       n.unidades = [].slice.call(ov.querySelectorAll('.ork-pm-un input:checked')).map(function (i) { return i.getAttribute('data-u'); });
-      n.nivel = Math.max(1, parseInt(v('ork-pm-nivel').value, 10) || 1);
+      var mxN = parseInt(v('ork-pm-nivel').max, 10) || 0, nvN = Math.max(1, parseInt(v('ork-pm-nivel').value, 10) || 1); n.nivel = (mxN && nvN >= mxN) ? 0 : nvN; // máximo do mundo = automático (0)
       n.eMin = Math.max(0.2, parseFloat(v('ork-pm-emin').value) || 0.5); n.eMax = Math.max(n.eMin, parseFloat(v('ork-pm-emax').value) || 1.2);
+      delete n.porModelo; // ajustou na mão: vale a sua escolha de tropas
       pmGravarCfg(n); return n;
     }
     function mostrar(t, frac) { var s = v('ork-pm-status'); if (s) { s.textContent = t; } if (frac != null && v('ork-pm-barra')) { v('ork-pm-barra').style.width = Math.round(frac * 100) + '%'; } }
@@ -18907,6 +18950,104 @@
   }
   function checaPesqMassa() { return !!(window.game_data && game_data.village && game_data.village.id); }
   function rodarPesqMassa() { pmAbrirModal(); }
+
+  /* ============================================================
+     ASSISTENTE DE SAQUE — CONFIG AUTOMÁTICA (v258)
+     Abre a tela do Assistente de Saque do jogo e deixa como o padrão: Modelo A = 1 explorador (resto 0),
+     tropas da "Disponível" marcadas e os filtros (aldeias que está atacando + perdas parciais) ligados.
+     Clica nos mesmos controles do jogo, então funciona igual a você mexendo na mão.
+  ============================================================ */
+  var LA_PEND = 'ork_la_pendente_' + ((window.game_data && game_data.world) || '');
+  function laNaTela() { return !!(window.game_data && game_data.screen === 'am_farm'); }
+  function laBanner(t, fim) {
+    var b = document.getElementById('ork-la-banner');
+    if (!b) {
+      b = document.createElement('div'); b.id = 'ork-la-banner';
+      b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:9999996;background:linear-gradient(160deg,#1a1a1a,#050505);border:1px solid #FFC400;border-radius:20px;padding:6px 14px;color:#eee;font:11.5px "Segoe UI",Arial,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.55);max-width:90vw';
+      document.body.appendChild(b);
+    }
+    b.innerHTML = '<b style="color:#FFC400">🎯 Assistente de Saque</b> — ' + gerHtml(t);
+    if (fim) { setTimeout(function () { try { b.remove(); } catch (e) {} }, 12000); }
+  }
+  function laAplicar() {
+    return (async function () {
+      var log = { filtros: 0, unidades: 0, modelo: false, erro: '' };
+      try {
+        try { localStorage.removeItem(LA_PEND); } catch (e) {}
+        laBanner('configurando...');
+        // 1) filtros "Últimos saques" (como no print): atacando agora + perdas parciais LIGADOS; os outros desligados
+        var desejo = { all_village_checkbox: false, attacked_checkbox: true, full_losses_checkbox: false, partial_losses_checkbox: true, full_hauls_checkbox: false };
+        for (var id in desejo) {
+          var el = document.getElementById(id);
+          if (el && el.checked !== desejo[id]) { el.click(); log.filtros++; await gerEsperar(gerEntre(1200, 1800)); }
+        }
+        // 2) tropas da tabela "Disponível": todas marcadas
+        var boxes = [].slice.call(document.querySelectorAll('#am_widget_Farm input[type=checkbox]')).filter(function (c) { return !c.closest('#plunder_list_filters') && !c.closest('form'); });
+        for (var i = 0; i < boxes.length; i++) {
+          var c = document.getElementById(boxes[i].id) || boxes[i];
+          if (!c.checked) { c.click(); log.unidades++; await gerEsperar(gerEntre(900, 1400)); }
+        }
+        // 3) Modelo A: 1 explorador, o resto 0 — e Guardar (recarrega a página)
+        var form = document.querySelector('form[action*="action=edit_all"]');
+        var tr = null;
+        if (form) {
+          [].slice.call(form.querySelectorAll('tr')).some(function (t) {
+            var ic = t.previousElementSibling && t.previousElementSibling.querySelector('a.farm_icon_a');
+            if (ic && t.querySelector('input[type="hidden"][name*="template"][name*="[id]"]')) { tr = t; return true; }
+            return false;
+          });
+          if (!tr) { // layout diferente: a 1ª linha com campos de tropa é o Modelo A
+            [].slice.call(form.querySelectorAll('tr')).some(function (t) { if (t.querySelector('input[type="text"][name^="spear"]')) { tr = t; return true; } return false; });
+          }
+        }
+        if (tr) {
+          tr.querySelectorAll('input[type="text"], input[type="number"]').forEach(function (inp) {
+            var u = (inp.name || '').split('[')[0];
+            if (['spear', 'sword', 'axe', 'archer', 'spy', 'light', 'marcher', 'heavy', 'ram', 'catapult', 'knight'].indexOf(u) === -1) { return; }
+            inp.value = u === 'spy' ? '1' : '0';
+            inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true }));
+          });
+          log.modelo = true;
+          laBanner('✔ filtros: ' + log.filtros + ' ajustado(s), tropas marcadas: ' + log.unidades + ' — salvando o Modelo A (1 explorador)...');
+          await gerEsperar(600);
+          var bt = form.querySelector('input[type="submit"], button[type="submit"]');
+          if (bt) { bt.click(); } else { form.submit(); }
+          return log;
+        }
+        log.erro = 'não achei o Modelo A na tela';
+      } catch (e) { log.erro = (e && e.message) || String(e); }
+      laBanner(log.erro ? '⚠ ' + log.erro : '✔ pronto: filtros e tropas ajustados.', true);
+      try { if (localStorage.getItem(LA_DEPOIS)) { laLigarDepois(); } } catch (e) {}
+      return log;
+    })();
+  }
+  // Ligar N4/N9: primeiro acerta o Assistente de Saque (a página recarrega ao Guardar) e DEPOIS liga o resto
+  var LA_DEPOIS = 'ork_la_depois_' + ((window.game_data && game_data.world) || '');
+  function orkLigarComLA(qual) {
+    try { localStorage.setItem(LA_DEPOIS, JSON.stringify({ q: qual, t: Date.now() })); } catch (e) { (qual === 'n4' ? n4Ligar : n9Ligar)(); return; }
+    rodarLA();
+  }
+  function laLigarDepois() {
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(LA_DEPOIS) || 'null'); localStorage.removeItem(LA_DEPOIS); } catch (e) {}
+    if (!d || Date.now() - d.t > 180000) { return; }
+    setTimeout(function () {
+      try { (d.q === 'n4' ? n4Ligar : n9Ligar)(); laBanner('✔ Assistente ajustado — ' + d.q.toUpperCase() + ' ligada.', true); } catch (e) { laBanner('⚠ não consegui ligar a ' + d.q.toUpperCase() + ': ' + ((e && e.message) || e), true); }
+      try { var bx = document.querySelector('.ork-n4-box, .ork-n9-box'); } catch (e) {}
+    }, gerEntre(1800, 2600));
+  }
+  function laRetomar() {
+    try {
+      if (localStorage.getItem(LA_PEND) && laNaTela()) { setTimeout(laAplicar, gerEntre(1200, 1800)); return; }
+      if (localStorage.getItem(LA_DEPOIS)) { laLigarDepois(); }
+    } catch (e) {}
+  }
+  function checaLA() { return !!(window.game_data && game_data.village && game_data.village.id); }
+  function rodarLA() {
+    if (laNaTela()) { laAplicar(); return; }
+    try { localStorage.setItem(LA_PEND, String(Date.now())); } catch (e) {}
+    location.href = '/game.php?village=' + game_data.village.id + '&screen=am_farm';
+  }
 
   /* ============================================================
      RECURSOS PRA ACADEMIA (v100)
@@ -21436,13 +21577,19 @@
   }
   function n0Gravar(c) { try { localStorage.setItem(n0Chave(), JSON.stringify(c)); } catch (e) {} }
   // ---- padrões de fábrica (cravados dos prints) ----
-  function n0RecCfg(modo) {
-    var pesos = modo === 'def'
-      ? { spear: 6000, sword: 3500, spy: 100, light: 2500, ram: 300 }
-      : { axe: 6000, spy: 100, light: 3000, ram: 300, catapult: 50 };
-    return { ativo: true, intervalo: 1, pedidosFila: 2, reserva: { wood: 0, stone: 0, iron: 0 }, porPedido: { barracks: 80, stable: 35, garage: 15 }, proximoEm: 0, ultimo: null,
-      regras: [{ grupo: '0', grupoNome: 'Todas as aldeias', horas: { barracks: 2, stable: 2, garage: 2 }, filaUn: { barracks: 'min', stable: 'min', garage: 'min' }, pesos: pesos }] };
+  // v257: Recrutador com 3 modelos, igual em N0/N1, N4 e N9 — Ataque, Defesa e Farmar (Farm Conquistadores)
+  function orkRecModelo(modo) {
+    if (modo === 'atk' || modo === 'def') {
+      var pesos = modo === 'def'
+        ? { spear: 6000, sword: 3500, spy: 100, light: 2400, ram: 300 }
+        : { axe: 6000, spy: 50, light: 2800, ram: 300, catapult: 80 };
+      return { ativo: true, intervalo: 30, intervaloUni: 'seg', pedidosFila: 5, reserva: { wood: 0, stone: 0, iron: 0 }, porPedido: { barracks: 50, stable: 20, garage: 10 }, proximoEm: 0, ultimo: null,
+        regras: [{ grupo: '0', grupoNome: 'Todas as aldeias', horas: { barracks: 4, stable: 4, garage: 4 }, filaUn: { barracks: 'h', stable: 'h', garage: 'h' }, pesos: pesos }] };
+    }
+    return { ativo: true, intervalo: 50, intervaloUni: 'seg', pedidosFila: 0, reserva: { wood: 0, stone: 0, iron: 0 }, porPedido: { barracks: 0, stable: 0, garage: 0 }, proximoEm: 0, ultimo: null,
+      regras: [{ grupo: '0', grupoNome: 'Todas as aldeias', horas: { barracks: 4, stable: 4, garage: 2 }, filaUn: { barracks: 'h', stable: 'h', garage: 'h' }, pesos: { spear: 8000, spy: 100, light: 3000 } }] };
   }
+  function n0RecCfg(modo) { return orkRecModelo(modo === 'def' ? 'def' : (modo === 'farm' ? 'farm' : 'atk')); }
   function n0KpCfg() {
     return { ativo: true, modelo: 'a', intervaloMs: 8000, proximoEm: 0, origem: (game_data.village && game_data.village.id) || 0, vilas: [], vilaIdx: 0,
       intel: true, intelReserva: true, intelLim: { a: { mur: 0, atk: 1 }, b: { mur: 0, atk: 3 } } };
@@ -21509,6 +21656,12 @@
         c.regras = [{ grupo: '0', grupoNome: 'Todas as aldeias', modelo: esc }];
       }
     } catch (e) {}
+    // v257: mesmas opções do Construtor da N4/N9 — fila 5, a cada 1 min, fazenda 15%, armazém 80%, extras desligados
+    c.fila = 5; c.intervalo = 1; c.intervaloUni = 'min';
+    c.fazendaPct = 15; c.armazemPct = 80;
+    c.desconto20 = false; c.descontoNivel = 10;
+    c.reduzir = false; c.reduzirMin = 60; c.reduzirMax = 3;
+    c.finalizarGratis = false; c.missoes = false; c.recompensas = false;
     c.proximoEm = 0;
     return c;
   }
@@ -21522,9 +21675,9 @@
     try { var api = window.__OROCHIKING__; if (api && api.cfg) { var live = api.cfg(); for (var k2 in over) { live[k2] = over[k2]; } } } catch (e) {}
   }
   function n0PesqCfg() {
-    var c = pmLerCfg();
+    var c = pmLerCfg(); c.porModelo = 'n0';
     var units = (window.game_data && game_data.units && game_data.units.length) ? game_data.units.filter(function (u) { return u !== 'militia' && u !== 'knight' && u !== 'snob'; }) : ['spear', 'sword', 'axe', 'spy', 'light', 'heavy', 'ram', 'catapult'];
-    c.ativo = false; c.grupo = '0'; c.nivel = 1; c.unidades = units; c.eMin = 0.5; c.eMax = 1.2;
+    c.ativo = false; c.grupo = '0'; c.nivel = 0; c.unidades = units; c.eMin = 0.5; c.eMax = 1.2;
     return c;
   }
   // "Setar Configuração Orochi": crava o PADRÃO (dos prints) em TODAS. Se a pessoa salvou a config dela (foto), ela sobrepõe.
@@ -21701,7 +21854,7 @@
 
           '<div class="sec"><span class="n">2</span> RECRUTAR</div>' +
           '<div class="row"><span class="ico">⚔️</span><div class="nm">Recrutador</div>' +
-            '<div class="seg"><span class="' + (c.recModo === 'atk' ? 'sa' : '') + '" data-modo="atk">Ataque</span><span class="' + (c.recModo === 'def' ? 'sd' : '') + '" data-modo="def">Defesa</span></div>' +
+            '<div class="seg"><span class="' + (c.recModo === 'atk' ? 'sa' : '') + '" data-modo="atk">Ataque</span><span class="' + (c.recModo === 'def' ? 'sd' : '') + '" data-modo="def">Defesa</span><span class="' + (c.recModo === 'farm' ? 'sf' : '') + '" data-modo="farm">Farmar</span></div>' +
             '<button class="pill' + (c.rec ? ' on' : '') + '" data-tog="rec">' + (c.rec ? '✓' : 'Off') + '</button><span class="cfg" data-cfg="rec">⚙</span></div>' +
 
           '<div class="sec"><span class="n">3</span> CONSTRUIR</div>' +
@@ -21765,20 +21918,7 @@
     set('fh_muralha_max', ''); set('fh_ritmo_humano', '0'); set('fh_prioriza_rica', '0');
     set('fh_saque_min', '8000'); set('fh_saque_min_on', '0'); set('fh_por_visita', '1'); set('fh_paginas', '1'); set('fh_uma_aba', '1');
   }
-  // v256: 3 modelos do Recrutador na N9 — Farmar N9 (Farm Conquistadores), Ataque e Defesa (mesmos da N4)
-  function n9RecCfg() {
-    var modo = n9Ler().recModo;
-    if (modo === 'atk' || modo === 'def') {
-      var pesos = modo === 'def'
-        ? { spear: 6000, sword: 3500, spy: 100, light: 2400, ram: 300 }
-        : { axe: 6000, spy: 50, light: 2800, ram: 300, catapult: 80 };
-      return { ativo: true, intervalo: 30, intervaloUni: 'seg', pedidosFila: 5, reserva: { wood: 0, stone: 0, iron: 0 }, porPedido: { barracks: 50, stable: 20, garage: 10 }, proximoEm: 0, ultimo: null,
-        regras: [{ grupo: '0', grupoNome: 'Todas as aldeias', horas: { barracks: 4, stable: 4, garage: 4 }, filaUn: { barracks: 'h', stable: 'h', garage: 'h' }, pesos: pesos }] };
-    }
-    // Farmar N9 (exato do print): Lanceiro 8000, Explorador 100, Cav. leve 3000 · fila 4h/4h/2h · sem limite por pedido · a cada 50 seg
-    return { ativo: true, intervalo: 50, intervaloUni: 'seg', pedidosFila: 0, reserva: { wood: 0, stone: 0, iron: 0 }, porPedido: { barracks: 0, stable: 0, garage: 0 }, proximoEm: 0, ultimo: null,
-      regras: [{ grupo: '0', grupoNome: 'Todas as aldeias', horas: { barracks: 4, stable: 4, garage: 2 }, filaUn: { barracks: 'h', stable: 'h', garage: 'h' }, pesos: { spear: 8000, spy: 100, light: 3000 } }] };
-  }
+  function n9RecCfg() { var m = n9Ler().recModo; return orkRecModelo(m === 'atk' || m === 'def' ? m : 'farm'); }
   function n9IdModelo9444() {
     var pr = n0ModelosProntos();
     for (var j = 0; j < pr.length; j++) { if (/9444/.test(pr[j].nome)) { return pr[j].id; } }
@@ -21789,8 +21929,8 @@
     var c = ciLer();
     try { var pr = n0ModelosProntos(); if (pr.length) { c.modelos = pr; c.regras = [{ grupo: '0', grupoNome: 'Todas as aldeias', modelo: n9IdModelo9444() }]; } } catch (e) {}
     // v256: opções exatas do print — fila 5, a cada 1 min, fazenda 10%, armazém 80%, desconto/reduzir/grátis/missões/recompensas desligados
-    c.fila = 5; c.intervalo = 1; c.intervaloUni = 'min'; c.proximoEm = 0;
-    c.fazendaPct = 10; c.armazemPct = 80;
+    c.fila = 5; c.intervalo = 44; c.intervaloUni = 'seg'; c.proximoEm = 0;
+    c.fazendaPct = 15; c.armazemPct = 80;
     c.desconto20 = false; c.descontoNivel = 10;
     c.reduzir = false; c.reduzirMin = 60; c.reduzirMax = 3;
     c.finalizarGratis = false; c.missoes = false; c.recompensas = false;
@@ -21802,10 +21942,10 @@
     try { var api = window.__OROCHIKING__; if (api && api.cfg) { var live = api.cfg(); for (var k2 in over) { live[k2] = over[k2]; } } } catch (e) {}
   }
   function n9PesqCfg() {
-    var c = pmLerCfg();
+    var c = pmLerCfg(); c.porModelo = 'n9';
     var todas = ['spear', 'sword', 'axe', 'archer', 'spy', 'light', 'marcher', 'heavy', 'ram', 'catapult'];
     var doMundo = (window.game_data && Array.isArray(game_data.units)) ? game_data.units : null;
-    c.ativo = false; c.grupo = '0'; c.nivel = 1; c.unidades = doMundo ? todas.filter(function (u) { return doMundo.indexOf(u) >= 0; }) : todas; c.eMin = 0.5; c.eMax = 0.7;
+    c.ativo = false; c.grupo = '0'; c.nivel = 0; c.unidades = doMundo ? todas.filter(function (u) { return doMundo.indexOf(u) >= 0; }) : todas; c.eMin = 0.5; c.eMax = 0.7;
     return c;
   }
   function n9CunharPadrao() {
@@ -21956,7 +22096,7 @@
           '<div class="sec"><span class="n">1</span> FARM</div>' +
           linha('🚜', 'Farm Hard', '2x · 4 grupos · 1 aba', 'farm', 'farm') +
           '<div class="sec"><span class="n">2</span> CONSTRUIR / RECRUTAR</div>' +
-          linha('🏛️', 'Construtor Independente', 'modelo 9444 · fila 5 · a cada 1 min', 'ci', 'ci') +
+          linha('🏛️', 'Construtor Independente', 'modelo 9444 · fila 5 · a cada 44 s', 'ci', 'ci') +
           linha('⚔️', 'Recrutador', 'Farmar N9, Ataque ou Defesa (escolha abaixo)', 'rec', 'rec') + '<div class="row"><span class="ico">🎯</span><div class="nm">Modelo do Recrutador</div><div class="seg" id="n9-rm"><span class="' + (c.recModo === 'atk' ? 'sa' : '') + '" data-rm="atk">Ataque</span><span class="' + (c.recModo === 'def' ? 'sd' : '') + '" data-rm="def">Defesa</span><span class="' + ((c.recModo !== 'atk' && c.recModo !== 'def') ? 'sf' : '') + '" data-rm="farm">Farmar N9</span></div></div>' +
           linha('🧑‍💼', 'Gerente de Conta', 'modelos do jogo (Academia · FARM · Pesquisa) · todas · fila 5 · 1 min', 'ger', 'ger') +
           '<div class="sec"><span class="n">3</span> CONQUISTA</div>' +
@@ -21976,7 +22116,7 @@
       box.querySelector('#n9-x').addEventListener('click', function () { ov.remove(); });
       box.querySelector('#n9-fechar').addEventListener('click', function () { ov.remove(); });
       box.querySelector('#n9-setar').addEventListener('click', function () { var btn = this; try { n9SetarConfig(); } catch (e) {} var s = box.querySelector('#n9-stt'); s.style.color = '#58c47a'; s.textContent = '✔ Configurações setadas pro padrão N9. Agora clique em ▶ Ligar.'; var t0 = btn.innerHTML; btn.innerHTML = '✔ Configurações setadas!'; setTimeout(function () { try { btn.innerHTML = t0; } catch (e) {} }, 1600); });
-      box.querySelector('#n9-ligar').addEventListener('click', function () { n9Ligar(); desenhar(); });
+      box.querySelector('#n9-ligar').addEventListener('click', function () { orkLigarComLA('n9'); });
       box.querySelector('#n9-parar').addEventListener('click', function () { n9PararTudo(); desenhar(); });
       (function () {
         var hd = box.querySelector('#n9-hd'), ox = 0, oy = 0, dragging = false;
@@ -22004,15 +22144,7 @@
     set('fh_muralha_max', ''); set('fh_ritmo_humano', '0'); set('fh_prioriza_rica', '0');
     set('fh_saque_min', '8000'); set('fh_saque_min_on', '0'); set('fh_por_visita', '1'); set('fh_paginas', '1'); set('fh_uma_aba', '1');
   }
-  // v254: modelos EXATOS do Recrutador Hard (ataque e defesa), repetindo a cada 30 seg
-  function n4RecCfg() {
-    var def = n4Ler().recModo === 'def';
-    var pesos = def
-      ? { spear: 6000, sword: 3500, spy: 100, light: 2400, ram: 300 }
-      : { axe: 6000, spy: 50, light: 2800, ram: 300, catapult: 80 };
-    return { ativo: true, intervalo: 30, intervaloUni: 'seg', pedidosFila: 5, reserva: { wood: 0, stone: 0, iron: 0 }, porPedido: { barracks: 50, stable: 20, garage: 10 }, proximoEm: 0, ultimo: null,
-      regras: [{ grupo: '0', grupoNome: 'Todas as aldeias', horas: { barracks: 4, stable: 4, garage: 4 }, filaUn: { barracks: 'min', stable: 'min', garage: 'min' }, pesos: pesos }] };
-  }
+  function n4RecCfg() { var m = n4Ler().recModo; return orkRecModelo(m === 'def' || m === 'farm' ? m : 'atk'); }
   function n4ModeloGC() {
     var cod = ciLerCodigoGerente(N4_MODELO_GC);
     if (!cod || !cod.passos || !cod.passos.length) { return null; }
@@ -22026,7 +22158,7 @@
       if (pr.length) { c.modelos = pr; c.regras = [{ grupo: '0', grupoNome: 'Todas as aldeias', modelo: mod ? mod.id : pr[pr.length - 1].id }]; }
     } catch (e) {}
     // v254: opções do Construtor Independente na N4 (iguais ao print do usuário)
-    c.fila = 5; c.intervalo = 33; c.intervaloUni = 'seg'; c.proximoEm = 0;
+    c.fila = 5; c.intervalo = 44; c.intervaloUni = 'seg'; c.proximoEm = 0;
     c.fazendaPct = 15; c.armazemPct = 80;
     c.desconto20 = false; c.descontoNivel = 10;
     c.reduzir = false; c.reduzirMin = 60; c.reduzirMax = 3;
@@ -22039,10 +22171,10 @@
     try { var api = window.__OROCHIKING__; if (api && api.cfg) { var live = api.cfg(); for (var k2 in over) { live[k2] = over[k2]; } } } catch (e) {}
   }
   function n4PesqCfg() {
-    var c = pmLerCfg();
+    var c = pmLerCfg(); c.porModelo = 'n4';
     var todas = ['spear', 'sword', 'axe', 'spy', 'light', 'heavy', 'ram', 'catapult'];
     var doMundo = (window.game_data && Array.isArray(game_data.units)) ? game_data.units : null;
-    c.ativo = false; c.grupo = '0'; c.nivel = 1; c.unidades = doMundo ? todas.filter(function (u) { return doMundo.indexOf(u) >= 0; }) : todas; c.eMin = 0.5; c.eMax = 1.2;
+    c.ativo = false; c.grupo = '0'; c.nivel = 0; c.unidades = doMundo ? todas.filter(function (u) { return doMundo.indexOf(u) >= 0; }) : todas; c.eMin = 0.5; c.eMax = 1.2;
     return c;
   }
   function n4CunharPadrao() {
@@ -22052,14 +22184,14 @@
   function n4NobCfg() {
     var c = nobLer();
     c.grupo = '0'; c.grupoNome = 'Todas as aldeias';
-    c.espacamento = 4; c.distMax = 30; c.pontosMin = 0; c.pontosMax = 13000;
-    c.priorizarBonus = true; c.soBonus = false; c.espacoMinhas = true; c.reduzirAuto = true; c.vizMin = 2;
+    c.espacamento = 5; c.distMax = 100; c.pontosMin = 0; c.pontosMax = 13000;
+    c.priorizarBonus = true; c.soBonus = false; c.espacoMinhas = true; c.reduzirAuto = true; c.vizMin = 1;
     try { c.bonusTipos = NOB_BONUS.map(function (b) { return b[0]; }); } catch (e) {}
     c.continentes = ''; c.refs = [];
-    c.nobres = 4; c.reforco = 1; c.maxSimult = 0; c.intervaloUni = 'seg'; c.intervaloMin = 22;
-    c.escoltas = [{ u: 'axe', n: 122 }, { u: 'light', n: 22 }, { u: 'heavy', n: 22 }];
+    c.nobres = 4; c.reforco = 0; c.maxSimult = 0; c.intervaloUni = 'seg'; c.intervaloMin = 22;
+    c.escoltas = [{ u: 'spear', n: 122 }, { u: 'light', n: 22 }, { u: 'axe', n: 100 }, { u: 'heavy', n: 22 }];
     c.full = false; c.predio = ''; c.somar = false; c.envioMin = 0.5; c.envioMax = 0.8;
-    c.produzir = true; c.produzirMax = 20; c.produzirRaio = 25; c.produzirAldeias = 1; c.juntarNobres = true; c.prodMin = 0.7; c.prodMax = 1.5;
+    c.produzir = true; c.produzirMax = 5; c.produzirRaio = 25; c.produzirAldeias = 4; c.juntarNobres = true; c.prodMin = 0.7; c.prodMax = 1.5;
     c.retirarApoio = true; c.pesquisar = true; c.recrutarEsp = 10; c.explorarQtd = 10; c.vizinhasMin = 1;
     c.proximoEm = 0;
     return c;
@@ -22190,7 +22322,7 @@
       box.innerHTML =
         '<div class="hd" id="n4-hd"><span>⚡</span><span class="t">N4 — Conquistadores</span><span class="x" id="n4-x">✕</span></div>' +
         '<div class="bd">' +
-          '<div class="inst">⚡ Preset <b>automático</b>: farma, constrói (<b>modelo do GC</b>), recruta (<b>Ataque ou Defesa</b>, a cada 30 s), coleta, pesquisa a cada <b>3 min</b>, cunha a cada <b>1:30</b> e <b>nobla bárbaras sozinho</b>. O <b>Rodar por vez</b> fica <b>desligado</b> (padrão); se quiser, ligue no topo do painel.' +
+          '<div class="inst">⚡ Preset <b>automático</b>: farma, constrói (<b>modelo do GC</b>), recruta (<b>Ataque, Defesa ou Farmar</b>), coleta, pesquisa a cada <b>3 min</b>, cunha a cada <b>1:30</b> e <b>nobla bárbaras sozinho</b>. O <b>Rodar por vez</b> fica <b>desligado</b> (padrão); se quiser, ligue no topo do painel.' +
             '<div class="l2">Ligue com <b>Cavalaria Leve</b> já em casa. Você só resolve o <b>captcha</b> quando aparecer. Dá pra ajustar cada ferramenta no ⚙.</div></div>' +
           '<div style="background:#2a1d05;border:1px solid #e8ac0a;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:11px;line-height:1.45;color:#ffe9a8">⚠️ <b>Deixe 1 aba aberta só para a N4</b>, com ela ligada. <b>Não jogue nessa aba</b>: navegar, clicar e recarregar nela atrapalha as ferramentas e pode cortar um ciclo no meio. Para jogar, abra <b>outra aba</b>.</div>' +
           '<button class="setar" id="n4-setar">⚡ Setar Configuração N4</button>' +
@@ -22198,8 +22330,8 @@
           '<div class="sec"><span class="n">1</span> FARM</div>' +
           linha('🚜', 'Farm Hard', '2x · 4 grupos · 1 aba', 'farm', 'farm') +
           '<div class="sec"><span class="n">2</span> CONSTRUIR / RECRUTAR</div>' +
-          linha('🏛️', 'Construtor Independente', 'modelo N4 · fila 5 · a cada 33 s', 'ci', 'ci') +
-          linha('⚔️', 'Recrutador', 'Ataque ou Defesa (escolha abaixo) · a cada 30 s', 'rec', 'rec') + '<div class="row"><span class="ico">🎯</span><div class="nm">Modelo do Recrutador</div><div class="seg" id="n4-rm"><span class="' + (c.recModo === 'def' ? '' : 'sa') + '" data-rm="atk">Ataque</span><span class="' + (c.recModo === 'def' ? 'sd' : '') + '" data-rm="def">Defesa</span></div></div>' +
+          linha('🏛️', 'Construtor Independente', 'modelo N4 · fila 5 · a cada 44 s', 'ci', 'ci') +
+          linha('⚔️', 'Recrutador', 'Ataque, Defesa ou Farmar (escolha abaixo)', 'rec', 'rec') + '<div class="row"><span class="ico">🎯</span><div class="nm">Modelo do Recrutador</div><div class="seg" id="n4-rm"><span class="' + ((c.recModo === 'def' || c.recModo === 'farm') ? '' : 'sa') + '" data-rm="atk">Ataque</span><span class="' + (c.recModo === 'def' ? 'sd' : '') + '" data-rm="def">Defesa</span><span class="' + (c.recModo === 'farm' ? 'sf' : '') + '" data-rm="farm">Farmar</span></div></div>' +
           linha('🧑‍💼', 'Gerente de Conta', 'modelos do jogo (Academia · FARM · Pesquisa) · todas · fila 5 · 1 min', 'ger', 'ger') +
           '<div class="sec"><span class="n">3</span> CONQUISTA</div>' +
           linha('👑', 'Noblar Automático', 'bárbaras · ciclo 22s', 'noblar', 'noblar') +
@@ -22213,12 +22345,12 @@
           '<div class="stt" id="n4-stt" style="color:' + (c.rodando ? '#58c47a' : '#8a8a8a') + '">' + (c.rodando ? '✔ Rodando · comandos espaçados · deixe esta aba só para a N4' : '⏸ Parado — clique em ▶ Ligar pra começar') + '</div>' +
         '</div>';
       box.querySelectorAll('.pill[data-tog]').forEach(function (b) { var k = b.getAttribute('data-tog'); b.classList.toggle('on', !!c[k]); b.textContent = c[k] ? '✓ Ligado' : 'Desligado'; b.addEventListener('click', function () { var n = n4Ler(); n[k] = !n[k]; n4Gravar(n); desenhar(); }); });
-      box.querySelectorAll('[data-rm]').forEach(function (s) { s.addEventListener('click', function () { var n = n4Ler(); n.recModo = s.getAttribute('data-rm') === 'def' ? 'def' : 'atk'; n4Gravar(n); if (n.rodando && n.rec) { try { recGravar(n4RecCfg()); recRodarCiclo(); } catch (e) {} } desenhar(); }); });
+      box.querySelectorAll('[data-rm]').forEach(function (s) { s.addEventListener('click', function () { var n = n4Ler(); var v4 = s.getAttribute('data-rm'); n.recModo = (v4 === 'def' || v4 === 'farm') ? v4 : 'atk'; n4Gravar(n); if (n.rodando && n.rec) { try { recGravar(n4RecCfg()); recRodarCiclo(); } catch (e) {} } desenhar(); }); });
       box.querySelectorAll('.cfg[data-cfg]').forEach(function (g) { g.addEventListener('click', function () { n4AbrirFerramenta(g.getAttribute('data-cfg')); }); });
       box.querySelector('#n4-x').addEventListener('click', function () { ov.remove(); });
       box.querySelector('#n4-fechar').addEventListener('click', function () { ov.remove(); });
       box.querySelector('#n4-setar').addEventListener('click', function () { var btn = this; try { n4SetarConfig(); } catch (e) {} var s = box.querySelector('#n4-stt'); s.style.color = '#58c47a'; s.textContent = '✔ Configurações setadas pro padrão N4. Agora clique em ▶ Ligar.'; var t0 = btn.innerHTML; btn.innerHTML = '✔ Configurações setadas!'; setTimeout(function () { try { btn.innerHTML = t0; } catch (e) {} }, 1600); });
-      box.querySelector('#n4-ligar').addEventListener('click', function () { n4Ligar(); desenhar(); });
+      box.querySelector('#n4-ligar').addEventListener('click', function () { orkLigarComLA('n4'); });
       box.querySelector('#n4-parar').addEventListener('click', function () { n4PararTudo(); desenhar(); });
       (function () {
         var hd = box.querySelector('#n4-hd'), ox = 0, oy = 0, dragging = false;
@@ -23337,7 +23469,7 @@
       nome: 'N0 / N1 — Automação Orochi',
       abrev: 'N0/N1 Orochi',
       icone: '⚡',
-      dica: 'Liga de uma vez os scripts JÁ PRONTOS que mantêm uma aldeia sozinha: Farm (KeyPress OU Farm Hard — escolha um), Recrutador (Ataque/Defesa), Construtor Independente, Coletor Hard, Pesquisar em Massa e Cunhagem. "Setar Configuração Orochi" carrega o padrão pronto (Recrutador/KeyPress/Farm cravados; o resto pela foto salva); "Ligar" começa a rodar. "📸 Salvar config atual como Orochi" tira uma foto da sua config pra virar o padrão. Ligue depois de pesquisar Cavalaria Leve e ter ~30–50 CL. O Farm não para, só é espaçado (Rodar por vez) pra não bater com os outros. Não altera nenhuma outra ferramenta — só usa as que já existem.',
+      dica: 'Liga de uma vez os scripts JÁ PRONTOS que mantêm uma aldeia sozinha: Farm (KeyPress OU Farm Hard — escolha um), Recrutador (Ataque, Defesa ou Farmar — mesmos modelos da N4/N9), Construtor Independente (fila 5, a cada 1 min, fazenda 15%, armazém 80%), Coletor Hard, Pesquisar em Massa (detecta Ferreiro simples ou de níveis; em níveis, só as tropas do modelo Ataque/Defesa/Farmar) e Cunhagem. "Setar Configuração Orochi" carrega o padrão pronto (Recrutador/KeyPress/Farm cravados; o resto pela foto salva); "Ligar" começa a rodar. "📸 Salvar config atual como Orochi" tira uma foto da sua config pra virar o padrão. Ligue depois de pesquisar Cavalaria Leve e ter ~30–50 CL. O Farm não para, só é espaçado (Rodar por vez) pra não bater com os outros. Não altera nenhuma outra ferramenta — só usa as que já existem.',
       checar: checaN0N1,
       rodar: rodarN0N1,
       destino: null
@@ -23348,7 +23480,7 @@
       nome: 'N4 — Automático',
       abrev: 'N4 Automático',
       icone: '⚡',
-      dica: 'Preset automático com a sua setagem: Farm Hard (2x, 4 grupos, 1 aba), Construtor no modelo do GC (fila 5, 1 min), Recrutador (Ataque ou Defesa), Coletor Hard, Pesquisa em Massa (a cada 3 min), Cunhagem (3 min) e Noblar de bárbaras (ciclo 22s).',
+      dica: 'Preset automático com a sua setagem: Farm Hard (2x, 4 grupos, 1 aba), Construtor no modelo do GC (fila 5, 1 min), Recrutador (Ataque, Defesa ou Farmar), Coletor Hard, Pesquisa em Massa (a cada 3 min, detecta Ferreiro simples ou de níveis; em níveis, só as tropas do modelo Ataque/Defesa/Farmar), Cunhagem (3 min) e Noblar de bárbaras (4 por bárbara, distância 100, ciclo 22s, produz até 5 na Academia).',
       checar: checaN4,
       rodar: rodarN4,
       destino: null
@@ -23358,7 +23490,7 @@
       nome: 'N9 — Conquistadores',
       abrev: 'N9 Conquistadores',
       icone: '👑',
-      dica: 'Preset pra conquistar bárbaras sozinho. "Setar Configuração N9" grava tudo; "Ligar" começa a rodar. Liga de uma vez: Farm Hard (2x, 4 grupos, 1 aba), Construtor Independente no modelo OROCHI + 9444 CONQUISTADORES (fila 5, a cada 1 min, fazenda 10%, armazém 80%), Recrutador com 3 modelos à escolha — Farmar N9 (8000 lanceiros, 100 exploradores, 3000 cavalaria leve, a cada 50 seg), Ataque ou Defesa (iguais aos da N4, a cada 30 seg) —, Gerente de Conta (lê os modelos do jogo; todas as aldeias, fila 5, a cada 1 min), Coletor Hard (de 2 em 2 min, raio 550), Pesquisar em Massa (todas as tropas, nível 1), Cunhagem (todas as páginas de uma vez, guardar 2, a cada 2 min) e o Noblar Automático de bárbaras (espaçamento 5, distância 139, ciclo 22 seg, 1 nobre por bárbara, escolta 250 lanceiros + 22 cav. leve + 111 bárbaros). Você só precisa resolver o captcha quando aparecer. Dá pra ajustar cada ferramenta no ⚙. Ligue com Cavalaria Leve já em casa.',
+      dica: 'Preset pra conquistar bárbaras sozinho. "Setar Configuração N9" grava tudo; "Ligar" começa a rodar. Liga de uma vez: Farm Hard (2x, 4 grupos, 1 aba), Construtor Independente no modelo OROCHI + 9444 CONQUISTADORES (fila 5, a cada 44 s, fazenda 15%, armazém 80%), Recrutador com 3 modelos à escolha — Farmar N9 (8000 lanceiros, 100 exploradores, 3000 cavalaria leve, a cada 50 seg), Ataque ou Defesa (iguais aos da N4, a cada 30 seg) —, Gerente de Conta (lê os modelos do jogo; todas as aldeias, fila 5, a cada 1 min), Coletor Hard (de 2 em 2 min, raio 550), Pesquisar em Massa (todas as tropas, nível 1), Cunhagem (todas as páginas de uma vez, guardar 2, a cada 2 min) e o Noblar Automático de bárbaras (espaçamento 5, distância 139, ciclo 22 seg, 1 nobre por bárbara, escolta 250 lanceiros + 22 cav. leve + 111 bárbaros). Você só precisa resolver o captcha quando aparecer. Dá pra ajustar cada ferramenta no ⚙. Ligue com Cavalaria Leve já em casa.',
       checar: checaN9,
       rodar: rodarN9,
       destino: null
@@ -23456,6 +23588,16 @@
       destino: null
     },
     {
+      id: 'lasaque',
+      nome: 'Config. Assistente de Saque',
+      abrev: 'Config. Assist. de Saque',
+      icone: '🎯',
+      dica: 'Deixa o Assistente de Saque do jogo pronto com um clique: abre a tela, coloca 1 explorador no Modelo A (o resto 0) e Guarda, marca as tropas da tabela Disponível e liga os filtros "aldeias que está atacando" e "perdas parciais" (desliga os outros). Clica nos mesmos controles do jogo.',
+      checar: checaLA,
+      rodar: rodarLA,
+      destino: null
+    },
+    {
       id: 'pesqmassa',
       nome: 'Pesquisar em Massa',
       abrev: 'Pesquisar em Massa',
@@ -23539,7 +23681,7 @@
   ];
 
   var ORK_SECOES = [
-    ['🌾 Farm', ['farmar', 'farmdormindo', 'keypress', 'coletorhard', 'coletorfarm', 'demolir']],
+    ['🌾 Farm', ['farmar', 'farmdormindo', 'keypress', 'coletorhard', 'coletorfarm', 'demolir', 'lasaque']],
     ['⚔️ Ataque e nobres', ['ataque', 'desviar', 'nobrebb', 'noblaplayer', 'nobmassa', 'etiquetador', 'snipe', 'agendador', 'defender']],
     ['🗺️ Coleta', ['coleta', 'barbaras', 'perfil', 'coletarank', 'separador', 'ocultar']],
     ['🏰 Conta', ['gerente', 'recrutador', 'consind', 'mercadopp', 'pesqmassa', 'construcao', 'recacademia', 'balanceador', 'cunhar', 'rename', 'privacidade', 'cancelar']],
@@ -24481,6 +24623,7 @@
     if (!(window.game_data && game_data.village)) return;
     try { if (nplLer().ativo) { setTimeout(nplRetomar, gerEntre(4500, 6000)); } } catch (e) {}
     try { if (pmLerCfg().ativo && pmNaTela()) { setTimeout(pmRetomar, gerEntre(1200, 2000)); } } catch (e) {}
+    try { laRetomar(); } catch (e) {}
     try { if (crLerCfg().ativo && crNaTela()) { setTimeout(crRetomar, gerEntre(1200, 2000)); } } catch (e) {}
     try { if (raLer().ativo) { setTimeout(raRetomar, gerEntre(2000, 3500)); } } catch (e) {}
     try { if (etqLer().ativo) { setTimeout(etqRetomar, gerEntre(2500, 4000)); } } catch (e) {}
