@@ -1,10 +1,10 @@
 {
-  "version": "1.18.4",
+  "version": "1.18.8",
   "notes": [
-    "Login e licença agora passam pelo novo servidor (Cloudflare)."
+    "Melhorias na conferência da licença e na conexão com o servidor."
   ],
   "bundle": "app.json",
-  "sha256": "e9afd9d2c1ee02b54b555a581fdd7df9e78cbc5141a5fa9db37d66f15a2c44af",
+  "sha256": "5b97fec3b0f83352b19477e536d8845b0e5f173cd901a17e1d9772d2e482c3d2",
   "electron": "33",
   "fullUrl": "https://painelorochikingtw.lovable.app/"
 }
