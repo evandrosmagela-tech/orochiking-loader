@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OROCHIKING - Painel Unificado
 // @namespace    orochiking.painel
-// @version      264.0
+// @version      265.0
 // @description  Painel único (preto/dourado) OROCHIKING. Abre pela bolinha no canto, navega e ativa cada script no lugar certo (com confirmação de 1 clique pra não cair no bloqueio de popup), com monitor de captcha (alerta visual + sonoro contínuo).
 // @match        https://*/game.php*
 // @match        http://*/game.php*
@@ -280,7 +280,7 @@
      rodando — sem depender de adivinhar se o GitHub já propagou.
      No Console (F12) digite:  __ORK_VERSAO__
   ============================================================ */
-  window.__ORK_VERSAO__ = 264;
+  window.__ORK_VERSAO__ = 265;
   try { localStorage.removeItem('Alvos_Muralha'); } catch (e) {} // v83: lista antiga do Farm Hard que só crescia
 
   /* ============================================================
@@ -344,6 +344,14 @@
   })();
 
   var ORK_NOVIDADES = [
+    {
+      id: '2026-12-06-v265',
+      data: '06/12/2026',
+      titulo: '🏛️ Construtor da N0/N1 mais rápido',
+      itens: [
+        '🏛️ Na <b>N0/N1</b>, o Construtor agora roda a cada <b>18 segundos</b> com o modelo <b>N1 - OROCHI JOGA SOZINHO</b> (fazenda se livre ≤ 10%) e a cada <b>20 segundos</b> nos outros modelos (antes era 1 minuto).'
+      ]
+    },
     {
       id: '2026-12-06-v264',
       data: '06/12/2026',
@@ -21945,8 +21953,11 @@
       }
     } catch (e) {}
     // v257: mesmas opções do Construtor da N4/N9 — fila 5, a cada 1 min, fazenda 15%, armazém 80%, extras desligados
-    c.fila = 5; c.intervalo = 1; c.intervaloUni = 'min';
-    c.fazendaPct = 15; c.armazemPct = 80;
+    // v264: ciclo do Construtor na N0/N1: 18 s só no modelo "N1 - OROCHI JOGA SOZINHO"; nos outros modelos, 20 s
+    var soz = false;
+    try { var rg = (c.regras && c.regras[0]) || {}; var md = (c.modelos || []).filter(function (m) { return m.id === rg.modelo; })[0]; soz = !!(md && /JOGA SOZINHO/i.test(md.nome || '')); } catch (e) {}
+    c.fila = 5; c.intervalo = soz ? 18 : 20; c.intervaloUni = 'seg';
+    c.fazendaPct = soz ? 10 : 15; c.armazemPct = 80;
     c.desconto20 = false; c.descontoNivel = 10;
     c.reduzir = false; c.reduzirMin = 60; c.reduzirMax = 3;
     c.finalizarGratis = false; c.missoes = false; c.recompensas = false;
