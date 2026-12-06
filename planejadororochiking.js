@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OROCHIKING - Painel Unificado
 // @namespace    orochiking.painel
-// @version      262.0
+// @version      263.0
 // @description  Painel único (preto/dourado) OROCHIKING. Abre pela bolinha no canto, navega e ativa cada script no lugar certo (com confirmação de 1 clique pra não cair no bloqueio de popup), com monitor de captcha (alerta visual + sonoro contínuo).
 // @match        https://*/game.php*
 // @match        http://*/game.php*
@@ -280,7 +280,7 @@
      rodando — sem depender de adivinhar se o GitHub já propagou.
      No Console (F12) digite:  __ORK_VERSAO__
   ============================================================ */
-  window.__ORK_VERSAO__ = 262;
+  window.__ORK_VERSAO__ = 263;
   try { localStorage.removeItem('Alvos_Muralha'); } catch (e) {} // v83: lista antiga do Farm Hard que só crescia
 
   /* ============================================================
@@ -344,6 +344,20 @@
   })();
 
   var ORK_NOVIDADES = [
+    {
+      id: '2026-12-06-v263',
+      data: '06/12/2026',
+      titulo: '🏛️ Novo modelo de construção e ferramentas fora do BETA',
+      itens: [
+        '🏛️ Novo modelo pronto <b>N1 - OROCHI JOGA SOZINHO</b> (179 passos) em todos os Construtores: <b>N0/N1</b>, <b>N4</b>, <b>N9</b> e no <b>Construtor Independente</b>. Escolha na lista de modelos.',
+        'ℹ️ Na <b>N0/N1</b> a observação do topo agora diz: pra <b>jogar sozinho</b>, use esse modelo — com o atalho <b>ativar agora</b>, que já seleciona ele no Construtor.',
+        '🚀 A espera pra <b>retomar cada automação</b> depois de carregar a página ficou <b>25% menor</b> (a ordem entre elas continua escalonada, não ligam todas juntas).',
+        '✏️ <b>Recrutador Hard</b> agora se chama <b>Recrutador Hard Independente</b>.',
+        '⚡ As <b>bolinhas</b> das automações ligadas agora aparecem na hora que a página carrega (antes esperavam de 1 a 9 segundos). As automações continuam retomando com a mesma espera de antes.',
+        '🧱 <b>Demolidor de Muralhas</b>: nome corrigido, janela mais enxuta, intervalo em <b>segundos ou minutos</b> e nova opção <b>Alvo da catapulta</b> (padrão, aleatório ou um prédio).',
+        '✅ <b>Agendador de Ataques</b>, <b>Mercado Premium</b> e <b>Coleta de Recursos</b> saíram do BETA. Só o <b>Snipe de Nobres</b> continua em teste.'
+      ]
+    },
     {
       id: '2026-12-05-v262',
       data: '05/12/2026',
@@ -11301,11 +11315,11 @@
     gerente: { nome: '🏗️ Gerente de Conta', dica: 'Roda 1 ciclo do Gerente de Conta (construir, recrutar e pesquisar) com as regras salvas na aba Gerente de Conta — só quando já passou o tempo do campo "Repetir a cada" de lá (em minutos ou segundos).' },
     coletor: { nome: '🧺 Coletor Hard (farm assistente)', dica: 'Roda 1 vez o Coletor Hard (ícone dourado flutuante) com a configuração salva nele.' },
     etiquetar: { nome: '🏷️ Etiquetar ataques', dica: 'Etiqueta os ataques recebidos que ainda estão sem nome (botão Etiqueta do próprio jogo), por trás — 1 ou 2 pedidos leves.' },
-    coleta: { nome: '⛏️ Coleta de recursos (BETA)', dica: 'Roda 1 rodada da Coleta de Recursos com a configuração salva na ferramenta Coleta de Recursos (tropas, guardar em casa, grupo, tempo máximo, desbloquear). Só manda nas coletas que estão livres.' },
+    coleta: { nome: '⛏️ Coleta de recursos', dica: 'Roda 1 rodada da Coleta de Recursos com a configuração salva na ferramenta Coleta de Recursos (tropas, guardar em casa, grupo, tempo máximo, desbloquear). Só manda nas coletas que estão livres.' },
     nobplayer: { nome: '🎯 Noblador de Player', dica: 'Roda 1 ciclo do Noblador de Player com a configuração salva na aba Noblador de Player (nicks, escolta, Enviar Full, catapulta, produzir nobres...).' },
     keypress: { nome: '⌨️ KeyPress', dica: 'Escolha no campo ao lado: ATÉ ACABAR TROPA = roda 1 passada completa do KeyPress Hard; POR TEMPO = fica mandando pelo tempo escolhido (em minutos, sorteado entre os dois números), passando de novo quando a tropa volta. Usa o que foi salvo na aba KeyPress (modelo A+B, B ou C; aldeia de origem ou todas as aldeias). Se o KeyPress já estiver ligado sozinho, a 24/7 pula pra não rodar em dobro.' },
     construir: { nome: '🏛️ Construir pelo modelo', dica: 'Roda 1 passada da Construção Independente com os modelos e as regras salvos nela (grupo → modelo, máx. na fila, fazenda automática). Se ela já estiver ligada sozinha, pula pra não construir em dobro.' },
-    recrutar: { nome: '⚔️ Recrutar tropas', dica: 'Roda 1 passada do Recrutador Hard com a configuração salva nele (grupo, horas de fila de cada prédio, peso das tropas e reserva de recurso). Se o Recrutador já estiver ligado sozinho, pula pra não recrutar em dobro.' },
+    recrutar: { nome: '⚔️ Recrutar tropas', dica: 'Roda 1 passada do Recrutador Hard Independente com a configuração salva nele (grupo, horas de fila de cada prédio, peso das tropas e reserva de recurso). Se o Recrutador já estiver ligado sozinho, pula pra não recrutar em dobro.' },
     renomear: { nome: '✏️ Renomear aldeias', dica: 'Abre a tela Combinado (todas as aldeias) e roda o Renomeador com o nome e as opções salvos lá (precisa ter usado o Renomeador uma vez com "Lembrar nome e opções" marcado). Só renomeia as que ainda não estão com o nome certo.' }
   };
   function autoSeqCompleta(c) {
@@ -17911,7 +17925,7 @@
     var ov = document.createElement('div'); ov.id = 'ork-modal-col';
     ov.innerHTML =
       '<div id="ork-col-jan">' +
-        '<div class="cab"><b>⛏️ COLETA DE RECURSOS</b><span class="tag">BETA</span><span class="st" id="col-st">' + (c.ativo ? 'Rodando' : 'Parado') + '</span><span class="x" id="col-x">&times;</span></div>' +
+        '<div class="cab"><b>⛏️ COLETA DE RECURSOS</b><span class="st" id="col-st">' + (c.ativo ? 'Rodando' : 'Parado') + '</span><span class="x" id="col-x">&times;</span></div>' +
         '<div class="corpo">' +
           '<div class="card full"><div class="tit" data-dica="Quais aldeias coletam. Use um grupo do jogo pra deixar de fora as aldeias que não devem mandar tropa.">Aldeias</div>' +
             '<div style="display:flex;gap:6px"><select id="col-grupo" style="flex:1"></select><button id="col-lergr" class="bt sim" style="padding:6px 11px" type="button" title="Ler os grupos do jogo">🔄</button></div></div>' +
@@ -18038,7 +18052,7 @@
   }
   function recGravar(c) { try { localStorage.setItem(recChave(), JSON.stringify(c)); } catch (e) {} }
   function recLog(t) { try { console.log('[OROCHIKING] Recrutador: ' + t); } catch (e) {} }
-  function recStatus(t) { var b = document.getElementById('ork-rec-bolinha'); if (b && t) { b.title = 'Recrutador Hard: ' + t + ' — clique pra parar'; } }
+  function recStatus(t) { var b = document.getElementById('ork-rec-bolinha'); if (b && t) { b.title = 'Recrutador Hard Independente: ' + t + ' — clique pra parar'; } }
   function recUnidadesMundo() { var u = (window.game_data && game_data.units) || []; return Object.keys(REC_UNOME).filter(function (x) { return !u.length || u.indexOf(x) !== -1; }); }
   function recSeg(t) { var m = String(t || '').match(/(\d+):(\d{2}):(\d{2})/); return m ? (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]) : 0; }
   function recFmtH(seg) { seg = Math.max(0, Math.round(seg || 0)); var h = Math.floor(seg / 3600), m = Math.floor((seg % 3600) / 60); return h + 'h' + ('0' + m).slice(-2); }
@@ -18217,7 +18231,7 @@
     b.style.cssText = 'position:fixed;left:10px;bottom:20px;width:54px;height:54px;border-radius:50%;background:linear-gradient(100deg,#e8ac0a,#ffdc63 50%,#e8ac0a);color:#1a1400;border:1px solid rgba(255,196,0,.35);' +
       'cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;box-shadow:0 10px 26px rgba(0,0,0,.5);font-family:"Segoe UI",Arial,sans-serif;z-index:9999996;line-height:1';
     b.innerHTML = '<span style="font-size:18px">⚔️</span><span id="ork-rec-tempo" style="font-size:8.5px;font-weight:800;margin-top:2px">RECRUTA</span>';
-    b.addEventListener('click', function () { if (confirm('Parar o Recrutador Hard?')) { recParar('parado pelo usuário'); } });
+    b.addEventListener('click', function () { if (confirm('Parar o Recrutador Hard Independente?')) { recParar('parado pelo usuário'); } });
     document.body.appendChild(b);
     if (recRelogio) { clearInterval(recRelogio); }
     recRelogio = setInterval(function () {
@@ -18278,7 +18292,7 @@
     var ov = document.createElement('div'); ov.id = 'ork-modal-rec';
     ov.innerHTML =
       '<div id="ork-rec-jan">' +
-        '<div class="cab"><b>⚔️ RECRUTADOR HARD</b><span class="st" id="rec-st">' + (c.ativo ? 'Rodando' : 'Parado') + '</span><span class="x" id="rec-x">&times;</span></div>' +
+        '<div class="cab"><b>⚔️ RECRUTADOR HARD INDEPENDENTE</b><span class="st" id="rec-st">' + (c.ativo ? 'Rodando' : 'Parado') + '</span><span class="x" id="rec-x">&times;</span></div>' +
         '<div class="corpo">' +
           '<div class="card full"><div class="tit" data-dica="Igual o Gerente de Conta: cada regra liga um GRUPO do jogo às suas horas de fila e aos pesos das tropas (ex.: OFENSIVA = bárbaro + CL + aríete; DEFESA = lanceiro + espadachim + CP). Se a aldeia está em mais de um grupo, vale a PRIMEIRA regra da lista. Clique numa regra pra editar.">Regras por grupo</div>' +
             '<div id="rec-abas" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div>' +
@@ -18686,7 +18700,7 @@
     var ov = document.createElement('div'); ov.id = 'ork-modal-mpp';
     ov.innerHTML =
       '<div id="mpp-jan">' +
-        '<div class="cab"><b>💎 MERCADO PREMIUM</b><span class="tag">BETA</span><span class="st" id="mpp-st">' + (c.ativo ? 'Rodando' : 'Parado') + '</span><span class="x" id="mpp-x">&times;</span></div>' +
+        '<div class="cab"><b>💎 MERCADO PREMIUM</b><span class="st" id="mpp-st">' + (c.ativo ? 'Rodando' : 'Parado') + '</span><span class="x" id="mpp-x">&times;</span></div>' +
         '<div class="corpo">' +
           '<div class="card full"><div class="cfg">' +
             '<span data-dica="Todas = vende da aldeia com mais sobra e compra pra aldeia com mais espaço, entre todas. Grupo = só as do grupo. Só esta = a aldeia aberta.">🏘️ Aldeias</span><select id="mpp-ald"><option value="todas">Todas as aldeias</option><option value="grupo">Um grupo</option><option value="esta">Só esta aldeia</option></select>' +
@@ -21647,7 +21661,7 @@
     var uns = agUnidades();
     var tropasHtml = uns.map(function (u) { return '<div class="tp">' + agIco(u) + '<input type="number" min="0" data-u="' + u + '" value="0"></div>'; }).join('');
     agBox.innerHTML =
-      '<div class="hd" id="ag-hd"><span>🗓️</span><span class="t">Agendador de Ataques · BETA</span><span class="x" id="ag-x">✕</span></div>' +
+      '<div class="hd" id="ag-hd"><span>🗓️</span><span class="t">Agendador de Ataques</span><span class="x" id="ag-x">✕</span></div>' +
       '<div class="bd">' +
         '<div class="calib">🛰️ <span id="ag-calib">' + snpTextoCalib() + '</span><button class="cbtn" id="ag-cal">Calibrar</button></div>' +
         '<div class="sec">Novo agendamento <span class="rel" id="ag-rel"></span></div>' +
@@ -21802,7 +21816,7 @@
     agMontar();
   }
   // retoma a fila depois do F5
-  try { if (window.game_data && game_data.village && agLer().ativo) { setTimeout(function () { try { agRodarCiclo(); agMostrarBolinha(); } catch (e) {} }, 3500); } } catch (e) {}
+  try { if (window.game_data && game_data.village && agLer().ativo) { setTimeout(function () { try { agRodarCiclo(); agMostrarBolinha(); } catch (e) {} }, 2625); } } catch (e) {}
 
   // v201/202: Modo Vídeo (privacidade) — reaplica a máscara ao navegar entre telas,
   // o mais cedo possível (o loader esconde a página no document-start; aqui revelamos já mascarado).
@@ -21897,7 +21911,8 @@
     { nome: "OROCHI - N1 + SPRINTER", codigo: 'fAIAAQkBDwEQAQ0BDAEMAQ4BDQEOAQ0BDAEOARABDQEMAQwBAAEAAQ0BDgEOAQwBDQEOAQoBAQEQARABEAEQARIBAAEAAQgBAQEBAQEBAAEAAQABAQEAAQABCAEIAQgBCAECAQIBAgELAQ8BDwEPAQ8BDwEQARABDwEPARABEAEPAQ8BEgESARIBEgESARIBAAEAAQABAQEBAQEBAQEBAQIBAgECAQIBAAEAAQABEAEQARABEAEQAQ8BDwEPAQ8BDwEPARABAAEAAQABAAEBAQEBAQESARIBEgEQAQ8BAAEQARABEAEPARABEAEAAQABAAEBAQEBAQEBAQIBAgECAQABAAEAARABDwEPARIBEgESARIBEgEAAQgBCAEIAQgBCAEDAQMBAwEDAQMBAQEBAQEBAQEPAQABEAEAAQEBAQEBAQEBAgECAQIBAgECAQgBCAEMAQwBDAEMAQwBDQENAQ0BDQENAQ0BDQENAQ4BDgEOAQ4BDgEQARIBEgESARIBEgEPAQ0BDQENAQ0BDQEMAQwBDAEMAQwBDAENAQ0BDQENAQ0BDAEMAQwBDgEOAQ4BDgEOAQ4BDgEQAQ8BDQENAQ0BDQEMAQwBDAENAQwBCAEIAQgBDQEMAQwBDAEOAQ4BDgEOAQ4BDgEQAQ8BDwECAQIBAgEMAQwBDgEOAQIBAgEIAQgBDwEQARABDAEOAQ4BCAEIAQgBDgEOAQsBCwELAQsBCwELAQsBCwELAQcBDwEPARABDwEPAQMBAwEDAQMBAwEDAQMBAwEDAQMBEQERAREBEQERAREBEQERAREBEQELAQsBCwELAQsBCwELAQsBCwELAQsBCwELAQsBCwEPAPSAgIBPUk9DSEkgLSBOMSArIFNQUklOVEVS9ICAgDQ=' },
     { nome: "OROCHI - ACADEMIA CONQUISTADORES", codigo: 'ZAAMAw0DDgMNAwwDDQQMBA4EAAUBBQwFDQUOBQAFEgoMCg0KDg0BBQgFDAUNBQ4FAAoQHg8eCQELChIKCAoCBQgFBwECBQoBAQEBAQEBAQEBAQEBAQEBAQEBAQEDAQMBAwEDAQMBDwD0gICAQWNhZGVtaWEgQ29ucXVpc3RhZG9yZXP0gICANA==' },
     { nome: "OROCHI + 9444 CONQUISTADORES", codigo: 'gAAMAw0DDgMNAwwDDQQMBA4EAAUBBQwFDQUOBQAFEgoMCg0KDg0BBQgFDAUNBQ4FAAoQHg8eCQELChIKCAoCBQgFBwECBQEBAQEBAQEBAQEBAQEBAQEBAQEBAwEDAQMBAwEDAQEBAgECAQIBAgECAQEBAQECAQIBAgEBAQEBAgECAQ8B9ICAgDk0NDQgQ29ucXVpc3RhZG9yZXP0gICANA==' },
-    { nome: "OROCHI + MODELO FULL 12.154", codigo: '3AAMAw0DDgMNAwwDDQQMBA4EAAUBBQwFDQUOBQAFEgoMCg0KDg0BBQgFDAUNBQ4FAAoQHg8eCQELChIKCAoCBQgFBwECBQEBAQEBAQEBAQEBAQEBAQEBAQEBAwEDAQMBAwEDAQEBAgECAQIBAgECAQEBAQECAQIBAgEBAQEBAgECAQABAAEAAQABAAEAAQABAAEAAQABAwEDAQMBAwEDAQMBAwEDAQMBAwEKAQsBCwELAQsBCwELAQsBCwELAQsBCwELAQsBCwELAREBEQERAREBEQERAREBEQERAREBDwD0gICATW9kZWxvIEZVTEz0gICANA==' }
+    { nome: "OROCHI + MODELO FULL 12.154", codigo: '3AAMAw0DDgMNAwwDDQQMBA4EAAUBBQwFDQUOBQAFEgoMCg0KDg0BBQgFDAUNBQ4FAAoQHg8eCQELChIKCAoCBQgFBwECBQEBAQEBAQEBAQEBAQEBAQEBAQEBAwEDAQMBAwEDAQEBAgECAQIBAgECAQEBAQECAQIBAgEBAQEBAgECAQABAAEAAQABAAEAAQABAAEAAQABAwEDAQMBAwEDAQMBAwEDAQMBAwEKAQsBCwELAQsBCwELAQsBCwELAQsBCwELAQsBCwELAREBEQERAREBEQERAREBEQERAREBDwD0gICATW9kZWxvIEZVTEz0gICANA==' },
+    { nome: "N1 - OROCHI JOGA SOZINHO", codigo: 'MgIJAQ8BEAEAAQ0BDAEOAQ0BDAENAQwBDgENAQwBEAEQAQ4BDQEMAQ0BDAEOARABAAEAAQ0BDQEMAQwBDgEQARABDwEAAQABDQEMAQ0BDAEOAQ4BEAEQAQ8BAAENAQwBDgEAAQ0BDAEOARABEAEPAQABAAENAQwBDgEAAQ0BDQEMAQwBDgEOAQ8BAQEIAQ0BDAEOAQgBCAEBAQEBCAEIAQEBAQECAQIBAgESARABEAEPAQ0BDAENAQ4BAAEAAQABAAEAARABDgENAQwBAgECAQIBAgEBAQEBAQEBAQEBAQEBAQEBDwEPARIBEgESARIBAAEAAQ4BDQEMARABEAEPAQ8BEgESARIBEgESAQABAAEAAQEBAQEBAQEBAgECAQIBCAEIAQgBCAEIAQMBAwEDAQMBAwEMAQ4BEAEQARABDwEPARIBEgESARABEAESARIBDwEPAQIBAgEBAQEBAAEAAQEBAQEAAQIBAgECAQgBCAEOAQ4BDQENAQ0BDAEMARABEAEPAQ8BEAESARIBCAEIAQIBAQEIAQ0BDAEOAQ8BEgEBAQIBAQEIAQgBCwELAQsBCwELAQsBCwELAQsBCwESAQgBEgEIAQEBCAEHAQIBDwEPARABDgEOAQwBAgECAQ8BDgENAQwBDAENAQ4BEAEPAQ4BDQEMAQ8BDgENAQ0BDAEMAQ4BDwEQAQ4BDQEMARABDgEPAQ4BEAEPARABDwEPARABDwELAQsBDwELAQsBDwELAQsBCgH0gICATjEgLSBPUk9DSEkgSk9HQSBTT1pJTkhP9ICAgDQ=' },
   ];
   // transforma os códigos em modelos {id,nome,passos}
   function n0ModelosProntos() {
@@ -22108,6 +22123,7 @@
         '<div class="hd" id="n0-hd"><span>⚡</span><span class="t">N0 / N1 — Automação Orochi</span><span class="x" id="n0-x">✕</span></div>' +
         '<div class="bd">' +
           '<div class="inst">ℹ️ Ligue <b>depois de pesquisar Cavalaria Leve</b> e ter <b>~30–50 CL</b> em casa — aí a aldeia se mantém sozinha: <b>farmando, recrutando e construindo</b>. Igual pra N0 e N1.' +
+            '<br><b style="color:#FFC400">Obs.:</b> pra <b>jogar sozinho</b> (sem mexer), use o modelo de construção <b>N1 - OROCHI JOGA SOZINHO</b>. <span id="n0-solo" style="color:#FFC400;text-decoration:underline;cursor:pointer;font-weight:700" data-dica="Seleciona o modelo N1 - OROCHI JOGA SOZINHO no Construtor desta automação.">ativar agora</span>' +
             '<div class="l2">🚜 <b>KeyPress e Farm Hard são os dois o farm</b> — escolha <b>UM</b>. No começo use o <b>KeyPress</b> (A+B); quando passar a farmar no <b>C</b> (ataque full), troque pro <b>Farm Hard</b>.</div></div>' +
           '<button class="setar" id="n0-setar">⚡ Setar Configuração Orochi</button>' +
           '<button class="foto" id="n0-foto">📸 Salvar config atual como Orochi' + (n0TemSnap() ? ' (foto salva ✔)' : '') + '</button>' +
@@ -22142,6 +22158,14 @@
       // toggles
       box.querySelectorAll('.pill[data-tog]').forEach(function (b) { b.addEventListener('click', function () { var n = n0Ler(), k = b.getAttribute('data-tog'); n[k] = !n[k]; n0Gravar(n); desenhar(); }); });
       // seletor do modelo de construção (salva e aplica na hora na Construção Independente)
+      (function () {
+        var bt = box.querySelector('#n0-solo'), sl = box.querySelector('#n0-modelo'); if (!bt || !sl) { return; }
+        bt.addEventListener('click', function () {
+          var op = [].slice.call(sl.options).filter(function (o) { return /JOGA SOZINHO/i.test(o.text); })[0];
+          if (!op) { return; }
+          sl.value = op.value; sl.dispatchEvent(new Event('change'));
+        });
+      })();
       (function () { var sel = box.querySelector('#n0-modelo'); if (!sel) { return; } sel.addEventListener('change', function () { var n = n0Ler(); n.modeloCi = sel.value; n0Gravar(n); try { ciGravar(n0CiCfg()); } catch (e) {} var s = box.querySelector('#n0-stt'); if (s) { s.style.color = '#58c47a'; s.textContent = '🏛️ Modelo de construção: ' + sel.options[sel.selectedIndex].text; } }); })();
       // ⚙ config manual
       box.querySelectorAll('.cfg[data-cfg]').forEach(function (g) { g.addEventListener('click', function () { n0AbrirFerramenta(g.getAttribute('data-cfg')); }); });
@@ -23302,20 +23326,27 @@
   var dmTimer = null, dmRodando = false, dmParando = false;
   function dmChave() { return 'ork_demolir_' + ((window.game_data && game_data.world) || ''); }
   function dmLer() {
-    var c = { ativo: false, raio: DM_PADRAO.raio, intervaloMin: DM_PADRAO.intervaloMin, velocidade: DM_PADRAO.velocidade, maxPorCiclo: DM_PADRAO.maxPorCiclo, porAlvo: DM_PADRAO.porAlvo, catRandom: DM_PADRAO.catRandom, tropas: JSON.parse(JSON.stringify(DM_PADRAO.tropas)), ciclos: 0 };
+    var c = { ativo: false, raio: DM_PADRAO.raio, intervaloMin: DM_PADRAO.intervaloMin, velocidade: DM_PADRAO.velocidade, maxPorCiclo: DM_PADRAO.maxPorCiclo, porAlvo: DM_PADRAO.porAlvo, catRandom: DM_PADRAO.catRandom, catAlvo: '', intUnid: 'min', tropas: JSON.parse(JSON.stringify(DM_PADRAO.tropas)), ciclos: 0 };
     try {
       var s = JSON.parse(localStorage.getItem(dmChave()) || 'null');
       if (s && typeof s === 'object') { for (var k in s) { if (k !== 'tropas') { c[k] = s[k]; } } if (s.tropas && typeof s.tropas === 'object') { c.tropas = s.tropas; } }
     } catch (e) {}
     return c;
   }
+  var DM_PREDIOS = [['main','Edifício principal'],['barracks','Quartel'],['stable','Estábulo'],['garage','Oficina'],['church','Igreja'],['snob','Academia'],['smith','Ferreiro'],['place','Praça de reunião'],['statue','Estátua'],['market','Mercado'],['wood','Bosque'],['stone','Poço de argila'],['iron','Mina de ferro'],['farm','Fazenda'],['storage','Armazém'],['hide','Esconderijo'],['wall','Muralha']];
+  function dmIntMs(c) {
+    var v = parseFloat(c.intervalo); if (!(v > 0)) { v = parseFloat(c.intervaloMin) || 30; c = { intUnid: 'min' }; }
+    var seg = (c.intUnid === 'seg');
+    return Math.max(seg ? 5 : 1, v) * (seg ? 1000 : 60000);
+  }
+  function dmIntTxt(ms) { return ms < 60000 ? Math.round(ms / 1000) + ' s' : (Math.round(ms / 6000) / 10) + ' min'; }
   function dmGravar(c) { try { localStorage.setItem(dmChave(), JSON.stringify(c)); } catch (e) {} }
   function dmLog(t) {
-    try { console.log('[OROCHIKING] Demolir: ' + t); } catch (e) {}
+    try { console.log('[OROCHIKING] Demolidor: ' + t); } catch (e) {}
     var el = document.getElementById('dm-log');
     if (el) { var l = document.createElement('div'); l.textContent = new Date().toLocaleTimeString('pt-BR') + '  ' + t; el.insertBefore(l, el.firstChild); while (el.children.length > 60) { el.removeChild(el.lastChild); } }
   }
-  function dmStatus(t) { var el = document.getElementById('dm-status'); if (el) { el.textContent = t; } var b = document.getElementById('ork-dm-bolinha'); if (b) { b.textContent = '🧱 Demolir: ' + t; } }
+  function dmStatus(t) { var el = document.getElementById('dm-status'); if (el) { el.textContent = t; } var b = document.getElementById('ork-dm-bolinha'); if (b) { b.textContent = '🧱 Demolidor: ' + t; } }
   // v245: bolinha na tela (igual às outras automações) — mostra que o demolidor está rodando/esperando
   function dmBolinha(on) {
     var el = document.getElementById('ork-dm-bolinha');
@@ -23323,11 +23354,11 @@
     if (!el) {
       el = document.createElement('div'); el.id = 'ork-dm-bolinha';
       el.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:2147483000;background:#141200;color:#FFC400;border:1px solid #8a6d00;border-radius:20px;padding:6px 12px;font:700 12px "Segoe UI",Arial,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.6)';
-      el.title = 'Demolir de Muralhas: clique pra abrir';
+      el.title = 'Demolidor de Muralhas: clique pra abrir';
       el.addEventListener('click', function () { dmAbrir(); });
       document.body.appendChild(el);
     }
-    el.textContent = '🧱 Demolir: ' + ((document.getElementById('dm-status') || {}).textContent || 'ativo');
+    el.textContent = '🧱 Demolidor: ' + ((document.getElementById('dm-status') || {}).textContent || 'ativo');
   }
   function dmUnidades() { var u = (window.game_data && game_data.units) || []; return DM_ORDEM.filter(function (x) { return u.indexOf(x) !== -1; }); }
   function dmCoord(s) { var m = String(s || '').match(/(\d{1,3})\|(\d{1,3})/); return m ? { x: +m[1], y: +m[2], k: m[1] + '|' + m[2] } : null; }
@@ -23377,7 +23408,7 @@
     return Array.from(mapa.values());
   }
   // um ataque: abre a tela de ataque da aldeia de origem, põe as tropas, confirma (2 passos, como o jogo)
-  async function dmEnviar(origem, alvo, tropas, catRandom) {
+  async function dmEnviar(origem, alvo, tropas, catAlvo) {
     var base = '/game.php?village=' + origem + '&screen=place';
     var doc1 = dmDoc(await (await fetch(base + '&x=' + alvo.x + '&y=' + alvo.y, { credentials: 'include' })).text());
     if (dmCaptcha(doc1)) { return { captcha: true }; }
@@ -23386,9 +23417,10 @@
     var corpo = dmCorpo(f1);
     corpo.set('x', alvo.x); corpo.set('y', alvo.y);
     dmUnidades().forEach(function (u) { corpo.set(u, String(parseInt(tropas[u], 10) || 0)); });
-    if (catRandom && (parseInt(tropas.catapult, 10) || 0) > 0) {
+    if (catAlvo && (parseInt(tropas.catapult, 10) || 0) > 0) {
       var opcCat = Array.prototype.slice.call(doc1.querySelectorAll('select[name="catapult_target"] option')).map(function (o) { return o.value; }).filter(function (v) { return v; });
-      if (opcCat.length) { corpo.set('catapult_target', opcCat[Math.floor(Math.random() * opcCat.length)]); }
+      if (catAlvo === 'random') { if (opcCat.length) { corpo.set('catapult_target', opcCat[Math.floor(Math.random() * opcCat.length)]); } }
+      else if (opcCat.indexOf(catAlvo) !== -1) { corpo.set('catapult_target', catAlvo); }
     }
     var botaoAtaque = f1.querySelector('#target_attack, input[name="attack"]');
     corpo.set((botaoAtaque && botaoAtaque.name) || 'attack', (botaoAtaque && botaoAtaque.value) || 'Atacar');
@@ -23439,7 +23471,7 @@
         if (!dmSouDono()) { dmLog('outra aba assumiu o demolidor. Parando aqui.'); break; }
         if ((falhas[it.origem] || 0) >= 3) { continue; }
         dmStatus('atacando ' + (i + 1) + '/' + fila.length);
-        var r = await dmEnviar(it.origem, it.alvo, cfg.tropas, cfg.catRandom);
+        var r = await dmEnviar(it.origem, it.alvo, cfg.tropas, cfg.catAlvo || (cfg.catRandom ? 'random' : ''));
         if (r.captcha) { dmLog('captcha apareceu — resolva e ligue de novo.'); cfg.ativo = false; dmGravar(cfg); break; }
         if (r.erro) { falhas[it.origem] = (falhas[it.origem] || 0) + 1; dmLog(it.alvo.k + ' (de ' + it.origem + '): ' + r.erro); }
         else { enviados++; dmLog('✔ ataque em ' + it.alvo.k + ' saiu da aldeia ' + it.origem + '.'); }
@@ -23450,8 +23482,8 @@
       dmGravar(cfg);
       dmLog('ciclo ' + cfg.ciclos + ' terminou: ' + enviados + ' ataques enviados.');
       if (cfg.ativo && !dmParando) {
-        var espera = Math.max(1, parseFloat(cfg.intervaloMin) || 30) * 60000;
-        dmStatus('próximo ciclo em ' + Math.round(espera / 60000) + ' min');
+        var espera = dmIntMs(cfg);
+        dmStatus('próximo ciclo em ' + dmIntTxt(espera));
         dmTimer = setTimeout(dmCiclo, espera);
       } else { dmStatus('Parado'); }
     } catch (e) {
@@ -23467,9 +23499,10 @@
   function dmAtualizarUI() {
     var cfg = dmLer(), q = function (id) { return document.getElementById(id); };
     if (!q('dm-raio')) { return; }
-    q('dm-raio').value = cfg.raio; q('dm-int').value = cfg.intervaloMin; q('dm-max').value = cfg.maxPorCiclo;
-    q('dm-vel').value = String(cfg.velocidade);
-    if (q('dm-por')) { q('dm-por').value = cfg.porAlvo || 1; q('dm-catrand').checked = !!cfg.catRandom; }
+    q('dm-raio').value = cfg.raio; q('dm-max').value = cfg.maxPorCiclo;
+    q('dm-int').value = (parseFloat(cfg.intervalo) > 0) ? cfg.intervalo : cfg.intervaloMin; q('dm-unid').value = (parseFloat(cfg.intervalo) > 0 && cfg.intUnid === 'seg') ? 'seg' : 'min';
+    if (q('dm-por')) { q('dm-por').value = cfg.porAlvo || 1; }
+    if (q('dm-cat')) { q('dm-cat').value = cfg.catAlvo || (cfg.catRandom ? 'random' : ''); }
     document.querySelectorAll('#ork-dm-popup [data-u]').forEach(function (el) { el.value = parseInt((cfg.tropas || {})[el.getAttribute('data-u')], 10) || 0; });
   }
   function dmLerUI() {
@@ -23477,11 +23510,12 @@
     document.querySelectorAll('#ork-dm-popup [data-u]').forEach(function (el) { tropas[el.getAttribute('data-u')] = Math.max(0, parseInt(el.value, 10) || 0); });
     var cfg = dmLer();
     cfg.raio = Math.max(1, parseFloat(q('dm-raio').value) || DM_PADRAO.raio);
-    cfg.intervaloMin = Math.max(1, parseFloat(q('dm-int').value) || DM_PADRAO.intervaloMin);
+    cfg.intUnid = q('dm-unid').value === 'seg' ? 'seg' : 'min';
+    cfg.intervalo = Math.max(cfg.intUnid === 'seg' ? 5 : 1, parseFloat(q('dm-int').value) || DM_PADRAO.intervaloMin);
+    cfg.intervaloMin = cfg.intUnid === 'seg' ? cfg.intervalo / 60 : cfg.intervalo;
     cfg.maxPorCiclo = Math.max(1, parseInt(q('dm-max').value, 10) || DM_PADRAO.maxPorCiclo);
-    cfg.velocidade = parseFloat(q('dm-vel').value) || 1;
     cfg.porAlvo = Math.max(1, parseInt(q('dm-por').value, 10) || 1);
-    cfg.catRandom = !!q('dm-catrand').checked;
+    cfg.catAlvo = q('dm-cat').value || ''; cfg.catRandom = cfg.catAlvo === 'random';
     cfg.tropas = tropas;
     return cfg;
   }
@@ -23505,25 +23539,27 @@
     if (el) { el.style.display = 'block'; dmAtualizarUI(); return; }
     el = document.createElement('div');
     el.id = 'ork-dm-popup';
-    el.style.cssText = 'position:fixed;top:70px;right:20px;width:330px;max-height:85vh;overflow:auto;background:#1a1a1a;color:#eee;border:1px solid #3a3a3a;border-radius:10px;padding:10px;z-index:999999;font:12px "Segoe UI",Arial,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.7)';
-    var campo = 'background:#111;color:#eee;border:1px solid #444;border-radius:5px;padding:3px 5px;width:80px';
+    el.style.cssText = 'position:fixed;top:70px;right:20px;width:300px;max-height:85vh;overflow:auto;background:#1a1a1a;color:#eee;border:1px solid #3a3a3a;border-radius:10px;padding:10px;z-index:999999;font:12px "Segoe UI",Arial,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.7)';
+    var campo = 'background:#111;color:#eee;border:1px solid #444;border-radius:5px;padding:3px 5px;width:100%;box-sizing:border-box';
+    var cel = function (rot, inner) { return '<label style="display:flex;flex-direction:column;gap:2px;font-size:10.5px;color:#aaa">' + rot + inner + '</label>'; };
     var tropasHtml = dmUnidades().map(function (u) {
-      return '<label style="display:flex;justify-content:space-between;align-items:center;margin:2px 0">' + DM_NOMES[u] + ' <input type="number" min="0" data-u="' + u + '" style="' + campo + '"></label>';
+      return cel(DM_NOMES[u], '<input type="number" min="0" data-u="' + u + '" style="' + campo + '">');
     }).join('');
+    var optsCat = '<option value="">Padrão do jogo</option><option value="random">Aleatório</option>' + DM_PREDIOS.map(function (b) { return '<option value="' + b[0] + '">' + b[1] + '</option>'; }).join('');
     el.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="color:#FFC400;font-size:13px">🧱 Demolir de Muralhas</b><span id="dm-x" style="cursor:pointer;font-size:16px">&times;</span></div>' +
-      '<div style="color:#999;font-size:10.5px;margin-bottom:8px">Manda a tropa abaixo pras bárbaras num raio em volta de cada aldeia sua, pra derrubar as muralhas.</div>' +
-      '<div style="font-size:10px;color:#888;font-weight:800;text-transform:uppercase;margin-bottom:3px">Alvos e ritmo</div>' +
-      '<label style="display:flex;justify-content:space-between;align-items:center;margin:2px 0">Raio (campos) <input type="number" id="dm-raio" min="1" style="' + campo + '"></label>' +
-      '<label style="display:flex;justify-content:space-between;align-items:center;margin:2px 0">Intervalo entre ciclos (min) <input type="number" id="dm-int" min="1" style="' + campo + '"></label>' +
-      '<label style="display:flex;justify-content:space-between;align-items:center;margin:2px 0">Máx. ataques por ciclo <input type="number" id="dm-max" min="1" style="' + campo + '"></label>' +
-      '<label style="display:flex;justify-content:space-between;align-items:center;margin:2px 0">Ataques por aldeia do oponente <input type="number" id="dm-por" min="1" style="' + campo + '"></label>' +
-      '<label style="display:flex;justify-content:space-between;align-items:center;margin:2px 0">Catapultas em alvo aleatório <input type="checkbox" id="dm-catrand"></label>' +
-      '<label style="display:flex;justify-content:space-between;align-items:center;margin:2px 0">Velocidade <select id="dm-vel" style="' + campo + '"><option value="0.5">0.5x</option><option value="1">1x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label>' +
-      '<div style="font-size:10px;color:#888;font-weight:800;text-transform:uppercase;margin:8px 0 3px">Tropas por ataque</div>' + tropasHtml +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="color:#FFC400;font-size:13px">🧱 Demolidor de Muralhas</b><span id="dm-x" style="cursor:pointer;font-size:16px">&times;</span></div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+        cel('Raio (campos)', '<input type="number" id="dm-raio" min="1" style="' + campo + '">') +
+        cel('Máx. ataques/ciclo', '<input type="number" id="dm-max" min="1" style="' + campo + '">') +
+        cel('Ataques por aldeia', '<input type="number" id="dm-por" min="1" style="' + campo + '">') +
+        cel('Repetir a cada', '<span style="display:flex;gap:4px"><input type="number" id="dm-int" min="1" style="' + campo + '"><select id="dm-unid" style="' + campo + ';width:62px"><option value="seg">seg</option><option value="min">min</option></select></span>') +
+      '</div>' +
+      '<div style="font-size:10px;color:#888;font-weight:800;text-transform:uppercase;margin:8px 0 3px">Tropas por ataque</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px">' + tropasHtml + '</div>' +
+      '<div style="margin-top:7px">' + cel('Alvo da catapulta', '<select id="dm-cat" style="' + campo + '">' + optsCat + '</select>') + '</div>' +
       '<div style="display:flex;gap:6px;margin-top:10px"><button id="dm-salvar" style="flex:1;padding:6px;border:0;border-radius:6px;background:#2a2a2a;color:#FFC400;cursor:pointer">💾 Salvar</button><button id="dm-ligar" style="flex:1;padding:6px;border:0;border-radius:6px;background:linear-gradient(100deg,#FFB800,#FFDD55);color:#141200;font-weight:800;cursor:pointer">▶ Ligar</button><button id="dm-parar" style="flex:1;padding:6px;border:0;border-radius:6px;background:#2a1010;color:#ff6b6b;cursor:pointer">⏹ Parar</button></div>' +
       '<div id="dm-status" style="margin-top:8px;font-weight:800;color:#FFC400">Parado</div>' +
-      '<div id="dm-log" style="margin-top:6px;max-height:180px;overflow:auto;font-size:10.5px;color:#bbb;background:#111;border-radius:6px;padding:6px"></div>';
+      '<div id="dm-log" style="margin-top:6px;max-height:70px;overflow:auto;font-size:10px;color:#bbb;background:#111;border-radius:6px;padding:5px"></div>';
     document.body.appendChild(el);
     dmAtualizarUI();
     var cfgAtual = dmLer();
@@ -23784,28 +23820,28 @@
     },
     {
       id: 'coleta',
-      nome: 'Coleta de Recursos (BETA)',
-      abrev: 'Coleta de Recursos BETA',
+      nome: 'Coleta de Recursos',
+      abrev: 'Coleta de Recursos',
       icone: '⛏️',
-      dica: '🧪 BETA (em teste): use Simular antes e confira na Praça se as coletas saíram. Coleta (Recolección) automática: manda as tropas de cada aldeia nas coletas liberadas da Praça, divididas pra todas voltarem juntas (o que mais traz por hora). Escolha as tropas, quantas guardar em casa, o grupo e um tempo máximo opcional. Desbloqueia as coletas sozinho (na ordem) e repete quando as tropas voltam. Use Simular pra ver quanto vai trazer antes. Funciona em qualquer país (usa a tela Coleta em massa).',
+      dica: 'Use Simular antes e confira na Praça se as coletas saíram. Coleta (Recolección) automática: manda as tropas de cada aldeia nas coletas liberadas da Praça, divididas pra todas voltarem juntas (o que mais traz por hora). Escolha as tropas, quantas guardar em casa, o grupo e um tempo máximo opcional. Desbloqueia as coletas sozinho (na ordem) e repete quando as tropas voltam. Use Simular pra ver quanto vai trazer antes. Funciona em qualquer país (usa a tela Coleta em massa).',
       checar: checaColeta,
       rodar: rodarColeta,
       destino: null
     },
     {
       id: 'mercadopp',
-      nome: 'Mercado Premium (BETA)',
-      abrev: 'Mercado Premium BETA',
+      nome: 'Mercado Premium',
+      abrev: 'Mercado Premium',
       icone: '💎',
-      dica: '🧪 BETA: vende recurso por ponto premium e compra recurso com PP, sempre na MELHOR taxa. Escolha Todas as aldeias, um grupo ou só esta; rodar por trás (qualquer tela) ou só na tela do Mercado Premium. 🎯 Taxa do jogo = só negocia quando a taxa está melhor que a média dos últimos 7 dias; ✍️ Minhas taxas = você digita. Tudo vem desligado. Compra só liga com gasto máximo de PP preenchido.',
+      dica: 'Vende recurso por ponto premium e compra recurso com PP, sempre na MELHOR taxa. Escolha Todas as aldeias, um grupo ou só esta; rodar por trás (qualquer tela) ou só na tela do Mercado Premium. 🎯 Taxa do jogo = só negocia quando a taxa está melhor que a média dos últimos 7 dias; ✍️ Minhas taxas = você digita. Tudo vem desligado. Compra só liga com gasto máximo de PP preenchido.',
       checar: checaMercadoPP,
       rodar: rodarMercadoPP,
       destino: null
     },
     {
       id: 'recrutador',
-      nome: 'Recrutador Hard',
-      abrev: 'Recrutador Hard',
+      nome: 'Recrutador Hard Independente',
+      abrev: 'Recrutador Hard Independente',
       icone: '⚔️',
       dica: 'Recruta DIRETO no Quartel, Estábulo e Oficina de cada aldeia (sem o modelo do Gerente). Regras por grupo, igual o Gerente: em cada grupo você diz o TOTAL de cada tropa que a aldeia deve ter (ex.: Lanceiro 1.000) e o tamanho da fila de cada prédio (horas ou minutos); a cada rodada ele recruta o que falta pra chegar no total, sem passar da fila e sem gastar a reserva de recurso. Repete a cada X min e também entra na Sequência da 24/7 (⚔️ Recrutar tropas). Use Simular antes.',
       checar: checaRecrutador,
@@ -23924,10 +23960,10 @@
     },
     {
       id: 'agendador',
-      nome: 'Agendador de Ataques (BETA)',
-      abrev: 'Agendador BETA',
+      nome: 'Agendador de Ataques',
+      abrev: 'Agendador',
       icone: '🗓️',
-      dica: 'BETA. Agenda uma FILA de ataques/apoios pra BATER na hora exata que você marcar. Você põe origem (uma/várias coords OU um grupo — ex.: grupo de ataque/defesa), alvo, tropas e o horário de CHEGADA — ele lê a duração exata do próprio jogo, calcula a saída e dispara via AJAX no ms certo (reusa o relógio e a calibração do Snipe), de qualquer tela e com a aba em 2º plano. Tem ajuste fino ±ms por agendamento. Captcha pausa o envio; mantenha a aba aberta.',
+      dica: 'Agenda uma FILA de ataques/apoios pra BATER na hora exata que você marcar. Você põe origem (uma/várias coords OU um grupo — ex.: grupo de ataque/defesa), alvo, tropas e o horário de CHEGADA — ele lê a duração exata do próprio jogo, calcula a saída e dispara via AJAX no ms certo (reusa o relógio e a calibração do Snipe), de qualquer tela e com a aba em 2º plano. Tem ajuste fino ±ms por agendamento. Captcha pausa o envio; mantenha a aba aberta.',
       checar: checaAgendador,
       rodar: rodarAgendador,
       destino: null
@@ -23935,8 +23971,8 @@
     ,
     {
       id: 'demolir',
-      nome: 'Demolir de Muralhas',
-      abrev: 'Demolir Muralhas',
+      nome: 'Demolidor de Muralhas',
+      abrev: 'Demolidor Muralhas',
       icone: '🧱',
       dica: 'Manda a tropa que você escolher (ex.: 250 Bárbaro + 25 Ariete + 1 Explorador) pras bárbaras num raio em volta de cada aldeia sua, pra derrubar as muralhas e melhorar o farm.',
       checar: function () { return true; },
@@ -24677,7 +24713,7 @@
     if (kc.via247) { try { if (autoLer().ativo) { return; } } catch (e) {} kc.via247 = false; kc.ativo = false; kpGravarConfig(kc); return; } // a 24/7 é quem toca
     // no meio de um ciclo (página recarregou por clique/F5): volta rápido
     var noMeio = !(kc.proximoEm && kc.proximoEm > Date.now());
-    setTimeout(kpRetomar, noMeio ? kpAleatorio(400, 900) : kpAleatorio(1500, 3000));
+    setTimeout(kpRetomar, noMeio ? kpAleatorio(300, 675) : kpAleatorio(1125, 2250));
   })();
 
   /* ============================================================
@@ -24686,7 +24722,7 @@
   (function retomarAuto247() {
     if (!(window.game_data && game_data.village)) return;
     if (!autoLer().ativo) return;
-    setTimeout(autoRetomar, autoEntre(1200, 2500));
+    setTimeout(autoRetomar, autoEntre(900, 1875));
   })();
 
   /* ============================================================
@@ -24695,13 +24731,13 @@
   (function retomarGerente() {
     if (!(window.game_data && game_data.village)) return;
     if (!gerLer().ativo) return;
-    setTimeout(gerRetomar, gerEntre(2500, 4000));
+    setTimeout(gerRetomar, gerEntre(1875, 3000));
   })();
 
   (function retomarMercadoPP() {
     if (!(window.game_data && game_data.village)) return;
     if (!mppLer().ativo) return;
-    setTimeout(mppIniciar, gerEntre(4000, 6000));
+    setTimeout(mppIniciar, gerEntre(3000, 4500));
   })();
 
 
@@ -24855,7 +24891,7 @@
   (function retomarConstrucaoInd() {
     if (!(window.game_data && game_data.village)) return;
     if (!ciLer().ativo) return;
-    setTimeout(ciRetomar, gerEntre(6000, 9000));
+    setTimeout(ciRetomar, gerEntre(4500, 6750));
   })();
   // v254: ao recarregar/sair da página, cada ferramenta de ciclo solta a própria trava NA HORA.
   // Antes a trava ficava presa até 45 s: com a Cunhagem recarregando a aba, o Construtor/Recrutador
@@ -24869,38 +24905,66 @@
   (function retomarRecrutador() {
     if (!(window.game_data && game_data.village)) return;
     if (!recLer().ativo) return;
-    setTimeout(recRetomar, gerEntre(5000, 8000));
+    setTimeout(recRetomar, gerEntre(3750, 6000));
   })();
 
   (function retomarColeta() {
     if (!(window.game_data && game_data.village)) return;
     if (!colLer().ativo) return;
-    setTimeout(colRetomar, gerEntre(3500, 5500));
+    setTimeout(colRetomar, gerEntre(2625, 4125));
   })();
 
   (function retomarNobre() {
     if (!(window.game_data && game_data.village)) return;
     if (!nobLer().ativo) return;
-    setTimeout(nobRetomar, gerEntre(3000, 4500));
+    setTimeout(nobRetomar, gerEntre(2250, 3375));
   })();
   // v97: cada um confere o próprio "ativo" (antes dependiam do Noblar Bárbaras estar ligado)
   (function retomarOutros() {
     if (!(window.game_data && game_data.village)) return;
-    try { if (nplLer().ativo) { setTimeout(nplRetomar, gerEntre(4500, 6000)); } } catch (e) {}
-    try { if (pmLerCfg().ativo && pmNaTela()) { setTimeout(pmRetomar, gerEntre(1200, 2000)); } } catch (e) {}
+    try { if (nplLer().ativo) { setTimeout(nplRetomar, gerEntre(3375, 4500)); } } catch (e) {}
+    try { if (pmLerCfg().ativo && pmNaTela()) { setTimeout(pmRetomar, gerEntre(900, 1500)); } } catch (e) {}
     try { laRetomar(); } catch (e) {}
     try { pmFundoIniciar(); } catch (e) {}
     try { cunharFundoIniciar(); } catch (e) {}
-    try { if (crLerCfg().ativo && crNaTela()) { setTimeout(crRetomar, gerEntre(1200, 2000)); } } catch (e) {}
-    try { if (raLer().ativo) { setTimeout(raRetomar, gerEntre(2000, 3500)); } } catch (e) {}
-    try { if (etqLer().ativo) { setTimeout(etqRetomar, gerEntre(2500, 4000)); } } catch (e) {}
-    try { if (snpLer().ativo) { setTimeout(snpRetomar, gerEntre(400, 800)); } } catch (e) {}
+    try { if (crLerCfg().ativo && crNaTela()) { setTimeout(crRetomar, gerEntre(900, 1500)); } } catch (e) {}
+    try { if (raLer().ativo) { setTimeout(raRetomar, gerEntre(1500, 2625)); } } catch (e) {}
+    try { if (etqLer().ativo) { setTimeout(etqRetomar, gerEntre(1875, 3000)); } } catch (e) {}
+    try { if (snpLer().ativo) { setTimeout(snpRetomar, gerEntre(300, 600)); } } catch (e) {}
   })();
 
   (function retomarBalanceador() {
     if (!(window.game_data && game_data.village)) return;
     if (!balLer().ativo) return;
-    setTimeout(balRetomar, balEntre(2000, 3500));
+    setTimeout(balRetomar, balEntre(1500, 2625));
+  })();
+
+  /* v263: BOLINHAS NA HORA — antes cada bolinha só aparecia depois da espera aleatória da retomada
+     (1,2 a 9 s). Agora, no instante em que a página carrega, mostra a bolinha de toda automação que
+     está ligada; a retomada continua com a mesma espera de antes (só a bolinha deixa de esperar). */
+  (function bolinhasNaHora() {
+    if (!(window.game_data && game_data.village)) return;
+    try { if (window.top !== window.self) return; } catch (e) { return; }
+    function mostrar() {
+      if (!document.body) return;
+      var lista = [
+        [function () { var k = kpLerConfig(); return k.ativo && !k.via247; }, kpMostrarStatus],
+        [function () { return autoLer().ativo; }, autoMostrarBolinha],
+        [function () { return balLer().ativo; }, balMostrarBolinha],
+        [function () { return gerLer().ativo; }, gerMostrarBolinha],
+        [function () { return nobLer().ativo; }, nobMostrarBolinha],
+        [function () { return nplLer().ativo; }, nplMostrarBolinha],
+        [function () { return colLer().ativo; }, colMostrarBolinha],
+        [function () { return recLer().ativo; }, recMostrarBolinha],
+        [function () { return mppLer().ativo; }, mppMostrarBolinha],
+        [function () { return ciLer().ativo; }, ciMostrarBolinha],
+        [function () { return raLer().ativo; }, raMostrarBolinha],
+        [function () { return etqLer().ativo; }, etqMostrarBolinha],
+        [function () { return agLer().ativo; }, agMostrarBolinha]
+      ];
+      lista.forEach(function (it) { try { if (it[0]()) { it[1](); } } catch (e) {} });
+    }
+    if (document.body) { mostrar(); } else { document.addEventListener('DOMContentLoaded', mostrar); }
   })();
 
   /* ============================================================
