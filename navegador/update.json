@@ -1,10 +1,11 @@
 {
-  "version": "1.18.8",
+  "version": "1.18.9",
   "notes": [
-    "Melhorias na conferência da licença e na conexão com o servidor."
+    "Espelhamento reformulado: as automações da conta Oficial (N0/N1, N4, N9, Recrutador, Construtor, Coleta, Pesquisa e outras) agora são copiadas para as contas espelhadas pela configuração salva e ligam sozinhas.",
+    "Novo botão 'Copiar painel da Oficial agora' no menu Ferramentas."
   ],
   "bundle": "app.json",
-  "sha256": "5b97fec3b0f83352b19477e536d8845b0e5f173cd901a17e1d9772d2e482c3d2",
+  "sha256": "eb1c38c6b40e7a7ae60cb4a86a24d3f4a3f13f3e339460833e09fca62c754e34",
   "electron": "33",
   "fullUrl": "https://painelorochikingtw.lovable.app/"
 }
