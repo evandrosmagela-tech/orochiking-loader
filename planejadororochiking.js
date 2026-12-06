@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OROCHIKING - Painel Unificado
 // @namespace    orochiking.painel
-// @version      265.0
+// @version      268.0
 // @description  Painel único (preto/dourado) OROCHIKING. Abre pela bolinha no canto, navega e ativa cada script no lugar certo (com confirmação de 1 clique pra não cair no bloqueio de popup), com monitor de captcha (alerta visual + sonoro contínuo).
 // @match        https://*/game.php*
 // @match        http://*/game.php*
@@ -280,7 +280,7 @@
      rodando — sem depender de adivinhar se o GitHub já propagou.
      No Console (F12) digite:  __ORK_VERSAO__
   ============================================================ */
-  window.__ORK_VERSAO__ = 265;
+  window.__ORK_VERSAO__ = 268;
   try { localStorage.removeItem('Alvos_Muralha'); } catch (e) {} // v83: lista antiga do Farm Hard que só crescia
 
   /* ============================================================
@@ -344,6 +344,30 @@
   })();
 
   var ORK_NOVIDADES = [
+    {
+      id: '2026-12-06-v268',
+      data: '06/12/2026',
+      titulo: '🐎 Cavalaria leve: pesquisa na hora',
+      itens: [
+        '🐎 Com a <b>N0/N1</b> no modelo <b>N1 - OROCHI JOGA SOZINHO</b>, um <b>vigia</b> confere a cada ~20 s se já dá pra pesquisar a <b>cavalaria leve</b> e pesquisa <b>na hora</b>, sem esperar o próximo ciclo da pesquisa. As outras tropas continuam no ciclo normal.'
+      ]
+    },
+    {
+      id: '2026-12-06-v267',
+      data: '06/12/2026',
+      titulo: '🎯 N0/N1 ajusta o Assistente de Saque',
+      itens: [
+        '🎯 <b>Ligar N0 / N1</b> agora também acerta o <b>Assistente de Saque</b> antes de ligar o resto: filtros e tropas marcadas como na N4/N9, com <b>Modelo A = 4 cavalaria leve</b> e <b>Modelo B = 6 cavalaria leve</b> (Edifício principal).'
+      ]
+    },
+    {
+      id: '2026-12-06-v266',
+      data: '06/12/2026',
+      titulo: '🐎 Cavalaria leve primeiro na pesquisa',
+      itens: [
+        '🐎 Na <b>N0/N1</b> com o modelo <b>N1 - OROCHI JOGA SOZINHO</b>, a pesquisa agora manda a <b>cavalaria leve primeiro</b> em todas as aldeias, a cada volta (e inclui ela mesmo que o modelo do Recrutador não use). Nos outros modelos nada muda.'
+      ]
+    },
     {
       id: '2026-12-06-v265',
       data: '06/12/2026',
@@ -18891,9 +18915,9 @@
   }
   // v258: SEM CONTA PREMIUM — lista as suas aldeias pelo mapa do mundo e abre o Ferreiro de cada uma (por trás, sem trocar de tela)
   async function pmMinhasAldeiasSemPremium() { return (await orkMinhasAldeiasMapa()).map(function (v) { return v.id; }); }
-  async function pmSemPremium(cfg, sel, nivelAlvo, simular, mostrar, res) {
+  async function pmSemPremium(cfg, sel, nivelAlvo, simular, mostrar, res, prio) {
     res.semPremium = true;
-    var un = Object.keys(sel), ids = await pmMinhasAldeiasSemPremium();
+    var un = Object.keys(sel).sort(function (x, y) { var px = (prio || []).indexOf(x), py = (prio || []).indexOf(y); px = px < 0 ? 99 : px; py = py < 0 ? 99 : py; return px - py; }), ids = await pmMinhasAldeiasSemPremium();
     res.aldeias = ids.length;
     if (simular) { res.aPesquisar = 0; mostrar('Sem Premium: pesquisa pelo Ferreiro de cada aldeia (' + ids.length + ') — "Conferir" não se aplica.'); return; }
     var feitas = 0;
@@ -18927,6 +18951,9 @@
           }
         } catch (e) {}
       }
+      // v265: unidades PRIORITÁRIAS (ex.: cavalaria leve no modelo "N1 - OROCHI JOGA SOZINHO" da N0/N1): entram mesmo fora do modelo do Recrutador e vão sempre na frente
+      var prio = Array.isArray(cfg.prioridade) ? cfg.prioridade.filter(function (u) { try { return gerUnidadesPesquisaveis().indexOf(u) !== -1; } catch (e) { return false; } }) : [];
+      prio.forEach(function (u) { sel[u] = 1; });
       for (var passada = 1; passada <= nivelAlvo && !pmParar; passada++) {
         res.passadas = passada; res.nivelAlvo = nivelAlvo;
         var lido = await pmLerTudo(cfg.grupo || '0', function (t) { mostrar('Passada ' + passada + '/' + nivelAlvo + ': ' + t); });
@@ -18936,8 +18963,9 @@
           cont[b.est]++;
           return b.est === 'pode' && (b.nivel === null || b.nivel < nivelAlvo);
         });
+        if (prio.length) { alvo = alvo.map(function (b, i) { return { b: b, i: i }; }).sort(function (x, y) { var px = prio.indexOf(x.b.u), py = prio.indexOf(y.b.u); px = px < 0 ? 99 : px; py = py < 0 ? 99 : py; return px - py || x.i - y.i; }).map(function (o) { return o.b; }); }
         if (!lido.bolas.length && !pmParar && orkSemPremium(true)) { // v258: sem Premium a tela de Pesquisa em massa não existe — pesquisa pelo Ferreiro de cada aldeia
-          await pmSemPremium(cfg, sel, nivelAlvo, simular, mostrar, res);
+          await pmSemPremium(cfg, sel, nivelAlvo, simular, mostrar, res, prio);
           break;
         }
         res.aldeias = Object.keys(lido.bolas.reduce(function (a, b) { a[b.vid] = 1; return a; }, {})).length;
@@ -19109,6 +19137,25 @@
         pmRetomar(true);
       } catch (e) {}
     }
+    // v268: VIGIA DA CAVALARIA LEVE — com unidade prioritária (N0/N1 + modelo N1 JOGA SOZINHO), confere a cada ~20 s se já dá pra
+    // pesquisar e pesquisa NA HORA, sem esperar o ciclo normal da pesquisa. Só mexe nas unidades prioritárias.
+    var KL = 'ork_pm_leve_' + ((window.game_data && game_data.world) || '');
+    async function tickLeve() {
+      try {
+        var c = pmLerCfg();
+        if (!c.ativo || !(c.fundo || c.porModelo) || !Array.isArray(c.prioridade) || !c.prioridade.length || pmRodando || window.__ORK_CAPTCHA_BLOQUEADO__) { return; }
+        if (Date.now() < (parseInt(localStorage.getItem(KL) || '0', 10) || 0)) { return; } // outra aba conferiu há pouco / ainda não deu o tempo
+        var t0 = Date.now();
+        localStorage.setItem(KL, String(t0 + 60000)); // reserva enquanto confere
+        var cfg = Object.assign({}, c, { unidades: c.prioridade.slice(), porModelo: null });
+        var r = await pmExecutar(cfg, false, function () {});
+        if (r && r.pesquisou) { try { console.log('[OROCHIKING] Pesquisa (vigia): ' + r.pesquisou + ' pesquisa(s) de ' + c.prioridade.join(', ') + ' mandada(s) na hora.'); PM_ST.quando = Date.now(); PM_ST.pesq = (PM_ST.pesq || 0) + r.pesquisou; pmBolinha(); } catch (e) {} }
+        // se a leitura demorou (conta grande), espera o dobro dela pra não ficar lendo sem parar
+        localStorage.setItem(KL, String(Date.now() + Math.max(gerEntre(15000, 25000), 2 * (Date.now() - t0))));
+      } catch (e) { try { localStorage.setItem(KL, String(Date.now() + 30000)); } catch (x) {} }
+    }
+    setTimeout(tickLeve, gerEntre(8000, 12000));
+    setInterval(tickLeve, 5000);
     setTimeout(tick, gerEntre(15000, 25000));
     setInterval(tick, 10000);
     setInterval(pmBolinha, 1000); pmBolinha();
@@ -19205,6 +19252,9 @@
   function laAplicar() {
     return (async function () {
       var log = { filtros: 0, unidades: 0, modelo: false, erro: '' };
+      // v266: quem pediu o ajuste? N0/N1 usa os modelos A = 4 e B = 6 de cavalaria leve (sede); N4/N9 mantêm o A = 1 explorador
+      var ehN0 = false;
+      try { var dq = JSON.parse(localStorage.getItem(LA_DEPOIS) || 'null'); ehN0 = !!(dq && dq.q === 'n0'); } catch (e) {}
       try {
         try { localStorage.removeItem(LA_PEND); } catch (e) {}
         laBanner('configurando...');
@@ -19234,14 +19284,34 @@
           }
         }
         if (tr) {
-          tr.querySelectorAll('input[type="text"], input[type="number"]').forEach(function (inp) {
-            var u = (inp.name || '').split('[')[0];
-            if (['spear', 'sword', 'axe', 'archer', 'spy', 'light', 'marcher', 'heavy', 'ram', 'catapult', 'knight'].indexOf(u) === -1) { return; }
-            inp.value = u === 'spy' ? '1' : '0';
-            inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true }));
-          });
-          log.modelo = true;
-          laBanner('✔ filtros: ' + log.filtros + ' ajustado(s), tropas marcadas: ' + log.unidades + ' — salvando o Modelo A (1 explorador)...');
+          var UNS = ['spear', 'sword', 'axe', 'archer', 'spy', 'light', 'marcher', 'heavy', 'ram', 'catapult', 'knight'];
+          function preencher(linha, qtd, predio) {
+            linha.querySelectorAll('input[type="text"], input[type="number"]').forEach(function (inp) {
+              var u = (inp.name || '').split('[')[0];
+              if (UNS.indexOf(u) === -1) { return; }
+              inp.value = String(qtd[u] || 0);
+              inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+            if (predio) { linha.querySelectorAll('select').forEach(function (sl) { var op = [].slice.call(sl.options).filter(function (o) { return o.value === predio; })[0]; if (op && sl.value !== predio) { sl.value = predio; sl.dispatchEvent(new Event('change', { bubbles: true })); } }); }
+          }
+          if (ehN0) {
+            // Modelo B: a linha logo depois do A (ícone farm_icon_b) ou, no layout diferente, a 2ª linha com campos de tropa
+            var trB = null;
+            [].slice.call(form.querySelectorAll('tr')).some(function (t) {
+              var ic = t.previousElementSibling && t.previousElementSibling.querySelector('a.farm_icon_b');
+              if (ic && t.querySelector('input[type="text"][name^="spear"]')) { trB = t; return true; }
+              return false;
+            });
+            if (!trB) { var linhas = [].slice.call(form.querySelectorAll('tr')).filter(function (t) { return t.querySelector('input[type="text"][name^="spear"]'); }); if (linhas.length > 1 && linhas[0] === tr) { trB = linhas[1]; } }
+            preencher(tr, { light: 4 }, 'main');
+            if (trB) { preencher(trB, { light: 6 }, 'main'); }
+            log.modelo = true;
+            laBanner('✔ filtros: ' + log.filtros + ' ajustado(s), tropas marcadas: ' + log.unidades + ' — salvando Modelo A (4 cav. leve)' + (trB ? ' e Modelo B (6 cav. leve)' : '') + '...');
+          } else {
+            preencher(tr, { spy: 1 }, null);
+            log.modelo = true;
+            laBanner('✔ filtros: ' + log.filtros + ' ajustado(s), tropas marcadas: ' + log.unidades + ' — salvando o Modelo A (1 explorador)...');
+          }
           await gerEsperar(600);
           var bt = form.querySelector('input[type="submit"], button[type="submit"]');
           if (bt) { bt.click(); } else { form.submit(); }
@@ -19257,7 +19327,7 @@
   // Ligar N4/N9: primeiro acerta o Assistente de Saque (a página recarrega ao Guardar) e DEPOIS liga o resto
   var LA_DEPOIS = 'ork_la_depois_' + ((window.game_data && game_data.world) || '');
   function orkLigarComLA(qual) {
-    try { localStorage.setItem(LA_DEPOIS, JSON.stringify({ q: qual, t: Date.now() })); } catch (e) { (qual === 'n4' ? n4Ligar : n9Ligar)(); return; }
+    try { localStorage.setItem(LA_DEPOIS, JSON.stringify({ q: qual, t: Date.now() })); } catch (e) { (qual === 'n4' ? n4Ligar : (qual === 'n0' ? n0Ligar : n9Ligar))(); return; }
     rodarLA();
   }
   function laLigarDepois() {
@@ -19265,7 +19335,7 @@
     try { d = JSON.parse(localStorage.getItem(LA_DEPOIS) || 'null'); localStorage.removeItem(LA_DEPOIS); } catch (e) {}
     if (!d || Date.now() - d.t > 180000) { return; }
     setTimeout(function () {
-      try { (d.q === 'n4' ? n4Ligar : n9Ligar)(); laBanner('✔ Assistente ajustado — ' + d.q.toUpperCase() + ' ligada.', true); } catch (e) { laBanner('⚠ não consegui ligar a ' + d.q.toUpperCase() + ': ' + ((e && e.message) || e), true); }
+      try { (d.q === 'n4' ? n4Ligar : (d.q === 'n0' ? n0Ligar : n9Ligar))(); laBanner('✔ Assistente ajustado — ' + d.q.toUpperCase() + ' ligada.', true); } catch (e) { laBanner('⚠ não consegui ligar a ' + d.q.toUpperCase() + ': ' + ((e && e.message) || e), true); }
       try { var bx = document.querySelector('.ork-n4-box, .ork-n9-box'); } catch (e) {}
     }, gerEntre(1800, 2600));
   }
@@ -21973,10 +22043,15 @@
     try { var cur = JSON.parse(localStorage.getItem('orochiking_cfg_' + location.host) || '{}'); if (!cur || typeof cur !== 'object') { cur = {}; } for (var k in over) { cur[k] = over[k]; } localStorage.setItem('orochiking_cfg_' + location.host, JSON.stringify(cur)); } catch (e) {}
     try { var api = window.__OROCHIKING__; if (api && api.cfg) { var live = api.cfg(); for (var k2 in over) { live[k2] = over[k2]; } } } catch (e) {}
   }
+  // v265: o modelo de construção escolhido na N0/N1 é o "N1 - OROCHI JOGA SOZINHO"?
+  function n0ModeloSozinho() {
+    try { var pr = n0ModelosProntos(), esc = n0Ler().modeloCi || (pr[0] && pr[0].id); var m = pr.filter(function (x) { return x.id === esc; })[0]; return !!(m && /JOGA SOZINHO/i.test(m.nome || '')); } catch (e) { return false; }
+  }
   function n0PesqCfg() {
     var c = pmLerCfg(); c.porModelo = 'n0'; c.fundo = true; c.repetir = 1; c.repetirUni = 'min'; // v259: padrão das automações = a cada 1 min
     var units = (window.game_data && game_data.units && game_data.units.length) ? game_data.units.filter(function (u) { return u !== 'militia' && u !== 'knight' && u !== 'snob'; }) : ['spear', 'sword', 'axe', 'spy', 'light', 'heavy', 'ram', 'catapult'];
     c.ativo = false; c.grupo = '0'; c.nivel = 0; c.unidades = units; c.eMin = 0.5; c.eMax = 1.2;
+    c.prioridade = n0ModeloSozinho() ? ['light'] : []; // v265: com o modelo N1 JOGA SOZINHO, cavalaria leve é pesquisada primeiro
     return c;
   }
   // "Setar Configuração Orochi": crava o PADRÃO (dos prints) em TODAS. Se a pessoa salvou a config dela (foto), ela sobrepõe.
@@ -22185,7 +22260,7 @@
           sl.value = op.value; sl.dispatchEvent(new Event('change'));
         });
       })();
-      (function () { var sel = box.querySelector('#n0-modelo'); if (!sel) { return; } sel.addEventListener('change', function () { var n = n0Ler(); n.modeloCi = sel.value; n0Gravar(n); try { ciGravar(n0CiCfg()); } catch (e) {} var s = box.querySelector('#n0-stt'); if (s) { s.style.color = '#58c47a'; s.textContent = '🏛️ Modelo de construção: ' + sel.options[sel.selectedIndex].text; } }); })();
+      (function () { var sel = box.querySelector('#n0-modelo'); if (!sel) { return; } sel.addEventListener('change', function () { var n = n0Ler(); n.modeloCi = sel.value; n0Gravar(n); try { ciGravar(n0CiCfg()); } catch (e) {} try { var pc = pmLerCfg(); pc.prioridade = n0ModeloSozinho() ? ['light'] : []; pmGravarCfg(pc); } catch (e) {} var s = box.querySelector('#n0-stt'); if (s) { s.style.color = '#58c47a'; s.textContent = '🏛️ Modelo de construção: ' + sel.options[sel.selectedIndex].text; } }); })();
       // ⚙ config manual
       box.querySelectorAll('.cfg[data-cfg]').forEach(function (g) { g.addEventListener('click', function () { n0AbrirFerramenta(g.getAttribute('data-cfg')); }); });
       // botões
@@ -22193,7 +22268,7 @@
       box.querySelector('#n0-fechar').addEventListener('click', function () { ov.remove(); });
       box.querySelector('#n0-setar').addEventListener('click', function () { var btn = this; try { n0SetarConfig(); } catch (e) {} var s = box.querySelector('#n0-stt'); s.style.color = '#58c47a'; s.textContent = '✔ Configurações setadas para o padrão Orochi. Agora clique em ▶ Ligar.'; var t0 = btn.innerHTML; btn.innerHTML = '✔ Configurações setadas!'; setTimeout(function () { try { btn.innerHTML = t0; } catch (e) {} }, 1600); });
       box.querySelector('#n0-foto').addEventListener('click', function () { var q = n0SalvarSnap(); var s = box.querySelector('#n0-stt'); s.style.color = '#58c47a'; s.textContent = '📸 Config atual salva como Orochi (' + q + ' item). O "Setar" vai restaurar isso.'; box.querySelector('#n0-foto').innerHTML = '📸 Salvar config atual como Orochi (foto salva ✔)'; });
-      box.querySelector('#n0-ligar').addEventListener('click', function () { n0Ligar(); desenhar(); });
+      box.querySelector('#n0-ligar').addEventListener('click', function () { orkLigarComLA('n0'); });
       box.querySelector('#n0-parar').addEventListener('click', function () { n0PararTudo(); desenhar(); });
       // arrastar pela barra do título
       (function () {
