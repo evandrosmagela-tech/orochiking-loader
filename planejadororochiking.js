@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OROCHIKING - Painel Unificado
 // @namespace    orochiking.painel
-// @version      268.0
+// @version      270.0
 // @description  Painel único (preto/dourado) OROCHIKING. Abre pela bolinha no canto, navega e ativa cada script no lugar certo (com confirmação de 1 clique pra não cair no bloqueio de popup), com monitor de captcha (alerta visual + sonoro contínuo).
 // @match        https://*/game.php*
 // @match        http://*/game.php*
@@ -280,7 +280,7 @@
      rodando — sem depender de adivinhar se o GitHub já propagou.
      No Console (F12) digite:  __ORK_VERSAO__
   ============================================================ */
-  window.__ORK_VERSAO__ = 268;
+  window.__ORK_VERSAO__ = 270;
   try { localStorage.removeItem('Alvos_Muralha'); } catch (e) {} // v83: lista antiga do Farm Hard que só crescia
 
   /* ============================================================
@@ -344,6 +344,22 @@
   })();
 
   var ORK_NOVIDADES = [
+    {
+      id: '2026-12-06-v270',
+      data: '06/12/2026',
+      titulo: '📄 Aldeias por página: Assistente de Saque',
+      itens: [
+        '📄 O ajuste automático de <b>"por página"</b> agora também acha o campo <b>"Entradas por página"</b> do Assistente de Saque (100).'
+      ]
+    },
+    {
+      id: '2026-12-06-v269',
+      data: '06/12/2026',
+      titulo: '📄 Aldeias por página automático',
+      itens: [
+        '📄 Ao ligar <b>N0/N1, N4 e N9</b>, o painel acerta sozinho o <b>"Aldeias por página"</b>: <b>100</b> no Assistente de Saque e <b>1.000</b> no Gerente (construção, recrutamento, pesquisa), Combinado, Pesquisa em massa, Construção, Produção e Academia (moedas). Nas ferramentas avulsas (Recrutador, Construtor, Pesquisa, Cunhagem, Gerente) também, ao ligar.'
+      ]
+    },
     {
       id: '2026-12-06-v268',
       data: '06/12/2026',
@@ -9687,6 +9703,7 @@
   }
   function gravarConfigCunhar(cfg) {
     try { localStorage.setItem(CUNHAR_CHAVE, JSON.stringify(cfg)); } catch (e) {}
+    try { if (cfg && cfg.ativo) { orkPagSe(['moeda']); } } catch (e) {}
   }
   function pararCunharPorSeguranca() {
     try {
@@ -13326,7 +13343,7 @@
     });
     return p;
   }
-  function gerGravar(c) { try { localStorage.setItem(GER_CHAVE, JSON.stringify(c)); } catch (e) {} }
+  function gerGravar(c) { try { localStorage.setItem(GER_CHAVE, JSON.stringify(c)); } catch (e) {} try { if (c && c.ativo) { orkPagSe(['gcons', 'grec', 'gpesq']); } } catch (e) {} }
   // v88: intervalo entre ciclos em minutos OU segundos (mínimo 10 segundos)
   function gerIntervaloMs(c) {
     var v = Math.max(0, Number(c.intervaloMin) || 10);
@@ -13356,6 +13373,76 @@
   function gerGravarCatalogo(c) { try { localStorage.setItem(gerChaveCatalogo(), JSON.stringify(c)); } catch (e) {} }
   function gerEsperar(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function gerEntre(a, b) { return Math.floor(a + Math.random() * (b - a + 1)); }
+
+  /* v269: ALDEIAS POR PÁGINA — acerta sozinho o campo "Aldeias por página / Villages per page" das telas que as
+     automações leem (Assistente de Saque 100; Gerente de construção/recrutamento/pesquisa, Combinado, Pesquisa em massa,
+     Construção, Produção e Academia/moedas 1.000). Faz por trás (busca a tela, acha o campo pelo nome interno
+     "page_size", que não muda com o idioma, e envia o formulário), sem trocar de tela. Se já está certo, não mexe;
+     lembra por 3 h pra não ficar buscando de novo. Sem Premium (sem Gerente) a tela não abre e é pulada. */
+  var ORK_PAG = {
+    la:    { tela: 'screen=am_farm', v: 100 },
+    gcons: { tela: 'screen=am_village', v: 1000 },
+    grec:  { tela: 'screen=am_troops', v: 1000 },
+    gpesq: { tela: 'screen=am_research', v: 1000 },
+    comb:  { tela: 'screen=overview_villages&mode=combined', v: 1000 },
+    tech:  { tela: 'screen=overview_villages&mode=tech', v: 1000 },
+    build: { tela: 'screen=overview_villages&mode=buildings', v: 1000 },
+    prod:  { tela: 'screen=overview_villages&mode=prod', v: 1000 },
+    moeda: { tela: 'screen=snob&mode=coin', v: 1000 }
+  };
+  var ORK_PAG_CHAVE = 'ork_pag_' + ((window.game_data && game_data.world) || '');
+  var ORK_PAG_VALIDADE = 3 * 3600 * 1000;
+  function orkPagPendentes(chaves) {
+    var memo = {}; try { memo = JSON.parse(localStorage.getItem(ORK_PAG_CHAVE) || '{}') || {}; } catch (e) {}
+    window.__ORK_PAG_ANDA__ = window.__ORK_PAG_ANDA__ || {};
+    return chaves.filter(function (k) { return ORK_PAG[k] && !(memo[k] && Date.now() - memo[k] < ORK_PAG_VALIDADE) && !window.__ORK_PAG_ANDA__[k]; });
+  }
+  async function orkPagUma(k) {
+    var cfg = ORK_PAG[k], vid = game_data.village.id;
+    var r = await fetch('/game.php?village=' + vid + '&' + cfg.tela, { credentials: 'include' });
+    if (!r.ok) { return 'pulou'; }
+    var doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+    var inp = doc.querySelector('input[name="page_size"]');
+    if (!inp) { // reserva (ex.: "Entries per page" do Assistente de Saque): campo de número num formulário com o texto "por página / per page" e um botão
+      [].slice.call(doc.querySelectorAll('form')).some(function (fm) {
+        var tx = ((fm.closest('tr') || fm.parentElement || fm).textContent || '') + ' ' + ((fm.previousElementSibling && fm.previousElementSibling.textContent) || '');
+        if (!/per\s*page|por\s*p[áa]gina|pro\s*seite|par\s*page|por\s*p[áa]g/i.test(tx)) { return false; }
+        var c = [].slice.call(fm.querySelectorAll('input[type="text"], input[type="number"], input:not([type])')).filter(function (x) { return x.name && /^\d+$/.test((x.value || '').trim()); })[0];
+        if (c && fm.querySelector('input[type="submit"], button')) { inp = c; return true; }
+        return false;
+      });
+    }
+    if (!inp || !inp.form) { return 'pulou'; } // tela sem o campo (sem Premium, sem Academia nessa aldeia...)
+    if (parseInt(inp.value, 10) === cfg.v) { return 'ja'; }
+    var f = inp.form, corpo = new URLSearchParams(), nomeCampo = inp.name;
+    [].slice.call(f.querySelectorAll('input[name], select[name]')).forEach(function (el) {
+      var t = (el.type || '').toLowerCase();
+      if (t === 'submit' || t === 'button' || t === 'image') { return; }
+      if ((t === 'checkbox' || t === 'radio') && !el.checked) { return; }
+      corpo.set(el.name, el.name === nomeCampo ? String(cfg.v) : el.value);
+    });
+    var bt = f.querySelector('input[type="submit"][name]'); if (bt) { corpo.set(bt.name, bt.value); }
+    var acao = new URL(f.getAttribute('action') || ('/game.php?village=' + vid + '&' + cfg.tela), location.origin + '/game.php').href;
+    var p = await fetch(acao, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: corpo.toString() });
+    return p.ok ? 'feito' : 'pulou';
+  }
+  async function orkPaginacao(chaves, aviso) {
+    var res = { feito: 0, ja: 0, pulou: 0 };
+    var fila = orkPagPendentes(chaves);
+    for (var i = 0; i < fila.length; i++) {
+      var k = fila[i]; window.__ORK_PAG_ANDA__[k] = true;
+      try {
+        if (aviso) { aviso('aldeias por página: ' + (i + 1) + '/' + fila.length + '...'); }
+        var o = await orkPagUma(k); res[o]++;
+        if (o !== 'pulou') { var memo = {}; try { memo = JSON.parse(localStorage.getItem(ORK_PAG_CHAVE) || '{}') || {}; } catch (e) {} memo[k] = Date.now(); localStorage.setItem(ORK_PAG_CHAVE, JSON.stringify(memo)); }
+        else { var m2 = {}; try { m2 = JSON.parse(localStorage.getItem(ORK_PAG_CHAVE) || '{}') || {}; } catch (e) {} m2[k] = Date.now() - ORK_PAG_VALIDADE + 20 * 60000; localStorage.setItem(ORK_PAG_CHAVE, JSON.stringify(m2)); } // tela que não abre: tenta de novo em 20 min
+      } catch (e) { res.pulou++; }
+      window.__ORK_PAG_ANDA__[k] = false;
+      if (i < fila.length - 1) { await gerEsperar(gerEntre(500, 1200)); }
+    }
+    return res;
+  }
+  function orkPagSe(chaves) { try { if (orkPagPendentes(chaves).length) { setTimeout(function () { orkPaginacao(chaves).catch(function () {}); }, gerEntre(2500, 5000)); } } catch (e) {} }
   function gerLog(t) { try { console.log('[OROCHIKING] Gerente: ' + t); } catch (e) {} }
   function gerStatus(t) { var b = document.getElementById('ork-ger-bolinha'); if (b && t) { b.title = 'Gerente de Conta: ' + t + ' — clique pra parar'; } }
   function gerNum(t) { var n = parseInt(String(t == null ? '' : t).replace(/[^0-9]/g, ''), 10); return isNaN(n) ? 0 : n; }
@@ -18090,7 +18177,7 @@
     p.pedidosFila = Math.max(0, parseInt(p.pedidosFila, 10) || 0);
     return p;
   }
-  function recGravar(c) { try { localStorage.setItem(recChave(), JSON.stringify(c)); } catch (e) {} }
+  function recGravar(c) { try { localStorage.setItem(recChave(), JSON.stringify(c)); } catch (e) {} try { if (c && c.ativo) { orkPagSe(['comb', 'prod']); } } catch (e) {} }
   function recLog(t) { try { console.log('[OROCHIKING] Recrutador: ' + t); } catch (e) {} }
   function recStatus(t) { var b = document.getElementById('ork-rec-bolinha'); if (b && t) { b.title = 'Recrutador Hard Independente: ' + t + ' — clique pra parar'; } }
   function recUnidadesMundo() { var u = (window.game_data && game_data.units) || []; return Object.keys(REC_UNOME).filter(function (x) { return !u.length || u.indexOf(x) !== -1; }); }
@@ -18875,7 +18962,7 @@
     try { var c = JSON.parse(localStorage.getItem('ork_pesqmassa_' + game_data.world) || 'null'); if (c) { for (var k in c) { p[k] = c[k]; } } } catch (e) {}
     return p;
   }
-  function pmGravarCfg(c) { try { localStorage.setItem('ork_pesqmassa_' + game_data.world, JSON.stringify(c)); } catch (e) {} }
+  function pmGravarCfg(c) { try { localStorage.setItem('ork_pesqmassa_' + game_data.world, JSON.stringify(c)); } catch (e) {} try { if (c && c.ativo) { orkPagSe(['tech']); } } catch (e) {} }
   // lê uma página da visualização de pesquisa: bolinhas por aldeia/unidade + o link de pesquisa do jogo
   async function pmLerPagina(grupo, pagina) {
     var r = await fetch(game_data.link_base_pure + 'overview_villages&mode=tech&group=' + encodeURIComponent(grupo) + '&page=' + pagina, { credentials: 'include' });
@@ -19328,7 +19415,10 @@
   var LA_DEPOIS = 'ork_la_depois_' + ((window.game_data && game_data.world) || '');
   function orkLigarComLA(qual) {
     try { localStorage.setItem(LA_DEPOIS, JSON.stringify({ q: qual, t: Date.now() })); } catch (e) { (qual === 'n4' ? n4Ligar : (qual === 'n0' ? n0Ligar : n9Ligar))(); return; }
-    rodarLA();
+    // v269: antes do Assistente, acerta as "aldeias por página" (100 no Assistente, 1.000 nas outras telas)
+    orkPaginacao(['la', 'gcons', 'grec', 'gpesq', 'comb', 'tech', 'build', 'prod', 'moeda'], function (t) { laBanner(t); }).then(function (r) {
+      if (r && (r.feito || r.ja)) { laBanner('✔ aldeias por página ajustadas (' + r.feito + ' alterada(s), ' + r.ja + ' já estavam certas' + (r.pulou ? ', ' + r.pulou + ' tela(s) pulada(s)' : '') + ').'); }
+    }).catch(function () {}).then(function () { rodarLA(); });
   }
   function laLigarDepois() {
     var d = null;
@@ -21036,7 +21126,7 @@
     p.regras = p.regras.filter(function (r) { return r && typeof r === 'object'; }).map(function (r) { return { grupo: r.grupo != null ? String(r.grupo) : '0', grupoNome: r.grupoNome || '', modelo: String(r.modelo || p.modelos[0].id) }; });
     return p;
   }
-  function ciGravar(c) { try { localStorage.setItem(ciChave(), JSON.stringify(c)); } catch (e) {} }
+  function ciGravar(c) { try { localStorage.setItem(ciChave(), JSON.stringify(c)); } catch (e) {} try { if (c && c.ativo) { orkPagSe(['build']); } } catch (e) {} }
   function ciLog(t) { try { console.log('[OROCHIKING] Construção Independente: ' + t); } catch (e) {} }
   function ciStatus(t) { var b = document.getElementById('ork-ci-bolinha'); if (b && t) { b.title = 'Construção Independente: ' + t + ' — clique pra parar'; } }
   function ciPegarTrava() {
