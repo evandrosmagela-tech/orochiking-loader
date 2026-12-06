@@ -1,11 +1,12 @@
 {
-  "version": "1.18.9",
+  "version": "1.18.10",
   "notes": [
-    "Espelhamento reformulado: as automações da conta Oficial (N0/N1, N4, N9, Recrutador, Construtor, Coleta, Pesquisa e outras) agora são copiadas para as contas espelhadas pela configuração salva e ligam sozinhas.",
+    "Proxies com nome curto, no formato 'PX 03 (US)' (país descoberto pelo IP do proxy); o ip:porta:usuário:senha não aparece mais nas abas das contas.",
+    "Espelhamento reformulado: as automações da conta Oficial são copiadas para as contas espelhadas pela configuração salva e ligam sozinhas.",
     "Novo botão 'Copiar painel da Oficial agora' no menu Ferramentas."
   ],
   "bundle": "app.json",
-  "sha256": "eb1c38c6b40e7a7ae60cb4a86a24d3f4a3f13f3e339460833e09fca62c754e34",
+  "sha256": "db8197dc227e2e54cdee05a1547d314f9b87b923b55c5063f75b8c04f7ffd2a2",
   "electron": "33",
   "fullUrl": "https://painelorochikingtw.lovable.app/"
 }
