@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OROCHIKING - Painel Unificado
 // @namespace    orochiking.painel
-// @version      263.0
+// @version      264.0
 // @description  Painel único (preto/dourado) OROCHIKING. Abre pela bolinha no canto, navega e ativa cada script no lugar certo (com confirmação de 1 clique pra não cair no bloqueio de popup), com monitor de captcha (alerta visual + sonoro contínuo).
 // @match        https://*/game.php*
 // @match        http://*/game.php*
@@ -280,7 +280,7 @@
      rodando — sem depender de adivinhar se o GitHub já propagou.
      No Console (F12) digite:  __ORK_VERSAO__
   ============================================================ */
-  window.__ORK_VERSAO__ = 263;
+  window.__ORK_VERSAO__ = 264;
   try { localStorage.removeItem('Alvos_Muralha'); } catch (e) {} // v83: lista antiga do Farm Hard que só crescia
 
   /* ============================================================
@@ -344,6 +344,14 @@
   })();
 
   var ORK_NOVIDADES = [
+    {
+      id: '2026-12-06-v264',
+      data: '06/12/2026',
+      titulo: '🪞 Espelho do Orochi King Navegador',
+      itens: [
+        '🪞 No <b>Orochi King Navegador</b>, as contas espelhadas agora recebem a <b>configuração salva</b> das automações da conta Oficial (N0/N1, N4, N9, Recrutador, Construtor, Coleta e outras) e ligam sozinhas. Grupos e modelos são achados pelo nome.'
+      ]
+    },
     {
       id: '2026-12-06-v263',
       data: '06/12/2026',
@@ -24965,6 +24973,82 @@
       lista.forEach(function (it) { try { if (it[0]()) { it[1](); } } catch (e) {} });
     }
     if (document.body) { mostrar(); } else { document.addEventListener('DOMContentLoaded', mostrar); }
+  })();
+
+  /* v263: ESPELHO (Orochi King Navegador) — a conta Oficial manda a configuração salva das automações e esta
+     conta (espelhada) grava igual. Grupos e modelos de construção são traduzidos PELO NOME (os números mudam de
+     conta pra conta). Só recarrega a página se alguma ferramenta ligou/desligou; ao recarregar o painel retoma
+     tudo sozinho, com a espera normal de cada ferramenta. Fora do navegador isso nunca é chamado. */
+  (function espelhoReceber() {
+    try { if (window.top !== window.self) return; } catch (e) { return; }
+    var ST_LOCAL = /^ork_(keypress_config|balanceador|gerente|cunhar_config|cunhar_regras|nobmassa_cfg)$|^ork_(recrutador|coleta(?!_reserva|_desb)|mpp|consind|recacademia|etiquetador|snipe|n0n1|n9|n4|demolir|pesqmassa|construcao|la_pendente|la_depois)_/;
+    var ST_SESSION = /^(ork_auto247$|ork_nobre_(?!mapa|parar)|ork_noblap_)/;
+    var VOLATIL = ['proximoEm', 'ultimo', 'feitos', 'log', 'explorados', 'alvos', 'planos', 'vendido', 'gasto', 'ciclos', 'origem'];
+    var feito = {};
+    function ler(st, k) { try { return JSON.parse(st.getItem(k) || 'null'); } catch (e) { return null; } }
+    // troca grupo/modelo pelo id desta conta, usando o nome; devolve texto de falha ou ''
+    function traduzir(o, grupos, modelos) {
+      var falha = '';
+      (function andar(x) {
+        if (!x || typeof x !== 'object' || falha) { return; }
+        if (Array.isArray(x)) { x.forEach(andar); return; }
+        [['grupo', 'grupoNome'], ['pesqGrupo', 'pesqGrupoNome']].forEach(function (par) {
+          var id = x[par[0]], nome = x[par[1]];
+          if (id == null || String(id) === '0' || id === '') { return; }
+          var nm = String(nome || '').replace(/^\s*\[|\]\s*$/g, '').trim().toLowerCase();
+          var g = nm && (grupos || []).filter(function (gg) { return String(gg.nome).toLowerCase() === nm; })[0];
+          if (!g) { falha = 'o grupo "' + (nome || id) + '" não existe nesta conta. Crie um grupo com o mesmo nome e copie de novo.'; return; }
+          x[par[0]] = String(g.id);
+        });
+        if (x.cons != null && String(x.cons) !== '' && x.consNome && /^\d+$/.test(String(x.cons))) {
+          var nmc = String(x.consNome).trim().toLowerCase();
+          var m = (modelos || []).filter(function (mm) { return String(mm.nome).trim().toLowerCase() === nmc; })[0];
+          if (!m) { falha = 'o modelo de construção "' + x.consNome + '" não existe nesta conta.'; return; }
+          x.cons = String(m.id);
+        }
+        Object.keys(x).forEach(function (k) { andar(x[k]); });
+      })(o);
+      return falha;
+    }
+    function precisa(o) { var t = JSON.stringify(o || {}); return { g: /"(grupo|pesqGrupo)":"?[1-9]/.test(t), m: /"cons":"\d+"/.test(t) }; }
+    async function aplicar(d) {
+      var res = { id: d.id, ok: 0, falhas: [], reload: false }, grupos = null, modelos = null;
+      var mundo = (window.game_data && game_data.world) || '';
+      for (var i = 0; i < d.items.length; i++) {
+        var it = d.items[i], st = it.s === 's' ? sessionStorage : localStorage;
+        var re = it.s === 's' ? ST_SESSION : ST_LOCAL;
+        if (!it || !it.k || !re.test(it.k)) { continue; }
+        var mm = it.k.match(/_([a-z]{1,3}\d{1,4})$/i); if (mm && mundo && mm[1].toLowerCase() !== mundo.toLowerCase()) { continue; }
+        var antes = ler(st, it.k), antesTem = st.getItem(it.k) != null;
+        if (it.v == null && /^ork_la_/.test(it.k)) { continue; } // o fluxo do Assistente de Saque apaga a própria marca; a espelhada apaga a dela quando terminar
+        if (it.v == null) { try { st.removeItem(it.k); } catch (e) {} if (antesTem) { res.ok++; if (/la_/.test(it.k) || (antes && antes.ativo === true)) { res.reload = true; } } continue; }
+        var novo; try { novo = JSON.parse(it.v); } catch (e) { continue; }
+        if (novo && typeof novo === 'object' && !Array.isArray(novo)) {
+          var nec = precisa(novo);
+          try { if (nec.g && !grupos) { grupos = await gerLerGrupos(); } if (nec.m && !modelos) { modelos = await gerLerModelosConstrucao(); } } catch (e) {}
+          var falha = traduzir(novo, grupos, modelos);
+          if (falha) { res.falhas.push('não consegui copiar ' + it.k.replace(/^ork_|_[a-z]{2,4}\d+$/gi, '') + ': ' + falha); continue; }
+          VOLATIL.forEach(function (f) { if (antes && antes[f] !== undefined) { novo[f] = antes[f]; } else { delete novo[f]; } });
+          if (novo.ativo === true && !(antes && antes.ativo === true)) { novo.proximoEm = 0; }
+        }
+        var flip = !!(novo && novo.ativo === true) !== !!(antes && antes.ativo === true);
+        if (/la_(pendente|depois)_/.test(it.k) && !antesTem) { flip = true; }
+        try { st.setItem(it.k, JSON.stringify(novo)); res.ok++; if (flip) { res.reload = true; } } catch (e) { res.falhas.push('não consegui gravar ' + it.k); }
+      }
+      return res;
+    }
+    window.addEventListener('ork-espelho', function () {
+      var raw = null, d = null;
+      try { raw = document.documentElement.getAttribute('data-ork-espelho'); d = JSON.parse(raw || 'null'); } catch (e) {}
+      if (!d || !Array.isArray(d.items) || feito[d.id]) { return; }
+      feito[d.id] = 1;
+      aplicar(d).then(function (res) {
+        try { document.documentElement.setAttribute('data-ork-espelho-res', JSON.stringify(res)); } catch (e) {}
+        if (res.reload) { setTimeout(function () { try { location.reload(); } catch (e) {} }, 900 + Math.floor(Math.random() * 1200)); }
+      }).catch(function (e) {
+        try { document.documentElement.setAttribute('data-ork-espelho-res', JSON.stringify({ id: d.id, ok: 0, falhas: ['erro: ' + (e && e.message ? e.message : e)] })); } catch (x) {}
+      });
+    });
   })();
 
   /* ============================================================
