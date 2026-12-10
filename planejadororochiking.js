@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OROCHIKING - Painel Unificado
 // @namespace    orochiking.painel
-// @version      271.0
+// @version      272.0
 // @description  Painel único (preto/dourado) OROCHIKING. Abre pela bolinha no canto, navega e ativa cada script no lugar certo (com confirmação de 1 clique pra não cair no bloqueio de popup), com monitor de captcha (alerta visual + sonoro contínuo).
 // @match        https://*/game.php*
 // @match        http://*/game.php*
@@ -280,7 +280,7 @@
      rodando — sem depender de adivinhar se o GitHub já propagou.
      No Console (F12) digite:  __ORK_VERSAO__
   ============================================================ */
-  window.__ORK_VERSAO__ = 271;
+  window.__ORK_VERSAO__ = 272;
   try { localStorage.removeItem('Alvos_Muralha'); } catch (e) {} // v83: lista antiga do Farm Hard que só crescia
 
   /* ============================================================
@@ -344,6 +344,15 @@
   })();
 
   var ORK_NOVIDADES = [
+    {
+      id: '2026-12-10-v272',
+      data: '10/12/2026',
+      titulo: '👑 Ataque Mass: nobre do NT não sai mais sozinho',
+      itens: [
+        '👑 No <b>Ataque Mass</b> com trem de nobres (NT), cada nobre extra volta a levar escolta de <b>no mínimo 25</b> cavalaria leve (ou pesada, a que a aldeia tiver). O 1º nobre leva o full e o resto fica reservado: NT de 4 reserva 75, NT de 5 reserva 100.',
+        '🛡️ Se a aldeia não tiver escolta pra todos, o trem fica menor em vez de mandar nobre sozinho.'
+      ]
+    },
     {
       id: '2026-12-10-v271',
       data: '10/12/2026',
@@ -5859,7 +5868,7 @@
                         // A escolta das levas extras é separada ANTES: o 1º ataque leva o resto das tropas pedidas.
                         // Ex.: 10.000 CP e NT de 4 -> 3 levas extras x 50 CP = 150; o 1º ataque sai com 9.850.
                         // v134: quantidade de escolta pelo LIMITE DE ATAQUE do mundo (% dos pontos da aldeia); sem limite = 50
-                        var escL = window.orkNtEscolta ? window.orkNtEscolta(aldeia.id, 4) : 50, escH = window.orkNtEscolta ? window.orkNtEscolta(aldeia.id, 6) : 50;
+                        var escL = Math.max(25, window.orkNtEscolta ? window.orkNtEscolta(aldeia.id, 4) : 50), escH = Math.max(25, window.orkNtEscolta ? window.orkNtEscolta(aldeia.id, 6) : 50); // v272: nunca menos de 25 por nobre extra (nobre não vai sozinho)
                         var extraCount = Math.min(parseInt(snob), snobN) - 1; // quantas levas extras (2..snob)
                         var sobraL = parseInt(lightN) || 0, sobraH = parseInt(heavyN) || 0, escoltas = [];
                         for (var ex = 0; ex < extraCount; ex++) {
@@ -5869,10 +5878,11 @@
                             // mistura: o que tiver de CL + completa a população com CP
                             var popFalta = escL * 4 - sobraL * 4, hq = Math.min(sobraH, Math.ceil(Math.max(0, popFalta) / 6));
                             if (sobraL * 4 + hq * 6 >= escL * 4) { escoltas.push({ light: sobraL, heavy: hq }); sobraL = 0; sobraH -= hq; }
-                            else { escoltas.push({ light: 0, heavy: 0 }); }
+                            else { break; } // v272: sem escolta pra esse nobre extra: ele NÃO sai sozinho (o trem fica menor)
                           }
                         }
-                        if (ex === extraCount && aldeia.coord) { console.log('[AtaqueMass] NT ' + aldeia.coord + ': escolta por nobre extra = ' + escL + ' CL ou ' + escH + ' CP (limite de ataque ' + ((window.orkNtInfo || {}).fake || 0) + '%).'); }
+                        var extraPedido = extraCount; extraCount = escoltas.length;
+                        if (aldeia.coord) { console.log('[AtaqueMass] NT ' + aldeia.coord + ': escolta por nobre extra = ' + escL + ' CL ou ' + escH + ' CP (limite de ataque ' + ((window.orkNtInfo || {}).fake || 0) + '%).'); }
                         // o 1º ataque fica com o que sobrou (sem passar do que você pediu no campo)
                         var pedL = parseInt(tropas.light) || 0, pedH = parseInt(tropas.heavy) || 0;
                         tropas.light = Math.max(0, Math.min(pedL, sobraL));
