@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OROCHIKING - Painel Unificado
 // @namespace    orochiking.painel
-// @version      270.0
+// @version      271.0
 // @description  Painel único (preto/dourado) OROCHIKING. Abre pela bolinha no canto, navega e ativa cada script no lugar certo (com confirmação de 1 clique pra não cair no bloqueio de popup), com monitor de captcha (alerta visual + sonoro contínuo).
 // @match        https://*/game.php*
 // @match        http://*/game.php*
@@ -280,7 +280,7 @@
      rodando — sem depender de adivinhar se o GitHub já propagou.
      No Console (F12) digite:  __ORK_VERSAO__
   ============================================================ */
-  window.__ORK_VERSAO__ = 270;
+  window.__ORK_VERSAO__ = 271;
   try { localStorage.removeItem('Alvos_Muralha'); } catch (e) {} // v83: lista antiga do Farm Hard que só crescia
 
   /* ============================================================
@@ -344,6 +344,16 @@
   })();
 
   var ORK_NOVIDADES = [
+    {
+      id: '2026-12-10-v271',
+      data: '10/12/2026',
+      titulo: '🎯 Farmar Bárbaras Independente + Ligar mais leve',
+      itens: [
+        '🎯 Nova ferramenta <b>Farmar Bárbaras Independente</b> na aba <b>Farm</b>: lê as bárbaras do <b>mapa do mundo</b> (não precisa do Assistente de Saque) dentro do <b>raio</b> que você definir e ataca as <b>mais perto primeiro</b>, com as tropas que você escolher no popup.',
+        '⚙️ Escolha raio, máx. de ataques por ciclo, ataques por aldeia e repetir a cada (seg/min). Sai sempre da sua aldeia mais próxima do alvo, tem bolinha própria, retoma sozinho ao recarregar e pausa se der captcha.',
+        '⚡ <b>N0/N1, N4 e N9</b>: ao clicar em Ligar, as ferramentas agora sobem <b>uma por vez</b>, com um respiro entre elas, e o ajuste de <b>aldeias por página</b> roda depois, em segundo plano — a tela não congela mais e liga bem mais rápido.'
+      ]
+    },
     {
       id: '2026-12-06-v270',
       data: '06/12/2026',
@@ -13401,7 +13411,10 @@
     var cfg = ORK_PAG[k], vid = game_data.village.id;
     var r = await fetch('/game.php?village=' + vid + '&' + cfg.tela, { credentials: 'include' });
     if (!r.ok) { return 'pulou'; }
-    var doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+    var txt = await r.text();
+    var mq = txt.match(/<input[^>]*name=["']page_size["'][^>]*>/i);
+    if (mq) { var mv = mq[0].match(/value=["']?(\d+)/i); if (mv && parseInt(mv[1], 10) === cfg.v) { return 'ja'; } }
+    var doc = new DOMParser().parseFromString(txt, 'text/html');
     var inp = doc.querySelector('input[name="page_size"]');
     if (!inp) { // reserva (ex.: "Entries per page" do Assistente de Saque): campo de número num formulário com o texto "por página / per page" e um botão
       [].slice.call(doc.querySelectorAll('form')).some(function (fm) {
@@ -13438,11 +13451,23 @@
         else { var m2 = {}; try { m2 = JSON.parse(localStorage.getItem(ORK_PAG_CHAVE) || '{}') || {}; } catch (e) {} m2[k] = Date.now() - ORK_PAG_VALIDADE + 20 * 60000; localStorage.setItem(ORK_PAG_CHAVE, JSON.stringify(m2)); } // tela que não abre: tenta de novo em 20 min
       } catch (e) { res.pulou++; }
       window.__ORK_PAG_ANDA__[k] = false;
-      if (i < fila.length - 1) { await gerEsperar(gerEntre(500, 1200)); }
+      if (i < fila.length - 1) { await gerEsperar(gerEntre(3000, 6000)); }
     }
     return res;
   }
-  function orkPagSe(chaves) { try { if (orkPagPendentes(chaves).length) { setTimeout(function () { orkPaginacao(chaves).catch(function () {}); }, gerEntre(2500, 5000)); } } catch (e) {} }
+  var orkPagFila = {}, orkPagTimer = null;
+  function orkPagSe(chaves) {
+    try {
+      var novas = orkPagPendentes(chaves); if (!novas.length) { return; }
+      novas.forEach(function (k) { orkPagFila[k] = true; });
+      if (orkPagTimer) { return; }
+      orkPagTimer = setTimeout(function () {
+        orkPagTimer = null;
+        var ks = Object.keys(orkPagFila); orkPagFila = {};
+        orkPaginacao(ks).catch(function () {});
+      }, gerEntre(20000, 35000));
+    } catch (e) {}
+  }
   function gerLog(t) { try { console.log('[OROCHIKING] Gerente: ' + t); } catch (e) {} }
   function gerStatus(t) { var b = document.getElementById('ork-ger-bolinha'); if (b && t) { b.title = 'Gerente de Conta: ' + t + ' — clique pra parar'; } }
   function gerNum(t) { var n = parseInt(String(t == null ? '' : t).replace(/[^0-9]/g, ''), 10); return isNaN(n) ? 0 : n; }
@@ -19415,17 +19440,15 @@
   var LA_DEPOIS = 'ork_la_depois_' + ((window.game_data && game_data.world) || '');
   function orkLigarComLA(qual) {
     try { localStorage.setItem(LA_DEPOIS, JSON.stringify({ q: qual, t: Date.now() })); } catch (e) { (qual === 'n4' ? n4Ligar : (qual === 'n0' ? n0Ligar : n9Ligar))(); return; }
-    // v269: antes do Assistente, acerta as "aldeias por página" (100 no Assistente, 1.000 nas outras telas)
-    orkPaginacao(['la', 'gcons', 'grec', 'gpesq', 'comb', 'tech', 'build', 'prod', 'moeda'], function (t) { laBanner(t); }).then(function (r) {
-      if (r && (r.feito || r.ja)) { laBanner('✔ aldeias por página ajustadas (' + r.feito + ' alterada(s), ' + r.ja + ' já estavam certas' + (r.pulou ? ', ' + r.pulou + ' tela(s) pulada(s)' : '') + ').'); }
-    }).catch(function () {}).then(function () { rodarLA(); });
+    // v271: a paginação (aldeias por página) roda DEPOIS, em segundo plano — não trava mais o Ligar
+    rodarLA();
   }
   function laLigarDepois() {
     var d = null;
     try { d = JSON.parse(localStorage.getItem(LA_DEPOIS) || 'null'); localStorage.removeItem(LA_DEPOIS); } catch (e) {}
     if (!d || Date.now() - d.t > 180000) { return; }
     setTimeout(function () {
-      try { (d.q === 'n4' ? n4Ligar : (d.q === 'n0' ? n0Ligar : n9Ligar))(); laBanner('✔ Assistente ajustado — ' + d.q.toUpperCase() + ' ligada.', true); } catch (e) { laBanner('⚠ não consegui ligar a ' + d.q.toUpperCase() + ': ' + ((e && e.message) || e), true); }
+      try { (d.q === 'n4' ? n4Ligar : (d.q === 'n0' ? n0Ligar : n9Ligar))(); laBanner('✔ Assistente ajustado — ' + d.q.toUpperCase() + ' ligada.', true); orkPagSe(['la', 'gcons', 'grec', 'gpesq', 'comb', 'tech', 'build', 'prod', 'moeda']); } catch (e) { laBanner('⚠ não consegui ligar a ' + d.q.toUpperCase() + ': ' + ((e && e.message) || e), true); }
       try { var bx = document.querySelector('.ork-n4-box, .ork-n9-box'); } catch (e) {}
     }, gerEntre(1800, 2600));
   }
@@ -22164,6 +22187,16 @@
     try { recGravar(n0RecCfg(c.recModo)); } catch (e) {} // o seletor Ataque/Defesa sempre manda no Recrutador
   }
   // ---- ligar/parar cada ferramenta pelos pontos de início QUE JÁ EXISTEM ----
+  // v271: liga as ferramentas UMA POR VEZ (com respiro entre elas) pra tela não congelar
+  function orkEscalonar(passos) {
+    var i = 0;
+    (function prox() {
+      if (i >= passos.length) { return; }
+      var f = passos[i++];
+      try { f(); } catch (e) { try { console.warn('[OROCHIKING] ligar passo', e); } catch (e2) {} }
+      setTimeout(prox, gerEntre(500, 900));
+    })();
+  }
   function n0LigarFarm() {
     n0FarmPadrao();
     try { rodarFarmar(); } catch (e) {}
@@ -22215,17 +22248,20 @@
   };
   window.orkAutoLiberar = function (nome) { try { if (localStorage.getItem('ork_auto_dono') === nome) { localStorage.removeItem('ork_auto_dono'); } } catch (e) {} };
   function n0Ligar() {
-    var c = n0Ler();
+    var c = n0Ler(), P = [];
     window.orkAutoAssumir('n0');
     // v254: o Rodar por vez NÃO é mais ligado pela N0 (padrão: desligado; ligue no topo do painel se quiser)
-    if (c.farmTipo === 'keypress') { n0LigarFerramenta('keypress', c); }
-    else if (c.farmTipo === 'farm') { n0LigarFerramenta('farm', c); }
-    if (c.rec) { n0LigarFerramenta('rec', c); }
-    if (c.ci) { n0LigarFerramenta('ci', c); }
-    if (c.coletor) { n0LigarFerramenta('coletor', c); }
-    if (c.pesq) { n0LigarFerramenta('pesq', c); }
-    if (c.cunhar) { n0LigarFerramenta('cunhar', c); }
+    P.push(function () {
+      if (c.farmTipo === 'keypress') { n0LigarFerramenta('keypress', c); }
+      else if (c.farmTipo === 'farm') { n0LigarFerramenta('farm', c); }
+    });
+    P.push(function () { if (c.rec) { n0LigarFerramenta('rec', c); } });
+    P.push(function () { if (c.ci) { n0LigarFerramenta('ci', c); } });
+    P.push(function () { if (c.coletor) { n0LigarFerramenta('coletor', c); } });
+    P.push(function () { if (c.pesq) { n0LigarFerramenta('pesq', c); } });
+    P.push(function () { if (c.cunhar) { n0LigarFerramenta('cunhar', c); } });
     c.rodando = true; n0Gravar(c);
+    orkEscalonar(P);
   }
   function n0PararTudo() {
     window.orkAutoLiberar('n0');
@@ -22499,18 +22535,19 @@
     }, 300);
   }
   function n9Ligar() {
-    var c = n9Ler();
+    var c = n9Ler(), P = [];
     window.orkAutoAssumir('n9');
     // v254: o Rodar por vez NÃO é mais ligado sozinho (padrão: desligado; ligue no topo do painel se quiser)
-    if (c.farm) { n9LigarFarm(); }
-    if (c.rec) { try { recGravar(n9RecCfg()); recMostrarBolinha(); recRodarCiclo(); } catch (e) {} }
-    if (c.ci) { try { var ci = n9CiCfg(); ci.ativo = true; ciGravar(ci); ciMostrarBolinha(); ciRodarCiclo(); } catch (e) {} }
-    if (c.coletor) { try { n9ColetorPadrao(); var api = window.__OROCHIKING__; if (api && api.cfg) { var cc = api.cfg(); cc.ativo = true; cc.repetir = true; try { api.abrir(); } catch (e) {} try { api.iniciar(); } catch (e) {} } } catch (e) {} }
-    if (c.pesq) { try { var pm = n9PesqCfg(); pm.ativo = true; pmGravarCfg(pm); setTimeout(function () { pmRetomar(true); }, 4000); } catch (e) {} }
-    if (c.cunhar) { try { n9CunharPadrao(); n0LigarCunhar(); } catch (e) {} }
-    if (c.noblar) { try { var nb = n9NobCfg(); nb.ativo = true; nobGravar(nb); nobRetomar(); } catch (e) {} }
-    if (c.ger) { try { n9GerConfigurar(true); } catch (e) {} }
+    P.push(function () { if (c.farm) { n9LigarFarm(); } });
+    P.push(function () { if (c.rec) { try { recGravar(n9RecCfg()); recMostrarBolinha(); recRodarCiclo(); } catch (e) {} } });
+    P.push(function () { if (c.ci) { try { var ci = n9CiCfg(); ci.ativo = true; ciGravar(ci); ciMostrarBolinha(); ciRodarCiclo(); } catch (e) {} } });
+    P.push(function () { if (c.coletor) { try { n9ColetorPadrao(); var api = window.__OROCHIKING__; if (api && api.cfg) { var cc = api.cfg(); cc.ativo = true; cc.repetir = true; try { api.abrir(); } catch (e) {} try { api.iniciar(); } catch (e) {} } } catch (e) {} } });
+    P.push(function () { if (c.pesq) { try { var pm = n9PesqCfg(); pm.ativo = true; pmGravarCfg(pm); setTimeout(function () { pmRetomar(true); }, 4000); } catch (e) {} } });
+    P.push(function () { if (c.cunhar) { try { n9CunharPadrao(); n0LigarCunhar(); } catch (e) {} } });
+    P.push(function () { if (c.noblar) { try { var nb = n9NobCfg(); nb.ativo = true; nobGravar(nb); nobRetomar(); } catch (e) {} } });
+    P.push(function () { if (c.ger) { try { n9GerConfigurar(true); } catch (e) {} } });
     c.rodando = true; n9Gravar(c);
+    orkEscalonar(P);
   }
   function n9PararTudo() {
     window.orkAutoLiberar('n9');
@@ -22731,18 +22768,19 @@
     n4PesqTimer = setInterval(function () { try { if (pmNaTela() && !pmRodando) { pmRetomar(); } } catch (e) {} }, 180000);
   }
   function n4Ligar() {
-    var c = n4Ler();
+    var c = n4Ler(), P = [];
     window.orkAutoAssumir('n4');
     // v254: o Rodar por vez NÃO é mais ligado sozinho (padrão: desligado; ligue no topo do painel se quiser)
-    if (c.farm) { n4LigarFarm(); }
-    if (c.rec) { try { recGravar(n4RecCfg()); recMostrarBolinha(); recRodarCiclo(); } catch (e) {} }
-    if (c.ci) { try { var ci = n4CiCfg(); ci.ativo = true; ciGravar(ci); ciMostrarBolinha(); ciRodarCiclo(); } catch (e) {} }
-    if (c.coletor) { try { n4ColetorPadrao(); var api = window.__OROCHIKING__; if (api && api.cfg) { var cc = api.cfg(); cc.ativo = true; try { api.abrir(); } catch (e) {} try { api.iniciar(); } catch (e) {} } } catch (e) {} }
-    if (c.pesq) { try { var pm = n4PesqCfg(); pm.ativo = true; pmGravarCfg(pm); setTimeout(function () { pmRetomar(true); }, 4000); n4PesqAgendar(true); } catch (e) {} }
-    if (c.cunhar) { try { n4CunharPadrao(); n0LigarCunhar(); } catch (e) {} }
-    if (c.noblar) { try { var nb = n4NobCfg(); nb.ativo = true; nobGravar(nb); nobRetomar(); } catch (e) {} }
-    if (c.ger) { try { n4GerConfigurar(true); } catch (e) {} }
+    P.push(function () { if (c.farm) { n4LigarFarm(); } });
+    P.push(function () { if (c.rec) { try { recGravar(n4RecCfg()); recMostrarBolinha(); recRodarCiclo(); } catch (e) {} } });
+    P.push(function () { if (c.ci) { try { var ci = n4CiCfg(); ci.ativo = true; ciGravar(ci); ciMostrarBolinha(); ciRodarCiclo(); } catch (e) {} } });
+    P.push(function () { if (c.coletor) { try { n4ColetorPadrao(); var api = window.__OROCHIKING__; if (api && api.cfg) { var cc = api.cfg(); cc.ativo = true; try { api.abrir(); } catch (e) {} try { api.iniciar(); } catch (e) {} } } catch (e) {} } });
+    P.push(function () { if (c.pesq) { try { var pm = n4PesqCfg(); pm.ativo = true; pmGravarCfg(pm); setTimeout(function () { pmRetomar(true); }, 4000); n4PesqAgendar(true); } catch (e) {} } });
+    P.push(function () { if (c.cunhar) { try { n4CunharPadrao(); n0LigarCunhar(); } catch (e) {} } });
+    P.push(function () { if (c.noblar) { try { var nb = n4NobCfg(); nb.ativo = true; nobGravar(nb); nobRetomar(); } catch (e) {} } });
+    P.push(function () { if (c.ger) { try { n4GerConfigurar(true); } catch (e) {} } });
     c.rodando = true; n4Gravar(c);
+    orkEscalonar(P);
   }
   function n4PararTudo() {
     window.orkAutoLiberar('n4');
@@ -23757,6 +23795,265 @@
     document.getElementById('dm-parar').addEventListener('click', dmParar);
   }
 
+  /* ===== v241: DEMOLIR DE MURALHAS =====
+     Manda a tropa escolhida (ex.: 250 Bárbaro + 25 Ariete + 1 Explorador) pras bárbaras num raio em volta
+     de CADA aldeia sua, pra derrubar a muralha delas e melhorar o farm.
+     Alvos: lidos do Assistente de Saque (mesma fonte do Farm Hard). Um ataque por alvo por ciclo,
+     sempre da aldeia sua mais perto. Envio pela tela de ataque do próprio jogo (place). */
+  var ABX_NOMES = { spear: 'Lanceiro', sword: 'Espadachim', axe: 'Bárbaro', archer: 'Arqueiro', spy: 'Explorador', light: 'Cav. leve', marcher: 'Arq. a cavalo', heavy: 'Cav. pesada', ram: 'Ariete', catapult: 'Catapulta', knight: 'Paladino', militia: 'Milícia' };
+  var ABX_ORDEM = ['spear', 'sword', 'axe', 'archer', 'spy', 'light', 'marcher', 'heavy', 'ram', 'catapult', 'knight', 'militia'];
+  var ABX_PADRAO = { raio: 15, intervaloMin: 10, velocidade: 1, maxPorCiclo: 60, porAlvo: 1, catRandom: false, tropas: { light: 10 } };
+  var abxTimer = null, abxRodando = false, abxParando = false;
+  function abxChave() { return 'ork_atacabarb_' + ((window.game_data && game_data.world) || ''); }
+  function abxLer() {
+    var c = { ativo: false, raio: ABX_PADRAO.raio, intervaloMin: ABX_PADRAO.intervaloMin, velocidade: ABX_PADRAO.velocidade, maxPorCiclo: ABX_PADRAO.maxPorCiclo, porAlvo: ABX_PADRAO.porAlvo, catRandom: ABX_PADRAO.catRandom, catAlvo: '', intUnid: 'min', tropas: JSON.parse(JSON.stringify(ABX_PADRAO.tropas)), ciclos: 0 };
+    try {
+      var s = JSON.parse(localStorage.getItem(abxChave()) || 'null');
+      if (s && typeof s === 'object') { for (var k in s) { if (k !== 'tropas') { c[k] = s[k]; } } if (s.tropas && typeof s.tropas === 'object') { c.tropas = s.tropas; } }
+    } catch (e) {}
+    return c;
+  }
+  var ABX_PREDIOS = [['main','Edifício principal'],['barracks','Quartel'],['stable','Estábulo'],['garage','Oficina'],['church','Igreja'],['snob','Academia'],['smith','Ferreiro'],['place','Praça de reunião'],['statue','Estátua'],['market','Mercado'],['wood','Bosque'],['stone','Poço de argila'],['iron','Mina de ferro'],['farm','Fazenda'],['storage','Armazém'],['hide','Esconderijo'],['wall','Muralha']];
+  function abxIntMs(c) {
+    var v = parseFloat(c.intervalo); if (!(v > 0)) { v = parseFloat(c.intervaloMin) || 30; c = { intUnid: 'min' }; }
+    var seg = (c.intUnid === 'seg');
+    return Math.max(seg ? 5 : 1, v) * (seg ? 1000 : 60000);
+  }
+  function abxIntTxt(ms) { return ms < 60000 ? Math.round(ms / 1000) + ' s' : (Math.round(ms / 6000) / 10) + ' min'; }
+  function abxGravar(c) { try { localStorage.setItem(abxChave(), JSON.stringify(c)); } catch (e) {} }
+  function abxLog(t) {
+    try { console.log('[OROCHIKING] Farmar Bárbaras Independente: ' + t); } catch (e) {}
+    var el = document.getElementById('abx-log');
+    if (el) { var l = document.createElement('div'); l.textContent = new Date().toLocaleTimeString('pt-BR') + '  ' + t; el.insertBefore(l, el.firstChild); while (el.children.length > 60) { el.removeChild(el.lastChild); } }
+  }
+  function abxStatus(t) { var el = document.getElementById('abx-status'); if (el) { el.textContent = t; } var b = document.getElementById('ork-abx-bolinha'); if (b) { b.textContent = '🎯 Farmar Bárbaras Independente: ' + t; } }
+  // v245: bolinha na tela (igual às outras automações) — mostra que o atacar bárbaras está rodando/esperando
+  function abxBolinha(on) {
+    var el = document.getElementById('ork-abx-bolinha');
+    if (!on) { if (el) { el.remove(); } return; }
+    if (!el) {
+      el = document.createElement('div'); el.id = 'ork-abx-bolinha';
+      el.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:2147483000;background:#141200;color:#FFC400;border:1px solid #8a6d00;border-radius:20px;padding:6px 12px;font:700 12px "Segoe UI",Arial,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.6)';
+      el.title = 'Farmar Bárbaras Independente: clique pra abrir';
+      el.addEventListener('click', function () { abxAbrir(); });
+      document.body.appendChild(el);
+    }
+    el.textContent = '🎯 Farmar Bárbaras Independente: ' + ((document.getElementById('abx-status') || {}).textContent || 'ativo');
+  }
+  function abxUnidades() { var u = (window.game_data && game_data.units) || []; return ABX_ORDEM.filter(function (x) { return u.indexOf(x) !== -1; }); }
+  function abxCoord(s) { var m = String(s || '').match(/(\d{1,3})\|(\d{1,3})/); return m ? { x: +m[1], y: +m[2], k: m[1] + '|' + m[2] } : null; }
+  function abxDoc(html) { return new DOMParser().parseFromString(html, 'text/html'); }
+  var ABX_ID = Math.random().toString(36).slice(2);
+  function abxSouDono() {
+    var k = 'ork_abx_dono_' + ((window.game_data && game_data.world) || '');
+    var d = null; try { d = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
+    if (d && d.id !== ABX_ID && Date.now() - d.t < 90000) { return false; }
+    try { localStorage.setItem(k, JSON.stringify({ id: ABX_ID, t: Date.now() })); } catch (e) {}
+    return true;
+  }
+  function abxCaptcha(doc) { return !!doc.querySelector('#bot_check, [id^="bot_check"]'); }
+  function abxErro(doc) { var e = doc.querySelector('.error_box, #error, .error'); return e ? (e.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+  // formulário -> corpo (campos ativos, como o navegador enviaria)
+  function abxCorpo(form) {
+    var corpo = new URLSearchParams();
+    Array.prototype.slice.call(form.elements).forEach(function (el) {
+      if (!el.name || el.disabled) { return; }
+      if (el.type === 'submit' || el.type === 'button' || el.type === 'image' || el.type === 'file') { return; }
+      if ((el.type === 'checkbox' || el.type === 'radio') && !el.checked) { return; }
+      corpo.append(el.name, el.value);
+    });
+    return corpo;
+  }
+  // minhas aldeias com coordenadas (mesma leitura da Produção que as outras ferramentas usam)
+  async function abxMinhasAldeias() {
+    var dados = await balDadosProducao('0'), out = [];
+    (dados.list_production || []).forEach(function (v) { var c = abxCoord(v.coord || v.name); if (c && v.id) { out.push({ id: String(v.id), x: c.x, y: c.y, k: c.k }); } });
+    return out;
+  }
+  // alvos: bárbaras do Assistente de Saque (lista paginada), sem as suas aldeias
+  // Lê as bárbaras direto do mapa do mundo (/map/village.txt) — NÃO precisa do Assistente de Saque.
+  async function abxAlvos(minhas, raio) {
+    var txt = await (await fetch('/map/village.txt', { credentials: 'include' })).text();
+    var minhasKeys = new Set(minhas.map(function (m) { return m.k; }));
+    var out = [], r2 = raio * raio;
+    txt.split('\n').forEach(function (ln) {
+      var f = ln.split(',');
+      if (f.length < 5 || String(f[4]).trim() !== '0') { return; }
+      var x = +f[2], y = +f[3];
+      if (!(x >= 0 && y >= 0)) { return; }
+      var k = x + '|' + y;
+      if (minhasKeys.has(k)) { return; }
+      for (var i = 0; i < minhas.length; i++) {
+        var dx = minhas[i].x - x, dy = minhas[i].y - y;
+        if (dx * dx + dy * dy <= r2) { out.push({ x: x, y: y, k: k }); return; }
+      }
+    });
+    return out;
+  }
+  // um ataque: abre a tela de ataque da aldeia de origem, põe as tropas, confirma (2 passos, como o jogo)
+  async function abxEnviar(origem, alvo, tropas, catAlvo) {
+    var base = '/game.php?village=' + origem + '&screen=place';
+    var doc1 = abxDoc(await (await fetch(base + '&x=' + alvo.x + '&y=' + alvo.y, { credentials: 'include' })).text());
+    if (abxCaptcha(doc1)) { return { captcha: true }; }
+    var f1 = doc1.querySelector('#command-data-form') || doc1.querySelector('form[action*="screen=place"]');
+    if (!f1) { return { erro: 'tela de ataque não abriu' }; }
+    var corpo = abxCorpo(f1);
+    corpo.set('x', alvo.x); corpo.set('y', alvo.y);
+    abxUnidades().forEach(function (u) { corpo.set(u, String(parseInt(tropas[u], 10) || 0)); });
+    if (catAlvo && (parseInt(tropas.catapult, 10) || 0) > 0) {
+      var opcCat = Array.prototype.slice.call(doc1.querySelectorAll('select[name="catapult_target"] option')).map(function (o) { return o.value; }).filter(function (v) { return v; });
+      if (catAlvo === 'random') { if (opcCat.length) { corpo.set('catapult_target', opcCat[Math.floor(Math.random() * opcCat.length)]); } }
+      else if (opcCat.indexOf(catAlvo) !== -1) { corpo.set('catapult_target', catAlvo); }
+    }
+    var botaoAtaque = f1.querySelector('#target_attack, input[name="attack"]');
+    corpo.set((botaoAtaque && botaoAtaque.name) || 'attack', (botaoAtaque && botaoAtaque.value) || 'Atacar');
+    var url1 = new URL(f1.getAttribute('action') || base, location.href).href;
+    var doc2 = abxDoc(await (await fetch(url1, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: corpo.toString() })).text());
+    if (abxCaptcha(doc2)) { return { captcha: true }; }
+    var f2 = doc2.querySelector('#command-data-form');
+    if (!f2) { return { erro: abxErro(doc2) || 'confirmação não apareceu' }; }
+    var corpo2 = abxCorpo(f2);
+    var go = f2.querySelector('#troop_confirm_go, input[type="submit"]');
+    if (go && go.name) { corpo2.set(go.name, go.value || '1'); }
+    var url2 = new URL(f2.getAttribute('action') || url1, location.href).href;
+    var doc3 = abxDoc(await (await fetch(url2, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: corpo2.toString() })).text());
+    if (abxCaptcha(doc3)) { return { captcha: true }; }
+    var e3 = abxErro(doc3);
+    if (e3) { return { erro: e3 }; }
+    return { ok: true };
+  }
+  // um ciclo: lê os alvos, escolhe a aldeia mais perto de cada um dentro do raio, manda 1 ataque por alvo
+  async function abxCiclo() {
+    if (abxRodando) { return; }
+    var cfg = abxLer();
+    if (!cfg.ativo) { return; }
+    if (!window.game_data || !game_data.village) { abxLog('abra uma aldeia sua pra começar.'); return; }
+    if (!abxSouDono()) { abxLog('outra aba está rodando o atacar bárbaras.'); return; }
+    abxRodando = true; abxParando = false; abxBolinha(true);
+    try {
+      abxStatus('lendo aldeias e alvos...');
+      var minhas = await abxMinhasAldeias();
+      var minhasKeys = new Set(minhas.map(function (m) { return m.k; }));
+      var alvos = await abxAlvos(minhas, cfg.raio);
+      var porAlvo = Math.max(1, parseInt(cfg.porAlvo, 10) || 1);
+      var fila = [];
+      alvos.forEach(function (a) {
+        var cands = [];
+        minhas.forEach(function (m) { var d = Math.hypot(m.x - a.x, m.y - a.y); if (d <= cfg.raio) { cands.push({ origem: m.id, d: d }); } });
+        cands.sort(function (p, q) { return p.d - q.d; });
+        cands.slice(0, porAlvo).forEach(function (c) { fila.push({ origem: c.origem, alvo: a, d: c.d }); });
+      });
+      fila.sort(function (p, q) { return p.d - q.d; });
+      fila = fila.slice(0, cfg.maxPorCiclo);
+      abxLog(alvos.length + ' bárbaras lidas, ' + fila.length + ' dentro de ' + cfg.raio + ' campos de alguma aldeia sua.');
+      var falhas = {}, enviados = 0;
+      for (var i = 0; i < fila.length && !abxParando; i++) {
+        if (!abxLer().ativo) { break; }
+        while (window.__ORK_CAPTCHA_BLOQUEADO__) { await gerEsperar(gerEntre(3000, 5000)); }
+        var it = fila[i];
+        if (!abxSouDono()) { abxLog('outra aba assumiu o atacar bárbaras. Parando aqui.'); break; }
+        if ((falhas[it.origem] || 0) >= 3) { continue; }
+        abxStatus('atacando ' + (i + 1) + '/' + fila.length);
+        var r = await abxEnviar(it.origem, it.alvo, cfg.tropas, cfg.catAlvo || (cfg.catRandom ? 'random' : ''));
+        if (r.captcha) { abxLog('captcha apareceu — resolva e ligue de novo.'); cfg.ativo = false; abxGravar(cfg); break; }
+        if (r.erro) { falhas[it.origem] = (falhas[it.origem] || 0) + 1; abxLog(it.alvo.k + ' (de ' + it.origem + '): ' + r.erro); }
+        else { enviados++; abxLog('✔ ataque em ' + it.alvo.k + ' saiu da aldeia ' + it.origem + '.'); }
+        await gerEsperar(gerEntre(1500, 2500) / (parseFloat(cfg.velocidade) || 1));
+      }
+      cfg = abxLer();
+      cfg.ciclos = (cfg.ciclos || 0) + 1;
+      abxGravar(cfg);
+      abxLog('ciclo ' + cfg.ciclos + ' terminou: ' + enviados + ' ataques enviados.');
+      if (cfg.ativo && !abxParando) {
+        var espera = abxIntMs(cfg);
+        abxStatus('próximo ciclo em ' + abxIntTxt(espera));
+        abxTimer = setTimeout(abxCiclo, espera);
+      } else { abxStatus('Parado'); }
+    } catch (e) {
+      abxLog('erro: ' + (e && e.message ? e.message : e));
+      abxStatus('Parado por erro');
+    } finally { abxRodando = false; }
+  }
+  function abxParar() {
+    var cfg = abxLer(); cfg.ativo = false; abxGravar(cfg);
+    abxParando = true; if (abxTimer) { clearTimeout(abxTimer); abxTimer = null; }
+    abxStatus('Parado'); abxLog('parado.'); abxBolinha(false);
+  }
+  function abxAtualizarUI() {
+    var cfg = abxLer(), q = function (id) { return document.getElementById(id); };
+    if (!q('abx-raio')) { return; }
+    q('abx-raio').value = cfg.raio; q('abx-max').value = cfg.maxPorCiclo;
+    q('abx-int').value = (parseFloat(cfg.intervalo) > 0) ? cfg.intervalo : cfg.intervaloMin; q('abx-unid').value = (parseFloat(cfg.intervalo) > 0 && cfg.intUnid === 'seg') ? 'seg' : 'min';
+    if (q('abx-por')) { q('abx-por').value = cfg.porAlvo || 1; }
+    document.querySelectorAll('#ork-abx-popup [data-u]').forEach(function (el) { el.value = parseInt((cfg.tropas || {})[el.getAttribute('data-u')], 10) || 0; });
+  }
+  function abxLerUI() {
+    var q = function (id) { return document.getElementById(id); }, tropas = {};
+    document.querySelectorAll('#ork-abx-popup [data-u]').forEach(function (el) { tropas[el.getAttribute('data-u')] = Math.max(0, parseInt(el.value, 10) || 0); });
+    var cfg = abxLer();
+    cfg.raio = Math.max(1, parseFloat(q('abx-raio').value) || ABX_PADRAO.raio);
+    cfg.intUnid = q('abx-unid').value === 'seg' ? 'seg' : 'min';
+    cfg.intervalo = Math.max(cfg.intUnid === 'seg' ? 5 : 1, parseFloat(q('abx-int').value) || ABX_PADRAO.intervaloMin);
+    cfg.intervaloMin = cfg.intUnid === 'seg' ? cfg.intervalo / 60 : cfg.intervalo;
+    cfg.maxPorCiclo = Math.max(1, parseInt(q('abx-max').value, 10) || ABX_PADRAO.maxPorCiclo);
+    cfg.porAlvo = Math.max(1, parseInt(q('abx-por').value, 10) || 1);
+    cfg.catAlvo = ''; cfg.catRandom = false;
+    cfg.tropas = tropas;
+    return cfg;
+  }
+  // v245: solta a trava ao sair da página (senão a página nova achava que outra aba estava rodando)
+  window.addEventListener('pagehide', function () {
+    try { var kP = 'ork_abx_dono_' + ((window.game_data && game_data.world) || ''); var dP = JSON.parse(localStorage.getItem(kP) || 'null'); if (dP && dP.id === ABX_ID) { localStorage.removeItem(kP); } } catch (e) {}
+  });
+  // v245: retoma sozinho ao carregar (como o agendador). Se a trava ainda estiver com outra página, tenta de novo a cada 10 s (até ~10 min).
+  (function abxRetomarAuto(tent) {
+    if (!(abxLer().ativo && window.game_data && game_data.village)) { return; }
+    if (abxSouDono()) {
+      abxBolinha(true); abxStatus('retomando...'); abxLog('retomando sozinho depois de recarregar a página.');
+      setTimeout(abxCiclo, 5000);
+      return;
+    }
+    abxBolinha(true); abxStatus('aguardando outra aba soltar o atacar bárbaras...');
+    if (tent < 60) { setTimeout(function () { abxRetomarAuto(tent + 1); }, 10000); }
+  })(0);
+  function abxAbrir() {
+    var el = document.getElementById('ork-abx-popup');
+    if (el) { el.style.display = 'block'; abxAtualizarUI(); return; }
+    el = document.createElement('div');
+    el.id = 'ork-abx-popup';
+    el.style.cssText = 'position:fixed;top:70px;right:20px;width:300px;max-height:85vh;overflow:auto;background:#1a1a1a;color:#eee;border:1px solid #3a3a3a;border-radius:10px;padding:10px;z-index:999999;font:12px "Segoe UI",Arial,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.7)';
+    var campo = 'background:#111;color:#eee;border:1px solid #444;border-radius:5px;padding:3px 5px;width:100%;box-sizing:border-box';
+    var cel = function (rot, inner) { return '<label style="display:flex;flex-direction:column;gap:2px;font-size:10.5px;color:#aaa">' + rot + inner + '</label>'; };
+    var tropasHtml = abxUnidades().map(function (u) {
+      return cel(ABX_NOMES[u], '<input type="number" min="0" data-u="' + u + '" style="' + campo + '">');
+    }).join('');
+    var _optsCatNaoUsado = '<option value="">Padrão do jogo</option><option value="random">Aleatório</option>' + ABX_PREDIOS.map(function (b) { return '<option value="' + b[0] + '">' + b[1] + '</option>'; }).join('');
+    el.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="color:#FFC400;font-size:13px">🎯 Farmar Bárbaras Independente</b><span id="abx-x" style="cursor:pointer;font-size:16px">&times;</span></div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+        cel('Raio (campos)', '<input type="number" id="abx-raio" min="1" style="' + campo + '">') +
+        cel('Máx. ataques/ciclo', '<input type="number" id="abx-max" min="1" style="' + campo + '">') +
+        cel('Ataques por aldeia', '<input type="number" id="abx-por" min="1" style="' + campo + '">') +
+        cel('Repetir a cada', '<span style="display:flex;gap:4px"><input type="number" id="abx-int" min="1" style="' + campo + '"><select id="abx-unid" style="' + campo + ';width:62px"><option value="seg">seg</option><option value="min">min</option></select></span>') +
+      '</div>' +
+      '<div style="font-size:10px;color:#888;font-weight:800;text-transform:uppercase;margin:8px 0 3px">Tropas por ataque</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px">' + tropasHtml + '</div>' +
+      '<div style="display:flex;gap:6px;margin-top:10px"><button id="abx-salvar" style="flex:1;padding:6px;border:0;border-radius:6px;background:#2a2a2a;color:#FFC400;cursor:pointer">💾 Salvar</button><button id="abx-ligar" style="flex:1;padding:6px;border:0;border-radius:6px;background:linear-gradient(100deg,#FFB800,#FFDD55);color:#141200;font-weight:800;cursor:pointer">▶ Ligar</button><button id="abx-parar" style="flex:1;padding:6px;border:0;border-radius:6px;background:#2a1010;color:#ff6b6b;cursor:pointer">⏹ Parar</button></div>' +
+      '<div id="abx-status" style="margin-top:8px;font-weight:800;color:#FFC400">Parado</div>' +
+      '<div id="abx-log" style="margin-top:6px;max-height:70px;overflow:auto;font-size:10px;color:#bbb;background:#111;border-radius:6px;padding:5px"></div>';
+    document.body.appendChild(el);
+    abxAtualizarUI();
+    var cfgAtual = abxLer();
+    abxStatus(cfgAtual.ativo ? 'ligado' : 'Parado');
+    document.getElementById('abx-x').addEventListener('click', function () { el.style.display = 'none'; });
+    document.getElementById('abx-salvar').addEventListener('click', function () { var c = abxLerUI(); c.ativo = abxLer().ativo; abxGravar(c); abxLog('configuração salva.'); });
+    document.getElementById('abx-ligar').addEventListener('click', function () {
+      var c = abxLerUI(); c.ativo = true; abxGravar(c); abxParando = false;
+      if (!abxRodando) { abxLog('ligado: ' + Object.keys(c.tropas).filter(function (u) { return c.tropas[u] > 0; }).map(function (u) { return c.tropas[u] + ' ' + ABX_NOMES[u]; }).join(', ') + ' — raio ' + c.raio + '.'); abxCiclo(); }
+    });
+    document.getElementById('abx-parar').addEventListener('click', abxParar);
+  }
+
   var FERRAMENTAS = [
     {
       id: 'farmar',
@@ -24162,11 +24459,21 @@
       checar: function () { return true; },
       rodar: function () { dmAbrir(); },
       destino: null
+    },
+    {
+      id: 'atacabarb',
+      nome: 'Farmar Bárbaras Independente',
+      abrev: 'Farmar Bárbaras Indep.',
+      icone: '🎯',
+      dica: 'Lê as bárbaras direto do mapa do mundo (NÃO precisa do Assistente de Saque ligado) dentro do raio que você definir em volta das suas aldeias e ataca as mais PERTO primeiro, com as tropas que você escolher no popup. Define raio, máx. de ataques por ciclo, repetir a cada (seg/min) e as tropas por ataque. Sempre sai da sua aldeia mais próxima do alvo. Se der captcha, pausa e você liga de novo.',
+      checar: function () { return true; },
+      rodar: function () { abxAbrir(); },
+      destino: null
     }
   ];
 
   var ORK_SECOES = [
-    ['🌾 Farm', ['farmar', 'farmdormindo', 'keypress', 'coletorhard', 'coletorfarm', 'demolir', 'lasaque']],
+    ['🌾 Farm', ['farmar', 'farmdormindo', 'keypress', 'coletorhard', 'coletorfarm', 'demolir', 'atacabarb', 'lasaque']],
     ['⚔️ Ataque e nobres', ['ataque', 'desviar', 'nobrebb', 'noblaplayer', 'nobmassa', 'etiquetador', 'snipe', 'agendador', 'defender']],
     ['🗺️ Coleta', ['coleta', 'barbaras', 'perfil', 'coletarank', 'separador', 'ocultar']],
     ['🏰 Conta', ['gerente', 'recrutador', 'consind', 'mercadopp', 'pesqmassa', 'construcao', 'recacademia', 'balanceador', 'cunhar', 'rename', 'privacidade', 'cancelar']],
