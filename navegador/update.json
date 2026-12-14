@@ -1,14 +1,13 @@
 {
-  "version": "1.18.13",
+  "version": "1.18.15",
   "notes": [
-    "Menu Ferramentas agora tem a escolha de conta/proxy da nova aba (+), liberando espaço na barra de cima.",
-    "Barra de contas em uma linha: arraste com o mouse ou use a rodinha pra andar pelas contas; botão 'Ver todas' mostra todas em várias linhas.",
-    "As abas das contas também podem ser arrastadas/roladas pra chegar nas que estão escondidas.",
-    "Nova 'Barra de favoritos' no menu Ferramentas: salve links e scripts JavaScript (javascript:) e rode com um clique na aba ativa (Ctrl+clique abre link em nova aba).",
-    "Barra de favoritos: aceita colar código JavaScript puro (inclusive no formato Tampermonkey) sem precisar do 'javascript:'."
+    "Logar todas: novo campo 'Link do jogo' (ex: https://www.tribalwars.com.br/) — o link é colocado em todas as contas marcadas; sugere o site pelo mundo (br, pt, en...).",
+    "Logar todas bem mais rápido: 4 contas ao mesmo tempo, esperas menores e conferência mais frequente.",
+    "Login mais confiável: espera o formulário aparecer; se a conta não entrar em 10 segundos, tenta de novo sozinho (até 5 tentativas) e mostra o motivo quando falha.",
+    "Menu Ferramentas com a escolha de conta/proxy da nova aba; barra de contas arrastável com 'Ver todas'; Barra de favoritos (links e scripts JavaScript)."
   ],
   "bundle": "app.json",
-  "sha256": "1ed9bb39917691b9078fa68867a00ea58a973da0da481e533801ddb9c6b7c17b",
+  "sha256": "5f59c91822ca819b8690604a94fc6d607be702d58a5a343869e713930a7f1c20",
   "electron": "33",
   "fullUrl": "https://painelorochikingtw.lovable.app/"
 }
