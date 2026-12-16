@@ -1,10 +1,12 @@
 // ==UserScript==
 // @name         OROCHIKING - Painel (Loader + Licença)
 // @namespace    orochiking.painel
-// @version      34.0
-// @description  Valida a licença (e-mail da compra + nick) no servidor OROCHIKING e só então abre o Painel (baixado do Cloudflare, criptografado).
+// @version      35.0
+// @description  Valida a licença (e-mail da compra + nick) no servidor OROCHIKING e só então abre o Painel (baixado do Cloudflare, criptografado). Inclui o clique automático no hCaptcha (só com licença válida).
 // @match        https://*/game.php*
 // @match        http://*/game.php*
+// @match        https://*.hcaptcha.com/*checkbox*
+// @match        https://*.hcaptcha.com/*captcha*
 // @include      *://*.tribalwars.com.br/*
 // @include      *://tribalwars.com.br/*
 // @include      *://*.tribalwars.net/*
@@ -122,6 +124,40 @@
   'use strict';
 
   /* ============================================================
+     v35: hCAPTCHA AUTOMÁTICO (dentro do loader, só com licença válida)
+     Dentro do iframe do hCaptcha este loader NÃO abre o painel: só clica na
+     caixinha "Não sou um robô" — e SÓ se existir uma licença válida guardada
+     (a mesma que o painel usa; ela é renovada pelas páginas do jogo a cada
+     hora e apagada assim que a licença cai/vence). Sem licença: não clica.
+  ============================================================ */
+  if (/(^|\.)hcaptcha\.com$/i.test(location.hostname)) {
+    try {
+      if (location.href.indexOf('checkbox') === -1) { return; }
+      var FOLGA_HC = 168 * 3600000; // mesma folga offline do loader (7 dias, nunca além do vencimento)
+      var licHcOk = false, licHcUlt = 0;
+      var licenciadoHc = function () {
+        if (Date.now() - licHcUlt < 5000) { return licHcOk; }
+        licHcUlt = Date.now();
+        try {
+          var l = JSON.parse(GM_getValue('ork_lic', 'null'));
+          licHcOk = !!(l && l.chave && l.email && (!l.expiraMs || Date.now() < l.expiraMs) && (Date.now() - (l.conferida || 0)) < FOLGA_HC);
+        } catch (e) { licHcOk = false; }
+        return licHcOk;
+      };
+      var iv = setInterval(function () {
+        try {
+          var cb = document.querySelector('#checkbox');
+          if (!cb) { return; }
+          if (cb.getAttribute('aria-checked') === 'true') { clearInterval(iv); return; }
+          if (!licenciadoHc()) { return; }
+          if (cb.offsetParent !== null && cb.getAttribute('aria-checked') === 'false') { cb.click(); }
+        } catch (e) {}
+      }, 500);
+    } catch (e) {}
+    return;
+  }
+
+  /* ============================================================
      v29: MODO VÍDEO (privacidade) — esconde a página IMEDIATAMENTE
      (document-start), ANTES de pintar o nick, se o Modo Vídeo do painel
      estiver ligado. O painel revela a página já mascarada. Isso mata o
@@ -154,7 +190,7 @@
     urlPainel: 'https://orochiking-painel.evandrosmagela.workers.dev/licenca',
     // onde fica o painel criptografado (Cloudflare)
     urlArquivos: 'https://orochiking-painel.evandrosmagela.workers.dev/',
-    versaoLoader: '34.0',
+    versaoLoader: '35.0',
     // confere a licença no servidor no máximo a cada X minutos (por conta, todas as abas juntas)
     licencaMinutos: 60,
     // confere se saiu versão nova do painel a cada X minutos (arquivo de poucos bytes, grátis)
