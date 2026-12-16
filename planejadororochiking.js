@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OROCHIKING - Painel Unificado
 // @namespace    orochiking.painel
-// @version      293.0
+// @version      298.0
 // @description  Painel único (preto/dourado) OROCHIKING. Abre pela bolinha no canto, navega e ativa cada script no lugar certo (com confirmação de 1 clique pra não cair no bloqueio de popup), com monitor de captcha (alerta visual + sonoro contínuo).
 // @match        https://*/game.php*
 // @match        http://*/game.php*
@@ -280,7 +280,7 @@
      rodando — sem depender de adivinhar se o GitHub já propagou.
      No Console (F12) digite:  __ORK_VERSAO__
   ============================================================ */
-  window.__ORK_VERSAO__ = 293;
+  window.__ORK_VERSAO__ = 298;
   try { localStorage.removeItem('Alvos_Muralha'); } catch (e) {} // v83: lista antiga do Farm Hard que só crescia
 
   /* ============================================================
@@ -344,6 +344,39 @@
   })();
 
   var ORK_NOVIDADES = [
+    {
+      id: '2026-12-16-v298',
+      data: '16/12/2026',
+      titulo: '⏹ Parar tudo pelo Navegador',
+      itens: [
+        '⏹ Novo comando interno que <b>para tudo</b> (Farm, Recrutador, Construtor, Noblar, Coletor, 24/7, automações N0/N4/N9/Krampus e o <b>loop de ataque</b>) sem apagar suas configurações nem recarregar a página. O Navegador usa isso no botão <b>⏹ Parar espelhadas</b> (menu).'
+      ]
+    },
+    {
+      id: '2026-12-16-v297',
+      data: '16/12/2026',
+      titulo: '🔭 Recrutador: Explorador sempre na frente',
+      itens: [
+        '🔭 No <b>Recrutador</b> (todas as automações), a <b>1ª tropa de cada prédio entra primeiro</b> e fica na frente da fila — no estábulo o <b>Explorador</b> sai antes da Cavalaria leve. Os pedidos agora saem <b>tropa por tropa</b> (os 50 exploradores, depois as CL), sem misturar.',
+        '🔭 O <b>Explorador nunca fica de fora</b>: mesmo com a fila cheia de outra tropa ou com poucos recursos, ele entra e leva os recursos primeiro. As outras tropas dividem o que sobrar. Sem exploradores o Noblar/Farm não acham bárbaras.'
+      ]
+    },
+    {
+      id: '2026-12-16-v296',
+      data: '16/12/2026',
+      titulo: '💎 Aviso: Noblar e Coletor exigem Conta Premium',
+      itens: [
+        '💎 <b>Noblar de bárbaras</b>, <b>Coletor Hard</b> e as automações <b>N0/N1, N9, N4 e Krampus PT</b> agora mostram um aviso no topo: eles leem suas aldeias pela <b>Visão Geral Combinada</b>, que só existe com <b>Conta Premium ativa</b>. Sem Premium ficam em "0 alvos" / "Nenhuma aldeia".'
+      ]
+    },
+    {
+      id: '2026-12-16-v295',
+      data: '16/12/2026',
+      titulo: '🔎 Coletor e Noblar: leitura das aldeias com diagnóstico',
+      itens: [
+        '🔎 O <b>Coletor Hard</b> e o <b>Noblar</b> leem suas aldeias pela Visão Geral Combinada. Quando essa leitura vinha vazia, o Coletor só dizia "Nenhuma aldeia no grupo 0" e o Noblar ficava em "0 alvos". Agora os dois <b>tentam de outros jeitos</b> (outra página, sem grupo, lendo o link da aldeia) e, se ainda falhar, <b>mostram o motivo</b>: captcha pendente, sessão caída, Visão Geral Combinada exigindo Premium ou tabela sem aldeias.'
+      ]
+    },
     {
       id: '2026-12-16-v293',
       data: '16/12/2026',
@@ -3438,7 +3471,9 @@
       // ============================================================
       // CARREGAMENTO DE DADOS
       // ============================================================
+      let diagOrigens = '';
       async function carregarOrigens(grupo) {
+        diagOrigens = '';
         const base = '/game.php?village=' + game_data.village.id
           + '&screen=overview_villages&mode=combined&group=' + encodeURIComponent(grupo);
         const origens = [];
@@ -3449,11 +3484,16 @@
           doc.querySelectorAll('#combined_table tr').forEach((row) => {
             try {
               const vn = row.querySelector('.quickedit-vn');
-              if (!vn) return;
-              const id = parseInt(vn.getAttribute('data-id'), 10);
+              let id = vn ? parseInt(vn.getAttribute('data-id'), 10) : NaN;
+              let lk = null;
+              if (!Number.isFinite(id)) { // v294: layout sem .quickedit-vn — pega o id pelo link da aldeia
+                lk = row.querySelector('a[href*="screen=overview"][href*="village="], a[href*="village="][href*="screen=overview"]');
+                const mi = lk && (lk.getAttribute('href') || '').match(/[?&]village=(\d+)/);
+                if (mi) { id = parseInt(mi[1], 10); }
+              }
               if (!Number.isFinite(id) || vistas.has(id)) return;
               vistas.add(id);
-              const rotulo = (row.querySelector('.quickedit-label') || {}).textContent || '';
+              const rotulo = (row.querySelector('.quickedit-label') || lk || row.querySelector('td') || {}).textContent || '';
               const c = rotulo.match(/(\d{1,3})\|(\d{1,3})/);
               if (!c) return;
               const tropas = {};
@@ -3536,6 +3576,32 @@
           }
         } catch (e) {
           console.warn('[OROCHIKING] carregarOrigens:', e);
+          diagOrigens = 'erro ao ler a Visão Geral: ' + ((e && e.message) || e);
+        }
+        // v294: veio vazio? tenta de outro jeito (página 0, sem grupo) e descobre o MOTIVO pra mostrar na tela
+        if (origens.length === 0 && !parar) {
+          const tentativas = [base + '&page=0&', '/game.php?village=' + game_data.village.id + '&screen=overview_villages&mode=combined&page=-1&'];
+          let ultimaDoc = null;
+          for (const u of tentativas) {
+            try {
+              const rr = await fetch(u, { credentials: 'include' });
+              ultimaDoc = new DOMParser().parseFromString(await rr.text(), 'text/html');
+              lerDoc(ultimaDoc);
+              if (origens.length) { console.warn('[OROCHIKING] Coletor: a leitura normal veio vazia; funcionou com ' + u); break; }
+            } catch (e) {}
+            await dorme(300);
+          }
+          if (origens.length === 0) {
+            try {
+              const d = ultimaDoc || new DOMParser().parseFromString('', 'text/html');
+              const txt = (d.body ? d.body.textContent : '') || '';
+              if (d.querySelector('#bot_check, #botprotection_quest, .bot-protection-row') || /prote[cç][aã]o contra bots|bot protection/i.test(txt)) { diagOrigens = 'captcha pendente — resolva o captcha e o coletor segue'; }
+              else if (d.querySelector('#login_form, input[name="password"]') && !d.querySelector('#combined_table')) { diagOrigens = 'a sessão caiu (tela de login) — entre de novo'; }
+              else if (!d.querySelector('#combined_table')) { diagOrigens = /premium/i.test(txt) ? 'a Visão Geral Combinada exige Conta Premium' : 'a tabela da Visão Geral Combinada não apareceu (página: ' + ((d.title || '').trim().slice(0, 40) || 'sem título') + ')'; }
+              else { diagOrigens = 'a tabela veio sem aldeias legíveis (' + d.querySelectorAll('#combined_table tr').length + ' linhas)'; }
+            } catch (e) { diagOrigens = 'não consegui ler a Visão Geral'; }
+            console.warn('[OROCHIKING] Coletor: nenhuma aldeia lida — ' + diagOrigens);
+          }
         }
         return origens;
       }
@@ -3959,7 +4025,7 @@
           status('📚 Carregando aldeias...');
           const origens = await carregarOrigens(cfg.grupo);
           if (origens.length === 0) {
-            motivoFim = 'Nenhuma aldeia no grupo ' + cfg.grupo;
+            motivoFim = 'Nenhuma aldeia lida (grupo ' + cfg.grupo + ')' + (diagOrigens ? ' — ' + diagOrigens : '');
             status('❌ ' + motivoFim);
             return;
           }
@@ -15115,10 +15181,14 @@
       }
       doc.querySelectorAll('#combined_table tr').forEach(function (row) {
         var vn = row.querySelector('.quickedit-vn');
-        if (!vn) { return; }
-        var id = parseInt(vn.getAttribute('data-id'), 10);
+        var id = vn ? parseInt(vn.getAttribute('data-id'), 10) : 0, lk = null;
+        if (!id) { // v295: layout sem .quickedit-vn — pega o id pelo link da aldeia
+          lk = row.querySelector('a[href*="screen=overview"][href*="village="], a[href*="village="][href*="screen=overview"]');
+          var mi = lk && (lk.getAttribute('href') || '').match(/[?&]village=(\d+)/);
+          if (mi) { id = parseInt(mi[1], 10); }
+        }
         if (!id || vistas[id]) { return; }
-        var rot = (row.querySelector('.quickedit-label') || vn).textContent || '';
+        var rot = (row.querySelector('.quickedit-label') || vn || lk || row.querySelector('td') || {}).textContent || '';
         var c = rot.match(/(\d{1,3})\|(\d{1,3})/);
         if (!c) { return; }
         vistas[id] = 1;
@@ -15134,6 +15204,21 @@
     }
     var d1 = await balGetDoc(base + '&page=-1');
     ler(d1);
+    window.__ORK_ALD_DIAG__ = '';
+    if (!lista.length) { // v295: veio vazio — tenta outras páginas e descobre o motivo
+      var ultimo = d1;
+      var tent = [base + '&page=0', '/game.php?village=' + game_data.village.id + '&screen=overview_villages&mode=combined&page=-1'];
+      for (var ti = 0; ti < tent.length && !lista.length; ti++) { try { ultimo = await balGetDoc(tent[ti]); ler(ultimo); } catch (e) {} await gerEsperar(300); }
+      if (!lista.length) {
+        try {
+          var txt = (ultimo.body ? ultimo.body.textContent : '') || '';
+          window.__ORK_ALD_DIAG__ = (ultimo.querySelector('#bot_check, #botprotection_quest, .bot-protection-row') || /prote[cç][aã]o contra bots|bot protection/i.test(txt)) ? 'captcha pendente'
+            : ((ultimo.querySelector('#login_form, input[name="password"]') && !ultimo.querySelector('#combined_table')) ? 'a sessão caiu (tela de login)'
+            : (!ultimo.querySelector('#combined_table') ? (/premium/i.test(txt) ? 'a Visão Geral Combinada exige Conta Premium' : 'a tabela da Visão Geral Combinada não apareceu') : 'a tabela veio sem aldeias legíveis'));
+        } catch (e) { window.__ORK_ALD_DIAG__ = 'não consegui ler a Visão Geral'; }
+        console.warn('[OROCHIKING] não consegui ler suas aldeias — ' + window.__ORK_ALD_DIAG__);
+      }
+    }
     var th = d1.querySelector('#combined_table th'), esp = th && (th.textContent || '').match(/\((\d+)\)/);
     esp = esp ? parseInt(esp[1], 10) : 0;
     if (esp && lista.length < esp) {
@@ -15700,6 +15785,7 @@
     try {
       nobStatus('lendo suas aldeias');
       var todas = await nobAldeias('0');
+      if (!todas.length) { nobLog('⚠ não consegui ler as suas aldeias' + (window.__ORK_ALD_DIAG__ ? ' — ' + window.__ORK_ALD_DIAG__ : '') + '. Sem isso o Noblar não tem de onde mandar nobre.'); nobStatus('sem aldeias lidas: ' + (window.__ORK_ALD_DIAG__ || 'erro')); }
       var origensBase = (cfg.grupo && cfg.grupo !== '0') ? await nobAldeias(cfg.grupo) : todas;
       var minhas = {}; todas.forEach(function (a) { minhas[a.id] = a; });
       var distMax = await nobDistMaxMundo();
@@ -16051,6 +16137,7 @@
           '<span style="flex:1;text-align:right;font-size:9.5px;font-weight:800;color:#3d3000">' + (c.ativo ? '● RODANDO' : via247 ? '● RODANDO PELO 24/7' : outraAba ? '● RODANDO EM OUTRA ABA' : nobRodando ? '● TERMINANDO CICLO' : 'PARADO') + '</span>' +
           '<span id="ork-nob-x" style="cursor:pointer;font-weight:bold;font-size:15px;margin-left:4px">&times;</span></div>' +
         '<div style="padding:6px 9px 9px">' +
+          '<div style="background:#2a1a3a;border:1px solid #c58af9;border-radius:8px;padding:6px 10px;margin:0 0 6px 0;color:#e6d2ff;font-size:11.5px;line-height:1.4;font-weight:600">💎 <b>Precisa de Conta Premium ativa.</b> O <b>Noblar</b> e o <b>Coletor Hard</b> leem suas aldeias pela <i>Visão Geral Combinada</i>, que só existe com Premium. Sem ela, eles ficam em "0 alvos" / "Nenhuma aldeia" e não funcionam.</div>' +
           '<div style="background:#3a2a00;border:2px solid #ffc400;border-radius:8px;padding:8px 10px;margin:0 0 6px 0;color:#ffe28a;font-size:12px;line-height:1.45;font-weight:600">⚠️ <b>PARA O NOBLAR RODAR SEM PARAR:</b> no <b>Assistente de Saque</b>, <u>desative algumas unidades</u> do farm (as que o Noblar usa na escolta, ex.: lanceiro, cav. leve, bárbaro...). O <b>Farm tem prioridade</b> — se o farm usar <b>todas</b> as unidades, o nobre <b>não sai por falta de tropas</b>.</div>' +
           '<div id="ork-nob-presets"></div>' +
           '<div style="display:grid;grid-template-columns:' + (window.innerWidth < 760 ? '1fr' : '1fr 1fr') + ';gap:0 8px;align-items:start"><div>' +
@@ -18501,21 +18588,22 @@
   }
   function recPlanejar(cfg, lido, regra) {
     regra = regra || cfg.regras[0];
-    var pedido = {}, porPredio = {};
+    var pedido = {};
     Object.keys(REC_PREDIOS).forEach(function (b) {
       // v151: o número de cada tropa é o TOTAL que a aldeia deve ter (tem + na fila); a fila (h/min) limita quanto entra por vez
+      // v297: PRIORIDADE — a 1ª tropa de cada prédio (Explorador no estábulo, Lanceiro no quartel) entra primeiro e fica na frente da fila; as seguintes usam o que sobrar.
+      //       O Explorador NUNCA fica de fora por a fila já estar cheia de outra tropa (ele é rápido e é ele que explora as bárbaras pro Farm).
       var tetoFila = (parseFloat(regra.horas[b]) || 0) * ((regra.filaUn || {})[b] === 'min' ? 60 : 3600); if (tetoFila <= 0) { return; }
-      var folga = tetoFila - (lido.fila[b] || 0); if (folga < 60) { return; }
-      var falta = {}, precisa = 0;
+      var folga = tetoFila - (lido.fila[b] || 0);
       REC_PREDIOS[b].forEach(function (u) {
         var alvoU = parseFloat(regra.pesos[u]) || 0, i = lido.info[u];
         if (alvoU <= 0 || !i || !(i.seg > 0) || !(i.max > 0)) { return; }
         var f = Math.floor(alvoU - (i.total || 0) - (i.fila || 0)); if (f <= 0) { return; }
-        falta[u] = f; precisa += f * i.seg;
+        if (u === 'spy') { pedido[u] = f; folga -= f * i.seg; return; }
+        if (folga < 60) { return; }
+        var n = Math.min(f, Math.floor(folga / i.seg)); if (n <= 0) { return; }
+        pedido[u] = n; folga -= n * i.seg;
       });
-      if (!precisa) { return; }
-      var fator = Math.min(1, folga / precisa);
-      Object.keys(falta).forEach(function (u) { var n = Math.floor(falta[u] * fator); if (n > 0) { pedido[u] = n; porPredio[u] = b; } });
     });
     var us2 = Object.keys(pedido); if (!us2.length) { return {}; }
     var r = lido.recursos, rs = cfg.reserva || {};
@@ -18523,11 +18611,24 @@
     var temRec = r.wood != null && r.stone != null && r.iron != null && r.popAtual != null && r.popMax != null;
     if (!temCusto || !temRec) { us2.forEach(function (u) { pedido[u] = Math.min(pedido[u], Math.floor(lido.info[u].max / us2.length)); if (pedido[u] <= 0) { delete pedido[u]; } }); return pedido; }
     var disp = { wood: r.wood - (+rs.wood || 0), stone: r.stone - (+rs.stone || 0), iron: r.iron - (+rs.iron || 0), pop: r.popMax - r.popAtual };
+    var K = ['wood', 'stone', 'iron', 'pop'];
+    var out = {};
+    // 1º o Explorador, com prioridade total nos recursos
+    if (pedido.spy) {
+      var cs = lido.info.spy.custo, ns = Math.min(lido.info.spy.max, pedido.spy);
+      K.forEach(function (k) { if (cs[k] > 0) { ns = Math.min(ns, Math.floor(Math.max(0, disp[k]) / cs[k])); } });
+      if (ns > 0) { out.spy = ns; K.forEach(function (k) { disp[k] -= ns * cs[k]; }); }
+    }
+    // depois as demais tropas, repartindo o que sobrou
+    var resto = us2.filter(function (u) { return u !== 'spy'; });
     var tot = { wood: 0, stone: 0, iron: 0, pop: 0 };
-    us2.forEach(function (u) { var c = lido.info[u].custo; ['wood', 'stone', 'iron', 'pop'].forEach(function (k) { tot[k] += pedido[u] * c[k]; }); });
-    var fator = 1; ['wood', 'stone', 'iron', 'pop'].forEach(function (k) { if (tot[k] > 0) { fator = Math.min(fator, Math.max(0, disp[k]) / tot[k]); } });
-    us2.forEach(function (u) { var n = Math.min(lido.info[u].max, Math.floor(pedido[u] * fator)); if (n > 0) { pedido[u] = n; } else { delete pedido[u]; } });
-    return pedido;
+    resto.forEach(function (u) { var c = lido.info[u].custo; K.forEach(function (k) { tot[k] += pedido[u] * c[k]; }); });
+    var fator = 1; K.forEach(function (k) { if (tot[k] > 0) { fator = Math.min(fator, Math.max(0, disp[k]) / tot[k]); } });
+    resto.forEach(function (u) { var n = Math.min(lido.info[u].max, Math.floor(pedido[u] * fator)); if (n > 0) { out[u] = n; } });
+    // devolve na ordem de prioridade (Explorador primeiro; depois a ordem do prédio)
+    var final = {};
+    ['spy'].concat(Object.keys(REC_PREDIOS).reduce(function (a, b) { return a.concat(REC_PREDIOS[b]); }, [])).forEach(function (u) { if (out[u] > 0) { final[u] = out[u]; } });
+    return final;
   }
   /* v168: TROPAS POR PEDIDO (por prédio) e PEDIDOS NA FILA (por tropa) — divide o recrutamento em pedidos menores.
      Sem nenhum dos dois (0 = padrão): 1 pedido com tudo, como sempre. */
@@ -18535,11 +18636,12 @@
     var pp = cfg.porPedido || {}, pf = Math.max(0, parseInt(cfg.pedidosFila, 10) || 0), lotes = [];
     var algum = pf > 0 || Object.keys(REC_PREDIOS).some(function (b) { return (parseInt(pp[b], 10) || 0) > 0; });
     if (!algum) { return Object.keys(pedido).length ? [pedido] : []; }
+    var desl = {}; // v297: dentro de cada prédio os pedidos saem tropa por tropa (todos os do Explorador, depois os da Cav. leve...), pra a ordem da fila ser a do prédio
     Object.keys(pedido).forEach(function (u) {
       var b = Object.keys(REC_PREDIOS).filter(function (x) { return REC_PREDIOS[x].indexOf(u) !== -1; })[0], lim = Math.max(0, parseInt(pp[b], 10) || 0);
       var ped = pf > 0 ? Math.max(0, pf - ((lido.pedidosUn || {})[u] || 0)) : (lim > 0 ? 1 : 1);
-      var resto = pedido[u];
-      for (var k = 0; k < ped && resto > 0; k++) { var n = lim > 0 ? Math.min(lim, resto) : resto; if (!lotes[k]) { lotes[k] = {}; } lotes[k][u] = n; resto -= n; }
+      var resto = pedido[u], off = desl[b] || 0;
+      for (var k = 0; k < ped && resto > 0; k++) { var n = lim > 0 ? Math.min(lim, resto) : resto; if (!lotes[off + k]) { lotes[off + k] = {}; } lotes[off + k][u] = n; resto -= n; desl[b] = off + k + 1; }
     });
     return lotes.filter(function (l) { return l && Object.keys(l).length; });
   }
@@ -22704,6 +22806,7 @@
       box.innerHTML =
         '<div class="hd" id="n0-hd"><span>⚡</span><span class="t">N0 / N1 — Automação Orochi</span><span class="x" id="n0-x">✕</span></div>' +
         '<div class="bd">' +
+          '<div style="background:#2a1a3a;border:1px solid #c58af9;border-radius:8px;padding:6px 10px;margin:0 0 6px 0;color:#e6d2ff;font-size:11.5px;line-height:1.4;font-weight:600">💎 <b>Precisa de Conta Premium ativa.</b> O <b>Noblar</b> e o <b>Coletor Hard</b> leem suas aldeias pela <i>Visão Geral Combinada</i>, que só existe com Premium. Sem ela, eles ficam em "0 alvos" / "Nenhuma aldeia" e não funcionam.</div>' +
           '<div class="inst">ℹ️ Ligue <b>depois de pesquisar Cavalaria Leve</b> e ter <b>~30–50 CL</b> em casa — aí a aldeia se mantém sozinha: <b>farmando, recrutando e construindo</b>. Igual pra N0 e N1.' +
             '<br><b style="color:#FFC400">Obs.:</b> pra <b>jogar sozinho</b> (sem mexer), use o modelo de construção <b>N1 - OROCHI JOGA SOZINHO</b>. <span id="n0-solo" style="color:#FFC400;text-decoration:underline;cursor:pointer;font-weight:700" data-dica="Seleciona o modelo N1 - OROCHI JOGA SOZINHO no Construtor desta automação.">ativar agora</span>' +
             '<div class="l2">🚜 <b>KeyPress e Farm Hard são os dois o farm</b> — escolha <b>UM</b>. No começo use o <b>KeyPress</b> (A+B); quando passar a farmar no <b>C</b> (ataque full), troque pro <b>Farm Hard</b>.</div></div>' +
@@ -23014,6 +23117,7 @@
       box.innerHTML =
         '<div class="hd" id="n9-hd"><span>⚡</span><span class="t">N9 — Conquistadores</span><span class="x" id="n9-x">✕</span></div>' +
         '<div class="bd">' +
+          '<div style="background:#2a1a3a;border:1px solid #c58af9;border-radius:8px;padding:6px 10px;margin:0 0 6px 0;color:#e6d2ff;font-size:11.5px;line-height:1.4;font-weight:600">💎 <b>Precisa de Conta Premium ativa.</b> O <b>Noblar</b> e o <b>Coletor Hard</b> leem suas aldeias pela <i>Visão Geral Combinada</i>, que só existe com Premium. Sem ela, eles ficam em "0 alvos" / "Nenhuma aldeia" e não funcionam.</div>' +
           '<div class="inst">🏆 Preset pra <b>conquistar bárbaras</b>: farma, constrói (<b>Academia Conquistadores</b>), recruta (<b>Farmar N9, Ataque ou Defesa</b>), coleta, pesquisa, cunha e <b>nobla bárbaras sozinho</b>.' +
             '<div class="l2">Ligue com <b>Cavalaria Leve</b> já em casa. Você só resolve o <b>captcha</b> quando aparecer. Dá pra ajustar cada ferramenta no ⚙.</div></div>' +
           '<button class="setar" id="n9-setar">⚡ Setar Configuração N9</button>' +
@@ -23244,6 +23348,7 @@
       box.innerHTML =
         '<div class="hd" id="kr-hd"><span>⚡</span><span class="t">Krampus PT</span><span class="x" id="kr-x">✕</span></div>' +
         '<div class="bd">' +
+          '<div style="background:#2a1a3a;border:1px solid #c58af9;border-radius:8px;padding:6px 10px;margin:0 0 6px 0;color:#e6d2ff;font-size:11.5px;line-height:1.4;font-weight:600">💎 <b>Precisa de Conta Premium ativa.</b> O <b>Noblar</b> e o <b>Coletor Hard</b> leem suas aldeias pela <i>Visão Geral Combinada</i>, que só existe com Premium. Sem ela, eles ficam em "0 alvos" / "Nenhuma aldeia" e não funcionam.</div>' +
           '<div class="inst">🏆 Preset pra <b>conquistar bárbaras</b>: farma, constrói (<b>modelo Krampus PT</b>), recruta (<b>Farmar, Ataque ou Defesa</b>), coleta, pesquisa, cunha e <b>nobla bárbaras sozinho</b>.' +
             '<div class="l2">Ligue com <b>Cavalaria Leve</b> já em casa. Você só resolve o <b>captcha</b> quando aparecer. Dá pra ajustar cada ferramenta no ⚙.</div></div>' +
           '<button class="setar" id="kr-setar">⚡ Setar Configuração Krampus PT</button>' +
@@ -23483,6 +23588,7 @@
       box.innerHTML =
         '<div class="hd" id="n4-hd"><span>⚡</span><span class="t">N4 — Conquistadores</span><span class="x" id="n4-x">✕</span></div>' +
         '<div class="bd">' +
+          '<div style="background:#2a1a3a;border:1px solid #c58af9;border-radius:8px;padding:6px 10px;margin:0 0 6px 0;color:#e6d2ff;font-size:11.5px;line-height:1.4;font-weight:600">💎 <b>Precisa de Conta Premium ativa.</b> O <b>Noblar</b> e o <b>Coletor Hard</b> leem suas aldeias pela <i>Visão Geral Combinada</i>, que só existe com Premium. Sem ela, eles ficam em "0 alvos" / "Nenhuma aldeia" e não funcionam.</div>' +
           '<div class="inst">⚡ Preset <b>automático</b>: farma, constrói (<b>modelo do GC</b>), recruta (<b>Ataque, Defesa ou Farmar</b>), coleta, pesquisa e cunha a cada <b>1 min</b> e <b>nobla bárbaras sozinho</b>. O <b>Rodar por vez</b> fica <b>desligado</b> (padrão); se quiser, ligue no topo do painel.' +
             '<div class="l2">Ligue com <b>Cavalaria Leve</b> já em casa. Você só resolve o <b>captcha</b> quando aparecer. Dá pra ajustar cada ferramenta no ⚙.</div></div>' +
           '<div style="background:#2a1d05;border:1px solid #e8ac0a;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:11px;line-height:1.45;color:#ffe9a8">⚠️ <b>Deixe 1 aba aberta só para a N4</b>, com ela ligada. <b>Não jogue nessa aba</b>: navegar, clicar e recarregar nela atrapalha as ferramentas e pode cortar um ciclo no meio. Para jogar, abra <b>outra aba</b>.</div>' +
@@ -26969,6 +27075,16 @@
           function () { n0PararTudo(); }, function () { n9PararTudo(); }, function () { n4PararTudo(); }, function () { krPararTudo(); },
           function () { var pm = pmLerCfg(); pm.ativo = false; pmGravarCfg(pm); }
         ];
+      // v298: PARAR TUDO (sem apagar configuração e sem recarregar) — usado pelo "⏹ Parar espelhadas" do Navegador e útil pra parar loop de ataque + automações de uma vez
+      window.__ORK_PARAR_TUDO__ = function () {
+        try { window.__ORK_PARANDO_TUDO__ = Date.now(); } catch (e) {}
+        (window.__ORK_PARADORES__ || []).forEach(function (f) { try { f(); } catch (e) {} });
+        try { var lc = JSON.parse(localStorage.getItem('ork_loop_ataque_config') || 'null'); if (lc) { lc.ativo = false; localStorage.setItem('ork_loop_ataque_config', JSON.stringify(lc)); } } catch (e) {}
+        try { if (window.__ORK_LoopAtaqueTimeoutId) { clearTimeout(window.__ORK_LoopAtaqueTimeoutId); window.__ORK_LoopAtaqueTimeoutId = null; } var ck = document.getElementById('ork-loop-ataque-check'); if (ck) { ck.checked = false; } } catch (e) {}
+        try { localStorage.removeItem('ork_amx_dem_fila'); localStorage.removeItem('ork_amx_prox'); window.demolidorActive = false; } catch (e) {}
+        try { var stp = document.getElementById('ork-status'); if (stp) { stp.textContent = '⏹ Tudo parado (comando do Navegador).'; } } catch (e) {}
+        return 'ok';
+      };
       bX.addEventListener('click', function () {
         if (!confirm('Setar Config Originais?\n\nIsso PARA tudo que está rodando e apaga as configurações de TODAS as ferramentas, voltando o painel ao padrão de fábrica.\nFica salvo só o aviso no WhatsApp e o mundo do relogin.\n\nA página será recarregada.')) { return; }
         window.__ORK_RESETANDO__ = true;
