@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OROCHIKING - Painel Unificado
 // @namespace    orochiking.painel
-// @version      299.0
+// @version      305.0
 // @description  Painel único (preto/dourado) OROCHIKING. Abre pela bolinha no canto, navega e ativa cada script no lugar certo (com confirmação de 1 clique pra não cair no bloqueio de popup), com monitor de captcha (alerta visual + sonoro contínuo).
 // @match        https://*/game.php*
 // @match        http://*/game.php*
@@ -280,7 +280,7 @@
      rodando — sem depender de adivinhar se o GitHub já propagou.
      No Console (F12) digite:  __ORK_VERSAO__
   ============================================================ */
-  window.__ORK_VERSAO__ = 299;
+  window.__ORK_VERSAO__ = 305;
   try { localStorage.removeItem('Alvos_Muralha'); } catch (e) {} // v83: lista antiga do Farm Hard que só crescia
 
   /* ============================================================
@@ -345,12 +345,60 @@
 
   var ORK_NOVIDADES = [
     {
+      id: '2026-12-16-v305',
+      data: '16/12/2026',
+      titulo: '🕷️ Coletor Hard: intervalo padrão 1 minuto',
+      itens: [
+        '🕷️ O <b>Coletor Hard</b> agora repete <b>a cada 1 min</b> por padrão, sozinho e em todas as automações (N0/N1, N4, N9 e Krampus PT). Quem tinha outro intervalo salvo passa para 1 min uma vez; depois vale o que você escolher.'
+      ]
+    },
+    {
+      id: '2026-12-16-v304',
+      data: '16/12/2026',
+      titulo: '🕷️ Coletor Hard: "Repetir ciclos" sempre ligado',
+      itens: [
+        '🕷️ O <b>Coletor Hard</b> agora vem com <b>Repetir ciclos automaticamente</b> ligado em todo lugar: sozinho (intervalo padrão 30 min) e em todas as automações. Quem tinha salvo desligado passa a ter ligado uma vez; se desmarcar depois, o painel respeita.'
+      ]
+    },
+    {
+      id: '2026-12-16-v303',
+      data: '16/12/2026',
+      titulo: '🕷️ N4: Coletor Hard agora repete sozinho',
+      itens: [
+        '🕷️ Na <b>N4</b> o Coletor Hard vinha com "Repetir ciclos automaticamente" <b>desligado</b> e rodava só uma vez. Agora liga repetindo, a cada 1 min, como nas outras automações (N0/N1, N9 e Krampus PT já eram assim).'
+      ]
+    },
+    {
+      id: '2026-12-16-v302',
+      data: '16/12/2026',
+      titulo: '🕷️ Coletor Hard: "Nenhuma aldeia lida" corrigido',
+      itens: [
+        '🕷️ O <b>Coletor Hard</b> (e o <b>Noblar</b>) agora leem a tabela de aldeias de forma mais flexível e, se a tabela vier num formato que não dá para ler, usam a <b>aldeia atual</b> (tropas lidas da Praça de Reuniões) em vez de parar com "Nenhuma aldeia lida".'
+      ]
+    },
+    {
+      id: '2026-12-16-v301',
+      data: '16/12/2026',
+      titulo: '🔬 Pesquisar em Massa: a cada 15 segundos',
+      itens: [
+        '🔬 O <b>Pesquisar em Massa</b> agora repete <b>a cada 15 seg</b> por padrão: no independente (quem já tinha salvo outro valor mantém o seu) e nas automações <b>N0/N1, N4, N9 e Krampus PT</b> (todas passam a pesquisar de 15 em 15 seg).'
+      ]
+    },
+    {
+      id: '2026-12-16-v300',
+      data: '16/12/2026',
+      titulo: '📡 Farm Radar: escolha a unidade que farma',
+      itens: [
+        '📡 No <b>Farm Radar</b> cada modelo (A e B) agora tem a <b>Unidade</b> a escolher — Cav. leve, Cav. pesada, Arq. a cavalo, Bárbaro, Lanceiro, Espadachim ou Arqueiro (as que existirem no mundo). O saque estimado e o tempo de viagem usam a capacidade e a velocidade da unidade escolhida. Quem já tinha configuração fica com Cav. leve.'
+      ]
+    },
+    {
       id: '2026-12-16-v299',
       data: '16/12/2026',
       titulo: '📡 Farm Radar: farmar bárbaras SEM Assistente de Saque',
       itens: [
         '📡 Nova ferramenta <b>Farm Radar</b> (aba 🌾 Farm). Funciona <b>sem o Assistente de Saque</b> (precisa de Conta Premium). Ele lê as bárbaras do mapa, manda explorador, <b>lê os relatórios</b> (recursos, nível das minas, armazém, esconderijo) e <b>estima quanto cada bárbara terá quando a tropa chegar</b>.',
-        '🅰️🅱️ <b>Modelo A</b> (bárbara sem informação ou pra reexplorar: exploradores + cav. leve) e <b>Modelo B</b> (bárbara com recurso estimado: exploradores + cav. leve, com opção de <b>ajustar a cavalaria ao saque estimado</b>, cada CL leva 80).',
+        '🅰️🅱️ <b>Modelo A</b> (bárbara sem informação ou pra reexplorar: exploradores + a unidade que você escolher) e <b>Modelo B</b> (bárbara com recurso estimado: exploradores + a unidade escolhida, com opção de <b>ajustar a quantidade ao saque estimado</b>). <b>Você escolhe a unidade de cada modelo</b> (cav. leve, bárbaro, lanceiro, etc.).',
         '📏 Escolha a <b>distância</b>: curta, longa, mista ou <b>priorizar recursos</b>; raio, pontos mín./máx., saque mínimo, reexplorar a cada X horas e o ciclo <b>de X em X seg ou min</b>. Aprende com o saque: se veio menos/mais que o previsto, ajusta a produção daquela bárbara.',
         '🔬 O botão <b>Testar leitura</b> mostra o que o Radar entendeu do último relatório (pra conferir a leitura).'
       ]
@@ -3082,8 +3130,8 @@
         pularAssistente: true,
         pularEmVoo: true,
         priorizarRecentes: false,
-        repetir: false,
-        intervalo: 30,
+        repetir: true, // v304: padrão ligado
+        intervalo: 1, // v305: padrão 1 min
         aberto: true,
         pos: null,
       };
@@ -3103,7 +3151,11 @@
       function carregarConfig() {
         try {
           const salvo = JSON.parse(localStorage.getItem(CHAVE_CONFIG) || '{}');
-          return Object.assign({}, CONFIG_PADRAO, salvo && typeof salvo === 'object' ? salvo : {});
+          const r = Object.assign({}, CONFIG_PADRAO, salvo && typeof salvo === 'object' ? salvo : {});
+          // v304: uma única vez, quem já tinha salvo "repetir" desligado passa a ter ligado (depois disso vale o que a pessoa escolher)
+          try { if (!localStorage.getItem(CHAVE_CONFIG + '_rep304')) { r.repetir = true; r.intervalo = 1; localStorage.setItem(CHAVE_CONFIG + '_rep304', '1'); localStorage.setItem(CHAVE_CONFIG, JSON.stringify(r)); } } catch (e2) {}
+          try { if (!localStorage.getItem(CHAVE_CONFIG + '_int305')) { r.intervalo = 1; localStorage.setItem(CHAVE_CONFIG + '_int305', '1'); localStorage.setItem(CHAVE_CONFIG, JSON.stringify(r)); } } catch (e3) {} // v305: intervalo 1 min, uma vez
+          return r;
         } catch (e) { return Object.assign({}, CONFIG_PADRAO); }
       }
     
@@ -3502,11 +3554,22 @@
                 const mi = lk && (lk.getAttribute('href') || '').match(/[?&]village=(\d+)/);
                 if (mi) { id = parseInt(mi[1], 10); }
               }
+              if (!Number.isFinite(id)) { // v302: ainda sem id — qualquer data-id / qualquer link com village=
+                const dv = row.querySelector('[data-id]');
+                const n1 = dv ? parseInt(dv.getAttribute('data-id'), 10) : NaN;
+                if (Number.isFinite(n1) && n1 > 0) { id = n1; }
+                else {
+                  const la = row.querySelector('a[href*="village="]');
+                  const m2 = la && (la.getAttribute('href') || '').match(/[?&]village=(\d+)/);
+                  if (m2) { id = parseInt(m2[1], 10); }
+                }
+              }
               if (!Number.isFinite(id) || vistas.has(id)) return;
-              vistas.add(id);
-              const rotulo = (row.querySelector('.quickedit-label') || lk || row.querySelector('td') || {}).textContent || '';
-              const c = rotulo.match(/(\d{1,3})\|(\d{1,3})/);
+              let rotulo = (row.querySelector('.quickedit-label') || lk || row.querySelector('td') || {}).textContent || '';
+              let c = rotulo.match(/(\d{1,3})\|(\d{1,3})/);
+              if (!c) { c = (row.textContent || '').match(/(\d{1,3})\|(\d{1,3})/); } // v302: coordenada em qualquer parte da linha
               if (!c) return;
+              vistas.add(id);
               const tropas = {};
               UNIDADES.forEach((u) => { tropas[u] = 0; });
               const tipadas = row.querySelectorAll('[class*="unit-item-"]');
@@ -3609,7 +3672,31 @@
               if (d.querySelector('#bot_check, #botprotection_quest, .bot-protection-row') || /prote[cç][aã]o contra bots|bot protection/i.test(txt)) { diagOrigens = 'captcha pendente — resolva o captcha e o coletor segue'; }
               else if (d.querySelector('#login_form, input[name="password"]') && !d.querySelector('#combined_table')) { diagOrigens = 'a sessão caiu (tela de login) — entre de novo'; }
               else if (!d.querySelector('#combined_table')) { diagOrigens = /premium/i.test(txt) ? 'a Visão Geral Combinada exige Conta Premium' : 'a tabela da Visão Geral Combinada não apareceu (página: ' + ((d.title || '').trim().slice(0, 40) || 'sem título') + ')'; }
-              else { diagOrigens = 'a tabela veio sem aldeias legíveis (' + d.querySelectorAll('#combined_table tr').length + ' linhas)'; }
+              else {
+                diagOrigens = 'a tabela veio sem aldeias legíveis (' + d.querySelectorAll('#combined_table tr').length + ' linhas)';
+                // v302: plano B — usa a aldeia atual e lê as tropas dela na Praça de Reuniões
+                try {
+                  const vid = game_data.village.id;
+                  const rp = await fetch('/game.php?village=' + vid + '&screen=place', { credentials: 'include' });
+                  const dp = new DOMParser().parseFromString(await rp.text(), 'text/html');
+                  const tropas = {};
+                  UNIDADES.forEach((u) => { tropas[u] = 0; });
+                  dp.querySelectorAll('a[id^="units_entry_all_"]').forEach((a) => {
+                    const u = (a.id || '').replace('units_entry_all_', '');
+                    if (UNIDADES.includes(u)) { tropas[u] = parseInt((a.textContent || '0').replace(/\D/g, ''), 10) || 0; }
+                  });
+                  const vx = +game_data.village.x, vy = +game_data.village.y;
+                  if (Number.isFinite(vx) && Number.isFinite(vy)) {
+                    origens.push({ id: vid, x: vx, y: vy, coord: vx + '|' + vy, tropas });
+                    diagOrigens = '';
+                    console.warn('[OROCHIKING] Coletor: não consegui ler a tabela; usando só a aldeia atual (' + vx + '|' + vy + ').');
+                    try { det('⚠ Não consegui ler a Visão Geral — usando só a aldeia atual (' + vx + '|' + vy + ').'); } catch (e2) {}
+                  }
+                } catch (e3) { console.warn('[OROCHIKING] plano B do Coletor falhou:', e3); }
+                if (!origens.length) {
+                  try { const r0 = d.querySelector('#combined_table tr:nth-child(2)') || d.querySelector('#combined_table tr'); diagOrigens += ' — 1ª linha: ' + ((r0 && r0.innerHTML) || '').replace(/\s+/g, ' ').slice(0, 160); } catch (e4) {}
+                }
+              }
             } catch (e) { diagOrigens = 'não consegui ler a Visão Geral'; }
             console.warn('[OROCHIKING] Coletor: nenhuma aldeia lida — ' + diagOrigens);
           }
@@ -15198,9 +15285,13 @@
           var mi = lk && (lk.getAttribute('href') || '').match(/[?&]village=(\d+)/);
           if (mi) { id = parseInt(mi[1], 10); }
         }
+        if (!id) { // v302: qualquer data-id / qualquer link com village=
+          var dv = row.querySelector('[data-id]'), n1 = dv ? parseInt(dv.getAttribute('data-id'), 10) : 0;
+          if (n1 > 0) { id = n1; } else { var la = row.querySelector('a[href*="village="]'), m2 = la && (la.getAttribute('href') || '').match(/[?&]village=(\d+)/); if (m2) { id = parseInt(m2[1], 10); } }
+        }
         if (!id || vistas[id]) { return; }
         var rot = (row.querySelector('.quickedit-label') || vn || lk || row.querySelector('td') || {}).textContent || '';
-        var c = rot.match(/(\d{1,3})\|(\d{1,3})/);
+        var c = rot.match(/(\d{1,3})\|(\d{1,3})/) || (row.textContent || '').match(/(\d{1,3})\|(\d{1,3})/);
         if (!c) { return; }
         vistas[id] = 1;
         var tropas = {};
@@ -15228,6 +15319,19 @@
             : (!ultimo.querySelector('#combined_table') ? (/premium/i.test(txt) ? 'a Visão Geral Combinada exige Conta Premium' : 'a tabela da Visão Geral Combinada não apareceu') : 'a tabela veio sem aldeias legíveis'));
         } catch (e) { window.__ORK_ALD_DIAG__ = 'não consegui ler a Visão Geral'; }
         console.warn('[OROCHIKING] não consegui ler suas aldeias — ' + window.__ORK_ALD_DIAG__);
+        if (ultimo.querySelector('#combined_table')) { // v302: plano B — só a aldeia atual, tropas pela Praça de Reuniões
+          try {
+            var dp = await balGetDoc('/game.php?village=' + game_data.village.id + '&screen=place');
+            var tr0 = {};
+            dp.querySelectorAll('a[id^="units_entry_all_"]').forEach(function (a) { tr0[(a.id || '').replace('units_entry_all_', '')] = gerNum(a.textContent); });
+            var vx = +game_data.village.x, vy = +game_data.village.y;
+            if (isFinite(vx) && isFinite(vy)) {
+              lista.push({ id: game_data.village.id, x: vx, y: vy, coord: vx + '|' + vy, tropas: tr0 });
+              window.__ORK_ALD_DIAG__ = '';
+              console.warn('[OROCHIKING] usando só a aldeia atual (' + vx + '|' + vy + ').');
+            }
+          } catch (e5) {}
+        }
       }
     }
     var th = d1.querySelector('#combined_table th'), esp = th && (th.textContent || '').match(/\((\d+)\)/);
@@ -19349,7 +19453,7 @@
   }
   var pmRodando = false, pmParar = false;
   function pmLerCfg() {
-    var p = { ativo: false, grupo: '0', unidades: null, nivel: 0, eMin: 0.5, eMax: 1.2 };
+    var p = { ativo: false, grupo: '0', unidades: null, nivel: 0, eMin: 0.5, eMax: 1.2, repetir: 15, repetirUni: 'seg' }; // v301: padrão do Pesquisar em Massa = a cada 15 seg
     try { var c = JSON.parse(localStorage.getItem('ork_pesqmassa_' + game_data.world) || 'null'); if (c) { for (var k in c) { p[k] = c[k]; } } } catch (e) {}
     return p;
   }
@@ -22578,7 +22682,7 @@
     try { var pr = n0ModelosProntos(), esc = n0Ler().modeloCi || (pr[0] && pr[0].id); var m = pr.filter(function (x) { return x.id === esc; })[0]; return !!(m && /JOGA SOZINHO/i.test(m.nome || '')); } catch (e) { return false; }
   }
   function n0PesqCfg() {
-    var c = pmLerCfg(); c.porModelo = 'n0'; c.fundo = true; c.repetir = 1; c.repetirUni = 'min'; // v259: padrão das automações = a cada 1 min
+    var c = pmLerCfg(); c.porModelo = 'n0'; c.fundo = true; c.repetir = 15; c.repetirUni = 'seg'; // v301: Pesquisa das automações = a cada 15 seg
     var units = (window.game_data && game_data.units && game_data.units.length) ? game_data.units.filter(function (u) { return u !== 'militia' && u !== 'knight' && u !== 'snob'; }) : ['spear', 'sword', 'axe', 'spy', 'light', 'heavy', 'ram', 'catapult'];
     c.ativo = false; c.grupo = '0'; c.nivel = 0; c.unidades = units; c.eMin = 0.5; c.eMax = 1.2;
     c.prioridade = n0ModeloSozinho() ? ['light'] : []; // v265: com o modelo N1 JOGA SOZINHO, cavalaria leve é pesquisada primeiro
@@ -22979,7 +23083,7 @@
     try { var api = window.__OROCHIKING__; if (api && api.cfg) { var live = api.cfg(); for (var k2 in over) { live[k2] = over[k2]; } } } catch (e) {}
   }
   function n9PesqCfg() {
-    var c = pmLerCfg(); c.porModelo = 'n9'; c.fundo = true; c.repetir = 1; c.repetirUni = 'min'; // v259: padrão das automações = a cada 1 min
+    var c = pmLerCfg(); c.porModelo = 'n9'; c.fundo = true; c.repetir = 15; c.repetirUni = 'seg'; // v301: Pesquisa das automações = a cada 15 seg
     var todas = ['spear', 'sword', 'axe', 'archer', 'spy', 'light', 'marcher', 'heavy', 'ram', 'catapult'];
     var doMundo = (window.game_data && Array.isArray(game_data.units)) ? game_data.units : null;
     c.ativo = false; c.grupo = '0'; c.nivel = 0; c.unidades = doMundo ? todas.filter(function (u) { return doMundo.indexOf(u) >= 0; }) : todas; c.eMin = 0.5; c.eMax = 0.7;
@@ -23213,7 +23317,7 @@
     try { var api = window.__OROCHIKING__; if (api && api.cfg) { var live = api.cfg(); for (var k2 in over) { live[k2] = over[k2]; } } } catch (e) {}
   }
   function krPesqCfg() {
-    var c = pmLerCfg(); c.porModelo = 'kr'; c.fundo = true; c.repetir = 1; c.repetirUni = 'min'; // v259: padrão das automações = a cada 1 min
+    var c = pmLerCfg(); c.porModelo = 'kr'; c.fundo = true; c.repetir = 15; c.repetirUni = 'seg'; // v301: Pesquisa das automações = a cada 15 seg
     var todas = ['spear', 'sword', 'axe', 'archer', 'spy', 'light', 'marcher', 'heavy', 'ram', 'catapult'];
     var doMundo = (window.game_data && Array.isArray(game_data.units)) ? game_data.units : null;
     c.ativo = false; c.grupo = '0'; c.nivel = 0; c.unidades = doMundo ? todas.filter(function (u) { return doMundo.indexOf(u) >= 0; }) : todas; c.eMin = 0.5; c.eMax = 0.7;
@@ -23441,12 +23545,12 @@
     return c;
   }
   function n4ColetorPadrao() {
-    var over = { grupo: '0', raio: 550, maxPorOrigem: 10, pontosMin: 0, pontosMax: 12500, modelo: 'a', pausa: 250, repetirAlvo: false, pularAssistente: true, pularEmVoo: true, priorizarRecentes: true, repetir: false, intervalo: 1, detalhado: false };
+    var over = { grupo: '0', raio: 550, maxPorOrigem: 10, pontosMin: 0, pontosMax: 12500, modelo: 'a', pausa: 250, repetirAlvo: false, pularAssistente: true, pularEmVoo: true, priorizarRecentes: true, repetir: true, intervalo: 1, detalhado: false }; // v303: repetir ligado (antes false: rodava 1 vez só)
     try { var cur = JSON.parse(localStorage.getItem('orochiking_cfg_' + location.host) || '{}'); if (!cur || typeof cur !== 'object') { cur = {}; } for (var k in over) { cur[k] = over[k]; } localStorage.setItem('orochiking_cfg_' + location.host, JSON.stringify(cur)); } catch (e) {}
     try { var api = window.__OROCHIKING__; if (api && api.cfg) { var live = api.cfg(); for (var k2 in over) { live[k2] = over[k2]; } } } catch (e) {}
   }
   function n4PesqCfg() {
-    var c = pmLerCfg(); c.porModelo = 'n4'; c.fundo = true; c.repetir = 1; c.repetirUni = 'min'; // v259: padrão das automações = a cada 1 min
+    var c = pmLerCfg(); c.porModelo = 'n4'; c.fundo = true; c.repetir = 15; c.repetirUni = 'seg'; // v301: Pesquisa das automações = a cada 15 seg
     var todas = ['spear', 'sword', 'axe', 'spy', 'light', 'heavy', 'ram', 'catapult'];
     var doMundo = (window.game_data && Array.isArray(game_data.units)) ? game_data.units : null;
     c.ativo = false; c.grupo = '0'; c.nivel = 0; c.unidades = doMundo ? todas.filter(function (u) { return doMundo.indexOf(u) >= 0; }) : todas; c.eMin = 0.5; c.eMax = 1.2;
@@ -23530,8 +23634,8 @@
     try { clearInterval(n4PesqTimer); } catch (e) {}
     n4PesqTimer = null;
     if (!ligar) { return; }
-    // Pesquisa em Massa a cada 3 min (v258: o timer de fundo pmFundoIniciar roda em qualquer tela)
-    n4PesqTimer = setInterval(function () { try { if (pmNaTela() && !pmRodando) { pmRetomar(); } } catch (e) {} }, 180000);
+    // Pesquisa em Massa a cada 15 seg (v301; v258: o timer de fundo pmFundoIniciar roda em qualquer tela)
+    n4PesqTimer = setInterval(function () { try { if (pmNaTela() && !pmRodando) { pmRetomar(); } } catch (e) {} }, 15000);
   }
   function n4Ligar() {
     var c = n4Ler(), P = [];
@@ -23539,7 +23643,7 @@
     // v254: o Rodar por vez NÃO é mais ligado sozinho (padrão: desligado; ligue no topo do painel se quiser)
     P.push(function () { if (c.noblar) { try { var nb = n4NobCfg(); nb.ativo = true; nobGravar(nb); nobRetomar(); } catch (e) {} } });
     P.push(function () { if (c.farm) { n4LigarFarm(); } });
-    P.push(function () { if (c.coletor) { try { n4ColetorPadrao(); var api = window.__OROCHIKING__; if (api && api.cfg) { var cc = api.cfg(); cc.ativo = true; try { api.abrir(); } catch (e) {} try { api.iniciar(); } catch (e) {} } } catch (e) {} } });
+    P.push(function () { if (c.coletor) { try { n4ColetorPadrao(); var api = window.__OROCHIKING__; if (api && api.cfg) { var cc = api.cfg(); cc.ativo = true; cc.repetir = true; try { api.abrir(); } catch (e) {} try { api.iniciar(); } catch (e) {} } } catch (e) {} } });
     P.push(function () { if (c.ci) { try { var ci = n4CiCfg(); ci.ativo = true; ciGravar(ci); ciMostrarBolinha(); ciRodarCiclo(); } catch (e) {} } });
     P.push(function () { if (c.rec) { try { recGravar(n4RecCfg()); recMostrarBolinha(); recRodarCiclo(); } catch (e) {} } });
     P.push(function () { if (c.pesq) { try { var pm = n4PesqCfg(); pm.ativo = true; pmGravarCfg(pm); setTimeout(function () { pmRetomar(true); }, 4000); n4PesqAgendar(true); } catch (e) {} } });
@@ -23600,7 +23704,7 @@
         '<div class="hd" id="n4-hd"><span>⚡</span><span class="t">N4 — Conquistadores</span><span class="x" id="n4-x">✕</span></div>' +
         '<div class="bd">' +
           '<div style="background:#2a1a3a;border:1px solid #c58af9;border-radius:8px;padding:6px 10px;margin:0 0 6px 0;color:#e6d2ff;font-size:11.5px;line-height:1.4;font-weight:600">💎 <b>Precisa de Conta Premium ativa.</b> O <b>Noblar</b> e o <b>Coletor Hard</b> leem suas aldeias pela <i>Visão Geral Combinada</i>, que só existe com Premium. Sem ela, eles ficam em "0 alvos" / "Nenhuma aldeia" e não funcionam.</div>' +
-          '<div class="inst">⚡ Preset <b>automático</b>: farma, constrói (<b>modelo do GC</b>), recruta (<b>Ataque, Defesa ou Farmar</b>), coleta, pesquisa e cunha a cada <b>1 min</b> e <b>nobla bárbaras sozinho</b>. O <b>Rodar por vez</b> fica <b>desligado</b> (padrão); se quiser, ligue no topo do painel.' +
+          '<div class="inst">⚡ Preset <b>automático</b>: farma, constrói (<b>modelo do GC</b>), recruta (<b>Ataque, Defesa ou Farmar</b>), coleta e cunha a cada <b>1 min</b> (a pesquisa, a cada <b>15 seg</b>) e <b>nobla bárbaras sozinho</b>. O <b>Rodar por vez</b> fica <b>desligado</b> (padrão); se quiser, ligue no topo do painel.' +
             '<div class="l2">Ligue com <b>Cavalaria Leve</b> já em casa. Você só resolve o <b>captcha</b> quando aparecer. Dá pra ajustar cada ferramenta no ⚙.</div></div>' +
           '<div style="background:#2a1d05;border:1px solid #e8ac0a;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:11px;line-height:1.45;color:#ffe9a8">⚠️ <b>Deixe 1 aba aberta só para a N4</b>, com ela ligada. <b>Não jogue nessa aba</b>: navegar, clicar e recarregar nela atrapalha as ferramentas e pode cortar um ciclo no meio. Para jogar, abra <b>outra aba</b>.</div>' +
           '<button class="setar" id="n4-setar">⚡ Setar Configuração N4</button>' +
@@ -24310,10 +24414,12 @@
   /* ===== v299: FARM RADAR — farm de bárbaras SEM Assistente de Saque =====
      Lê as bárbaras do mapa, manda exploradores, lê os relatórios (recursos, minas, armazém, esconderijo) e estima quanto cada bárbara tem
      na hora em que a tropa chega. Modelo A = sem informação / reexplorar; Modelo B = tem recurso estimado. Precisa de Conta Premium (Combinado). */
-  var RDR_CAPACIDADE = 80; // cavalaria leve
+  var RDR_CAP = { spear: 25, sword: 15, axe: 10, archer: 10, light: 80, marcher: 50, heavy: 50 }; // capacidade de saque de cada unidade
+  var RDR_VEL = { spear: 18, sword: 22, axe: 18, archer: 18, light: 10, marcher: 10, heavy: 11 };   // minutos por campo
+  var RDR_NOMES = { spear: 'Lanceiro', sword: 'Espadachim', axe: 'Bárbaro', archer: 'Arqueiro', light: 'Cav. leve', marcher: 'Arq. a cavalo', heavy: 'Cav. pesada' };
   var RDR_PADRAO = {
     ativo: false, intervalo: 2, unidade: 'min', raio: 40, pontosMin: 0, pontosMax: 3000, dist: 'recursos', minSaque: 500, reexplorarH: 12, maxEnvios: 30, maxExplorar: 15,
-    A: { spy: 2, light: 5 }, B: { spy: 1, light: 50, lightMin: 5, auto: true }, proximoEm: 0, ultimo: null
+    A: { spy: 2, un: 'light', n: 5 }, B: { spy: 1, un: 'light', n: 50, nMin: 5, auto: true }, proximoEm: 0, ultimo: null
   };
   function rdrMundo() { return (window.game_data && game_data.world) || ''; }
   function rdrChaveCfg() { return 'ork_radar_cfg_' + rdrMundo(); }
@@ -24324,7 +24430,12 @@
     });
     return base;
   }
-  function rdrLer() { var c = null; try { c = JSON.parse(localStorage.getItem(rdrChaveCfg()) || 'null'); } catch (e) {} return rdrMesclar(JSON.parse(JSON.stringify(RDR_PADRAO)), c || {}); }
+  function rdrLer() {
+    var c = null; try { c = JSON.parse(localStorage.getItem(rdrChaveCfg()) || 'null'); } catch (e) {}
+    c = c || {};
+    ['A', 'B'].forEach(function (k) { var o = c[k]; if (o && o.light != null) { if (o.n == null) { o.n = o.light; } if (o.nMin == null && o.lightMin != null) { o.nMin = o.lightMin; } delete o.light; delete o.lightMin; } }); // versão antiga (só cav. leve)
+    return rdrMesclar(JSON.parse(JSON.stringify(RDR_PADRAO)), c);
+  }
   function rdrGravar(c) { try { localStorage.setItem(rdrChaveCfg(), JSON.stringify(c)); } catch (e) {} }
   function rdrDbLer() { try { var d = JSON.parse(localStorage.getItem(rdrChaveDb()) || 'null'); if (d && d.alvos) { return d; } } catch (e) {} return { alvos: {}, ultimoRel: 0 }; }
   function rdrDbGravar(db) {
@@ -24359,7 +24470,7 @@
     }
     return Math.floor(tot);
   }
-  function rdrMsPorCampo() { var m = window.__RDR_MSCAMPO__; return m > 0 ? m : (10 * 60000) / (rdrVel() * (parseFloat(window.game_data && game_data.unit_speed) || 1)); } // cavalaria leve: 10 min/campo
+  function rdrMsPorCampo(un) { var m = (window.__RDR_MS__ || {})[un]; return m > 0 ? m : ((RDR_VEL[un] || 18) * 60000) / (rdrVel() * (parseFloat(window.game_data && game_data.unit_speed) || 1)); } // tempo da unidade por campo (aprende com o 1º envio)
   function rdrPendente(al) { return !!(al && al.vt && Date.now() < al.vt); }
 
   /* ---- relatório ---- */
@@ -24516,54 +24627,54 @@
     var parar = function () { return !manual && !rdrVivo(); };
     try {
       while (window.__ORK_CAPTCHA_BLOQUEADO__ && !parar()) { rdrStatus(window.orkTxtPausa ? window.orkTxtPausa('esperando captcha') : 'esperando captcha'); await gerEsperar(gerEntre(3000, 5000)); }
-      var cA = cfg.A, cB = cfg.B, minLuz = Math.min(cA.light || 0, cB.lightMin || 0) || 0;
+      var cA = cfg.A, cB = cfg.B, minLuz = Math.min(cA.n || 0, cB.nMin || 0) || 0;
       rdrStatus('lendo suas aldeias'); var todas = await nobAldeias('0');
       if (!todas.length) { throw new Error('não consegui ler suas aldeias' + (window.__ORK_ALD_DIAG__ ? ' — ' + window.__ORK_ALD_DIAG__ : '') + ' (precisa de Conta Premium)'); }
-      var origens = todas.filter(function (f) { return (f.tropas.light || 0) >= Math.max(1, minLuz) || (f.tropas.spy || 0) >= 1; });
+      var origens = todas.filter(function (f) { return (f.tropas[cA.un] || 0) >= 1 || (f.tropas[cB.un] || 0) >= 1 || (f.tropas.spy || 0) >= 1; });
       var lido = await nobBuscarBarbaras(origens.length ? origens.map(function (f) { return { x: f.x, y: f.y, r: cfg.raio }; }) : [], parar);
       var barbs = lido.lista.filter(function (b) { return b.pontos >= (cfg.pontosMin || 0) && b.pontos <= (cfg.pontosMax || 1e9); });
       var db = rdrDbLer(), porCoord = {}; barbs.forEach(function (b) { porCoord[b.x + '|' + b.y] = b; });
       rdrStatus('lendo relatórios'); res.rel = await rdrAtualizarRelatorios(db, porCoord, todas[0].id, parar);
       rdrDbGravar(db);
       var usado = {}, enviosA = 0, falhas = 0, agora = Date.now();
-      origens.sort(function (a, b) { return (b.tropas.light || 0) - (a.tropas.light || 0); });
+      origens.sort(function (a, b) { return (b.tropas[cB.un] || 0) - (a.tropas[cB.un] || 0); });
       for (var oi = 0; oi < origens.length && res.env < cfg.maxEnvios && !parar(); oi++) {
         var f = origens[oi], cands = [];
         barbs.forEach(function (b) {
           if (usado[b.id]) { return; }
           var d = nobDist(f, b); if (d > cfg.raio) { return; }
           var al = db.alvos[b.id]; if (rdrPendente(al)) { return; }
-          var est = rdrEstimar(al, agora + d * rdrMsPorCampo()), idade = al && al.t ? (agora - al.t) / 3600000 : 1e9, tipo = null;
+          var est = rdrEstimar(al, agora + d * rdrMsPorCampo(cB.un)), idade = al && al.t ? (agora - al.t) / 3600000 : 1e9, tipo = null;
           if (est < 0) { tipo = 'A'; } else if (est >= cfg.minSaque) { tipo = 'B'; } else if (idade > cfg.reexplorarH) { tipo = 'A'; }
           if (tipo) { cands.push({ b: b, d: d, est: est, tipo: tipo }); }
         });
         cands = rdrOrdenar(cands, cfg.dist);
         for (var ci = 0; ci < cands.length && res.env < cfg.maxEnvios && !parar(); ci++) {
-          var c = cands[ci], m = c.tipo === 'B' ? cB : cA, luz = m.light || 0, spy = m.spy || 0;
-          if (c.tipo === 'B' && cB.auto) { luz = Math.max(cB.lightMin || 1, Math.min(cB.light || 50, Math.ceil(c.est / RDR_CAPACIDADE))); }
+          var c = cands[ci], m = c.tipo === 'B' ? cB : cA, un = m.un || 'light', luz = m.n || 0, spy = m.spy || 0;
+          if (c.tipo === 'B' && cB.auto) { luz = Math.max(cB.nMin || 1, Math.min(cB.n || 50, Math.ceil(c.est / (RDR_CAP[un] || 10)))); }
           if (c.tipo === 'A' && enviosA >= cfg.maxExplorar) { continue; }
           if (luz + spy < 1) { continue; }
-          if ((f.tropas.light || 0) < luz || (f.tropas.spy || 0) < spy) { continue; }
+          if ((f.tropas[un] || 0) < luz || (f.tropas.spy || 0) < spy) { continue; }
           while (window.__ORK_CAPTCHA_BLOQUEADO__ && !parar()) { await gerEsperar(gerEntre(3000, 5000)); }
           if (parar()) { break; }
           rdrStatus('enviando ' + (res.env + 1) + ' (' + f.coord + ' → ' + c.b.x + '|' + c.b.y + ')');
           var rr = await nobEnviarComando(f.id, c.b, function (cont) {
-            if ((cont.light || 0) < luz || (cont.spy || 0) < spy) { return null; }
-            var u = {}; if (luz) { u.light = luz; } if (spy) { u.spy = spy; } return { unidades: u, trens: [] };
+            if ((cont[un] || 0) < luz || (cont.spy || 0) < spy) { return null; }
+            var u = {}; if (luz) { u[un] = luz; } if (spy) { u.spy = spy; } return { unidades: u, trens: [] };
           });
           var al2 = db.alvos[c.b.id] || (db.alvos[c.b.id] = { x: c.b.x, y: c.b.y, p: c.b.pontos });
           if (rr.ok) {
-            res.env++; if (c.tipo === 'A') { enviosA++; res.expl++; } usado[c.b.id] = 1; f.tropas.light = (f.tropas.light || 0) - luz; f.tropas.spy = (f.tropas.spy || 0) - spy;
-            if (rr.durMs > 0 && c.d > 0) { window.__RDR_MSCAMPO__ = rr.durMs / c.d; }
-            al2.vt = Date.now() + 2 * (rr.durMs || c.d * rdrMsPorCampo()) + 45000; al2.est = c.tipo === 'B' ? c.est : 0; al2.et = Date.now() + (rr.durMs || 0); al2.u = Date.now();
+            res.env++; if (c.tipo === 'A') { enviosA++; res.expl++; } usado[c.b.id] = 1; f.tropas[un] = (f.tropas[un] || 0) - luz; f.tropas.spy = (f.tropas.spy || 0) - spy;
+            if (rr.durMs > 0 && c.d > 0) { window.__RDR_MS__ = window.__RDR_MS__ || {}; window.__RDR_MS__[un] = rr.durMs / c.d; }
+            al2.vt = Date.now() + 2 * (rr.durMs || c.d * rdrMsPorCampo(un)) + 45000; al2.est = c.tipo === 'B' ? c.est : 0; al2.et = Date.now() + (rr.durMs || 0); al2.u = Date.now();
           } else {
             falhas++; res.falhas++;
-            if (rr.semTropa) { f.tropas.light = 0; f.tropas.spy = 0; }
+            if (rr.semTropa) { f.tropas[un] = 0; f.tropas.spy = 0; }
             else { al2.vt = Date.now() + 20 * 60000; rdrLog('falhou ' + f.coord + ' → ' + c.b.x + '|' + c.b.y + ': ' + String(rr.erro).slice(0, 90)); }
             if (falhas > 6) { break; }
           }
           await gerEsperar(gerEntre(1200, 2600));
-          if ((f.tropas.light || 0) < Math.max(1, minLuz) && (f.tropas.spy || 0) < 1) { break; }
+          if ((f.tropas[cA.un] || 0) < Math.max(1, cA.n || 1) && (f.tropas[cB.un] || 0) < Math.max(1, cB.nMin || 1) && (f.tropas.spy || 0) < 1) { break; }
         }
         if (falhas > 6) { break; }
       }
@@ -24631,6 +24742,12 @@
     var sec = 'background:#141414;border:1px solid #262626;border-radius:8px;padding:8px 10px;margin-top:7px';
     var stit = 'font-size:9.5px;color:#8a8a8a;font-weight:800;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px';
     var grade = 'display:grid;grid-template-columns:1fr 1fr;gap:5px 8px';
+    var unidades = (typeof recUnidadesMundo === 'function' ? recUnidadesMundo() : Object.keys(RDR_CAP)).filter(function (u) { return RDR_CAP[u]; });
+    if (!unidades.length) { unidades = Object.keys(RDR_CAP); }
+    function selUn(id, atual) {
+      return '<label title="Qual tropa vai saquear. Cada uma carrega um tanto: Cav. leve 80, Cav. pesada 50, Arq. a cavalo 50, Lanceiro 25, Espadachim 15, Bárbaro 10, Arqueiro 10. A estimativa de saque e o tempo de viagem usam a unidade escolhida." style="display:flex;align-items:center;gap:6px;background:#111;border:1px solid #242424;border-radius:6px;padding:3px 4px 3px 8px"><span style="flex:1;font-size:11px;color:#bbb;cursor:help">Unidade</span><select id="' + id + '" style="' + inp + '">' +
+        unidades.map(function (u) { return '<option value="' + u + '"' + (u === atual ? ' selected' : '') + '>' + (RDR_NOMES[u] || u) + ' (leva ' + RDR_CAP[u] + ')</option>'; }).join('') + '</select></label>';
+    }
     function num(id, v, texto, dica, min) {
       return '<label title="' + String(dica).replace(/"/g, '&quot;') + '" style="display:flex;align-items:center;gap:6px;background:#111;border:1px solid #242424;border-radius:6px;padding:3px 4px 3px 8px;min-width:0"><span style="flex:1;font-size:11px;color:#bbb;cursor:help">' + texto + '</span><input id="' + id + '" type="number" min="' + (min == null ? 0 : min) + '" value="' + v + '" style="width:70px;' + inp + ';text-align:center"></label>';
     }
@@ -24638,16 +24755,18 @@
       '<div style="background:linear-gradient(160deg,#1a1a1a,#050505);border:1px solid #3a3a3a;border-radius:12px;width:' + (window.innerWidth < 760 ? 440 : 700) + 'px;max-width:calc(100vw - 20px);max-height:calc(100vh - 30px);overflow:auto;color:#eee;box-shadow:0 14px 34px rgba(0,0,0,.75),0 0 0 1px rgba(255,196,0,.12)">' +
         '<div style="background:linear-gradient(100deg,#FFB800,#FFDD55 55%,#FFB800);color:#141200;padding:7px 10px;display:flex;align-items:center;gap:8px"><span style="font-weight:800;font-size:12px;letter-spacing:1px">📡 FARM RADAR — farm de bárbaras sem Assistente de Saque</span><span style="flex:1"></span><span id="ork-rdr-x" style="cursor:pointer;font-weight:bold;font-size:15px">&times;</span></div>' +
         '<div style="padding:7px 10px 10px">' +
-          '<div style="background:#2a1a3a;border:1px solid #c58af9;border-radius:8px;padding:6px 10px;color:#e6d2ff;font-size:11.5px;line-height:1.45">💎 <b>Precisa de Conta Premium</b> (lê suas aldeias pelo Combinado). Ele manda explorador, <b>lê os relatórios</b> (recursos, minas, armazém, esconderijo) e <b>estima quanto cada bárbara terá quando a tropa chegar</b>. Só depois manda a cavalaria na medida. Se um relatório não for lido, use "🔬 Testar leitura".</div>' +
+          '<div style="background:#2a1a3a;border:1px solid #c58af9;border-radius:8px;padding:6px 10px;color:#e6d2ff;font-size:11.5px;line-height:1.45">💎 <b>Precisa de Conta Premium</b> (lê suas aldeias pelo Combinado). Ele manda explorador, <b>lê os relatórios</b> (recursos, minas, armazém, esconderijo) e <b>estima quanto cada bárbara terá quando a tropa chegar</b>. Só depois manda a tropa que você escolheu na medida. Se um relatório não for lido, use "🔬 Testar leitura".</div>' +
           '<div style="' + sec + '"><div style="' + stit + '">🅰️ Modelo A — sem informação / reexplorar (bárbara nunca explorada ou sem saque)</div><div style="' + grade + '">' +
             num('ork-rdr-as', c.A.spy, 'Exploradores', 'Quantos exploradores vão no Modelo A. Com 2 ou mais o relatório traz também os níveis das minas (estimativa melhor).') +
-            num('ork-rdr-al', c.A.light, 'Cav. leve', 'Quantas cavalarias leves vão junto no Modelo A (pode ser 0 = só explorar).') +
+            selUn('ork-rdr-aun', c.A.un) +
+            num('ork-rdr-al', c.A.n, 'Quantidade', 'Quantas tropas da unidade escolhida vão junto no Modelo A (pode ser 0 = só explorar).') +
           '</div></div>' +
           '<div style="' + sec + '"><div style="' + stit + '">🅱️ Modelo B — bárbara com recurso estimado</div><div style="' + grade + '">' +
             num('ork-rdr-bs', c.B.spy, 'Exploradores', 'Exploradores que vão junto no Modelo B (atualizam o relatório a cada saque).') +
-            num('ork-rdr-bl', c.B.light, 'Cav. leve (máx.)', 'Máximo de cavalaria leve por envio. Sem "Ajustar", é sempre esse número.') +
-            num('ork-rdr-bm', c.B.lightMin, 'Cav. leve (mín.)', 'Mínimo quando o ajuste automático estiver ligado.') +
-            '<label style="display:flex;align-items:center;gap:6px;font-size:11px;color:#ccc;cursor:pointer" title="Calcula a cavalaria pela estimativa de saque (cada CL carrega 80), entre o mínimo e o máximo."><input id="ork-rdr-bauto" type="checkbox"' + (c.B.auto ? ' checked' : '') + ' style="width:15px;height:15px;accent-color:#e8ac0a"> Ajustar CL ao saque estimado</label>' +
+            selUn('ork-rdr-bun', c.B.un) +
+            num('ork-rdr-bl', c.B.n, 'Quantidade (máx.)', 'Máximo da unidade escolhida por envio. Sem "Ajustar", é sempre esse número.') +
+            num('ork-rdr-bm', c.B.nMin, 'Quantidade (mín.)', 'Mínimo quando o ajuste automático estiver ligado.') +
+            '<label style="display:flex;align-items:center;gap:6px;font-size:11px;color:#ccc;cursor:pointer" title="Calcula a quantidade pela estimativa de saque (cada unidade carrega o que está escrito na lista), entre o mínimo e o máximo."><input id="ork-rdr-bauto" type="checkbox' + (c.B.auto ? ' checked' : '') + ' style="width:15px;height:15px;accent-color:#e8ac0a"> Ajustar quantidade ao saque estimado</label>' +
           '</div></div>' +
           '<div style="' + sec + '"><div style="' + stit + '">🎯 Alvos</div><div style="' + grade + '">' +
             num('ork-rdr-raio', c.raio, 'Raio (campos)', 'Distância máxima da sua aldeia até a bárbara.', 1) +
@@ -24673,9 +24792,9 @@
     function pintar() { var a = rdrLer().ativo; v('ork-rdr-on').textContent = a ? '⏹ Parar Radar' : '▶ Ligar Radar'; }
     function salvar() {
       var k = rdrLer();
-      k.A.spy = Math.round(n('ork-rdr-as')); k.A.light = Math.round(n('ork-rdr-al'));
-      k.B.spy = Math.round(n('ork-rdr-bs')); k.B.light = Math.round(n('ork-rdr-bl')); k.B.lightMin = Math.round(n('ork-rdr-bm')); k.B.auto = v('ork-rdr-bauto').checked;
-      if (k.B.lightMin > k.B.light) { k.B.lightMin = k.B.light; }
+      k.A.spy = Math.round(n('ork-rdr-as')); k.A.un = v('ork-rdr-aun').value; k.A.n = Math.round(n('ork-rdr-al'));
+      k.B.spy = Math.round(n('ork-rdr-bs')); k.B.un = v('ork-rdr-bun').value; k.B.n = Math.round(n('ork-rdr-bl')); k.B.nMin = Math.round(n('ork-rdr-bm')); k.B.auto = v('ork-rdr-bauto').checked;
+      if (k.B.nMin > k.B.n) { k.B.nMin = k.B.n; }
       k.raio = n('ork-rdr-raio', 1); k.dist = v('ork-rdr-dist').value; k.pontosMin = n('ork-rdr-pmin'); k.pontosMax = n('ork-rdr-pmax') || 1e9; k.minSaque = n('ork-rdr-minsq'); k.reexplorarH = n('ork-rdr-reex', 1);
       k.intervalo = n('ork-rdr-int', 1); k.unidade = v('ork-rdr-uni').value; k.maxEnvios = Math.round(n('ork-rdr-maxenv', 1)); k.maxExplorar = Math.round(n('ork-rdr-maxexp'));
       rdrGravar(k); return k;
@@ -25225,7 +25344,7 @@
       nome: 'Farm Radar',
       abrev: 'Farm Radar',
       icone: '📡',
-      dica: 'Farm de bárbaras SEM Assistente de Saque (precisa de Conta Premium). Manda explorador, lê os relatórios e estima quanto cada bárbara tem; manda a cavalaria leve na medida. Dois modelos: A (explorar / sem informação) e B (bárbara com recurso). Escolha distância curta, longa, mista ou priorizando recursos e o ciclo em seg/min.',
+      dica: 'Farm de bárbaras SEM Assistente de Saque (precisa de Conta Premium). Manda explorador, lê os relatórios e estima quanto cada bárbara tem; manda a unidade que você escolher (cav. leve, bárbaro, lanceiro...) na medida. Dois modelos: A (explorar / sem informação) e B (bárbara com recurso). Escolha distância curta, longa, mista ou priorizando recursos e o ciclo em seg/min.',
       checar: checaRadar,
       rodar: rodarRadar,
       destino: null
@@ -25437,7 +25556,7 @@
       nome: 'N9 — Conquistadores',
       abrev: 'N9 Conquistadores',
       icone: '👑',
-      dica: 'Preset pra conquistar bárbaras sozinho. "Setar Configuração N9" grava tudo; "Ligar" começa a rodar. Liga de uma vez: Farm Hard (2x, 4 grupos, 1 aba), Construtor Independente no modelo OROCHI + 9444 CONQUISTADORES (fila 5, a cada 44 s, fazenda 15%, armazém 80%), Recrutador com 3 modelos à escolha — Farmar N9 (8000 lanceiros, 100 exploradores, 3000 cavalaria leve, a cada 50 seg), Ataque ou Defesa (iguais aos da N4, a cada 30 seg) —, Gerente de Conta (lê os modelos do jogo; todas as aldeias, fila 5, a cada 1 min), Coletor Hard (de 2 em 2 min, raio 550), Pesquisar em Massa (todas as tropas, nível 1), Cunhagem (todas as páginas de uma vez, guardar 2, a cada 2 min) e o Noblar Automático de bárbaras (espaçamento 5, distância 139, ciclo 22 seg, 1 nobre por bárbara, escolta 250 lanceiros + 22 cav. leve + 111 bárbaros). Você só precisa resolver o captcha quando aparecer. Dá pra ajustar cada ferramenta no ⚙. Ligue com Cavalaria Leve já em casa.',
+      dica: 'Preset pra conquistar bárbaras sozinho. "Setar Configuração N9" grava tudo; "Ligar" começa a rodar. Liga de uma vez: Farm Hard (2x, 4 grupos, 1 aba), Construtor Independente no modelo OROCHI + 9444 CONQUISTADORES (fila 5, a cada 44 s, fazenda 15%, armazém 80%), Recrutador com 3 modelos à escolha — Farmar N9 (8000 lanceiros, 100 exploradores, 3000 cavalaria leve, a cada 50 seg), Ataque ou Defesa (iguais aos da N4, a cada 30 seg) —, Gerente de Conta (lê os modelos do jogo; todas as aldeias, fila 5, a cada 1 min), Coletor Hard (a cada 1 min, raio 550), Pesquisar em Massa (todas as tropas, nível 1), Cunhagem (todas as páginas de uma vez, guardar 2, a cada 2 min) e o Noblar Automático de bárbaras (espaçamento 5, distância 139, ciclo 22 seg, 1 nobre por bárbara, escolta 250 lanceiros + 22 cav. leve + 111 bárbaros). Você só precisa resolver o captcha quando aparecer. Dá pra ajustar cada ferramenta no ⚙. Ligue com Cavalaria Leve já em casa.',
       checar: checaN9,
       rodar: rodarN9,
       destino: null
@@ -25448,7 +25567,7 @@
       nome: 'Krampus PT',
       abrev: 'Krampus PT',
       icone: '🎄',
-      dica: 'Preset pra conquistar bárbaras sozinho. "Setar Configuração Krampus PT" grava tudo; "Ligar" começa a rodar. Liga de uma vez: Farm Hard (2x, 4 grupos, 1 aba), Construtor Independente no modelo OROCHI + 9444 CONQUISTADORES (fila 5, a cada 44 s, fazenda 15%, armazém 80%), Recrutador com 3 modelos à escolha — Farmar (8000 lanceiros, 100 exploradores, 3000 cavalaria leve, a cada 50 seg), Ataque ou Defesa (iguais aos da N4, a cada 30 seg) —, Gerente de Conta (lê os modelos do jogo; todas as aldeias, fila 5, a cada 1 min), Coletor Hard (de 2 em 2 min, raio 550), Pesquisar em Massa (todas as tropas, nível 1), Cunhagem (todas as páginas de uma vez, guardar 2, a cada 2 min) e o Noblar Automático de bárbaras (espaçamento 5, distância 139, ciclo 22 seg, 1 nobre por bárbara, escolta 250 lanceiros + 22 cav. leve + 111 bárbaros). Você só precisa resolver o captcha quando aparecer. Dá pra ajustar cada ferramenta no ⚙. Ligue com Cavalaria Leve já em casa.',
+      dica: 'Preset pra conquistar bárbaras sozinho. "Setar Configuração Krampus PT" grava tudo; "Ligar" começa a rodar. Liga de uma vez: Farm Hard (2x, 4 grupos, 1 aba), Construtor Independente no modelo OROCHI + 9444 CONQUISTADORES (fila 5, a cada 44 s, fazenda 15%, armazém 80%), Recrutador com 3 modelos à escolha — Farmar (8000 lanceiros, 100 exploradores, 3000 cavalaria leve, a cada 50 seg), Ataque ou Defesa (iguais aos da N4, a cada 30 seg) —, Gerente de Conta (lê os modelos do jogo; todas as aldeias, fila 5, a cada 1 min), Coletor Hard (a cada 1 min, raio 550), Pesquisar em Massa (todas as tropas, nível 1), Cunhagem (todas as páginas de uma vez, guardar 2, a cada 2 min) e o Noblar Automático de bárbaras (espaçamento 5, distância 139, ciclo 22 seg, 1 nobre por bárbara, escolta 250 lanceiros + 22 cav. leve + 111 bárbaros). Você só precisa resolver o captcha quando aparecer. Dá pra ajustar cada ferramenta no ⚙. Ligue com Cavalaria Leve já em casa.',
       checar: checaKR,
       rodar: rodarKR,
       destino: null
