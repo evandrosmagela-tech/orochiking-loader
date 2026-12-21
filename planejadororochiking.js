@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OROCHIKING - Painel Unificado
 // @namespace    orochiking.painel
-// @version      305.0
+// @version      312.0
 // @description  Painel único (preto/dourado) OROCHIKING. Abre pela bolinha no canto, navega e ativa cada script no lugar certo (com confirmação de 1 clique pra não cair no bloqueio de popup), com monitor de captcha (alerta visual + sonoro contínuo).
 // @match        https://*/game.php*
 // @match        http://*/game.php*
@@ -280,7 +280,7 @@
      rodando — sem depender de adivinhar se o GitHub já propagou.
      No Console (F12) digite:  __ORK_VERSAO__
   ============================================================ */
-  window.__ORK_VERSAO__ = 305;
+  window.__ORK_VERSAO__ = 312;
   try { localStorage.removeItem('Alvos_Muralha'); } catch (e) {} // v83: lista antiga do Farm Hard que só crescia
 
   /* ============================================================
@@ -344,6 +344,76 @@
   })();
 
   var ORK_NOVIDADES = [
+    {
+      id: '2026-12-21-v312',
+      data: '21/12/2026',
+      titulo: '🏛️ Krampus BR: novo modelo "N5 - Jogar Sozinho" (padrão)',
+      itens: [
+        '🏛️ Terceiro modelo de construção na lista: <b>OROCHI - KRAMPUS BR N5 - JOGAR SOZINHO</b>. Ele agora é o <b>padrão da Krampus BR</b> (antes era o N5 + FARM; os outros dois continuam na lista, é só escolher no seletor "Modelo"). Quem já escolheu um modelo na Krampus BR mantém a escolha.'
+      ]
+    },
+    {
+      id: '2026-12-21-v311',
+      data: '21/12/2026',
+      titulo: '🎅 Nova automação: Krampus BR + 2 modelos de construção',
+      itens: [
+        '🎅 Em <b>Automações Speeds</b> entrou a <b>Krampus BR</b>: cópia da Krampus PT (Farm Hard, Construtor, Recrutador, Gerente de Conta, Coletor Hard, Pesquisa, Cunhagem e Noblar de 4 nobres), com setagem e estado próprios. Clique em <b>Setar Configuração Krampus BR</b> e depois em <b>Ligar</b>.',
+        '🏛️ Dois modelos novos na lista de modelos do <b>Construtor Independente</b> (e de todas as automações): <b>OROCHI - KRAMPUS BR N5 + FARM</b> (padrão da Krampus BR) e <b>OROCHI - KRAMPUS BR N5 S/FARM</b>.',
+        '🧑‍💼 O <b>Gerente de Conta</b> das automações N4, N9, Krampus PT e Krampus BR acha sozinho os modelos de construção, tropas e pesquisa do jogo (fila 5, a cada 1 min) se você não escolher nada.'
+      ]
+    },
+    {
+      id: '2026-12-17-v310',
+      data: '17/12/2026',
+      titulo: '🎯 Snipe de Nobres: mais preciso e sem snipe em excesso',
+      itens: [
+        '⏱ Relógio em Worker: a Aba do Snipe (em 2º plano) não atrasa mais até 1 s o disparo, e a batida que escolhe a aba executora não fica velha.',
+        '🔁 Trem que muda (nobre novo apareceu) agora <b>refaz o plano</b> se nada saiu ainda — antes ficava com o trem incompleto ou criava um 2º plano e snipava em dobro. O painel também espera o trem parar de mudar (8 s) antes de planejar.',
+        '👑 Novo: "Só trens com pelo menos 2 nobres" (nobre sozinho não gasta mais tropa; ponha 1 pra voltar ao antigo).',
+        '🚫 Corrigido: quando o espaço escolhido estava apertado, ele caía no último recurso "1 s antes do 1º nobre" — a defesa chegava antes do trem inteiro (não é snipe) e contava como feito. Agora só usa essa posição se você escolher "antes do 1º nobre"; senão pula o trem.',
+        '🎲 Novo: "Pular se a chance for baixa" — mede o erro real dos snipes (precisão ±X ms, aparece na calibração) e só tenta se o espaço for ≥ 3× esse erro.',
+        '📏 Recalibra 1× quando a aba que executa muda ou recarrega (o relógio do jogo muda uns ms a cada carga de página). Trem sem ms na tela é pulado em vez de chutar.',
+        '🧮 As correções entre tentativas/apoios do mesmo trem não perseguem mais o jitter (menos ruído, menos erro de vez em quando).'
+      ]
+    },
+    {
+      id: '2026-12-17-v309',
+      data: '17/12/2026',
+      titulo: '⚔️ Recrutador bem mais rápido (independente e automações)',
+      itens: [
+        '⏱ O próximo ciclo agora conta do <b>início</b> do ciclo. Antes esperava o intervalo inteiro depois de terminar, e com muitas aldeias a fila esvaziava no meio.',
+        '⚡ Pausas menores entre os pedidos (0,2–0,45 s, antes 0,5–1,1 s) e entre aldeias (0,3–0,7 s, antes 0,7–1,5 s): o ciclo termina bem mais cedo.',
+        '📦 Modelos Ataque e Defesa das automações: fila mais funda (10 pedidos por tropa; lotes de 100 no quartel, 30 no estábulo e 15 na oficina, antes 5 / 50 / 20 / 10). Desligue e ligue a automação para valer.'
+      ]
+    },
+    {
+      id: '2026-12-17-v308',
+      data: '17/12/2026',
+      titulo: '🕷️ Coletor Hard: busca de bárbaras bem mais rápida',
+      itens: [
+        '🗺️ A busca no mapa ao vivo agora tenta pedidos de <b>120 setores</b> (antes 40). Na primeira vez em cada mundo o painel confere se o pedido grande devolve exatamente o mesmo que o de 40; se não bater, continua com 40. Faz 2 pedidos ao mesmo tempo e pula os cantos fora do raio.'
+      ]
+    },
+    {
+      id: '2026-12-16-v307',
+      data: '16/12/2026',
+      titulo: '📲 Painel pronto pro Telegram do Navegador',
+      itens: [
+        '📲 O painel agora informa ao <b>Navegador</b> o que está rodando em cada conta (Farm, Noblar, automações...). É o que o novo bot do Telegram usa no status. Sem mudança de uso aqui.'
+      ]
+    },
+    {
+      id: '2026-12-16-v306',
+      data: '16/12/2026',
+      titulo: '🛡️ Novo: Apoiador (micro-apoios em massa)',
+      itens: [
+        '🛡️ Nova ferramenta <b>Apoiador</b> (seção Ataque e nobres): manda tropas de defesa das suas aldeias para um ou vários destinos, em comandos pequenos. Precisa de Conta Premium.',
+        '🧮 <b>Máximo de cada aldeia</b> (as mais perto primeiro — emergência) ou <b>Dividir igual</b> entre todas as aldeias (preventivo). Com vários destinos: fixo por destino ou dividir entre eles. Tem "Manter em casa" por tropa.',
+        '🔹 <b>Micro-apoios</b>: lote por quantidade de tropas ou por população, com limite de comandos por aldeia.',
+        '⏰ <b>Chegar até HH:MM:SS</b> (quem não chega a tempo fica de fora) e <b>Chegar juntas</b> (todos os comandos caem no mesmo segundo). A página precisa ficar aberta até o fim.',
+        '🔍 A <b>Prévia</b> mostra quantos comandos, quanto cada destino recebe e o tempo de viagem; o envio pede uma confirmação.'
+      ]
+    },
     {
       id: '2026-12-16-v305',
       data: '16/12/2026',
@@ -2735,7 +2805,7 @@
     try {
       var r = JSON.parse(localStorage.getItem('ork_fh_reservar') || 'null');
       if (!r || !Array.isArray(r.ids) || !r.ids.length || Date.now() - (r.ts || 0) > 2 * 60000) { return null; }
-      if (typeof n9Ler === 'function' && !n9Ler().rodando && !(typeof n4Ler === 'function' && n4Ler().rodando) && !(typeof krLer === 'function' && krLer().rodando)) { return null; } // só no N9/Krampus PT
+      if (typeof n9Ler === 'function' && !n9Ler().rodando && !(typeof n4Ler === 'function' && n4Ler().rodando) && !(typeof krLer === 'function' && krLer().rodando) && !(typeof kbLer === 'function' && kbLer().rodando)) { return null; } // só no N9/Krampus PT/BR
       return new Set(r.ids.map(String));
     } catch (e) { return null; }
   };
@@ -3780,7 +3850,9 @@
       }
 
       const SETOR = 20;
-      const SETORES_POR_PEDIDO = 40; // v183: era 8 — o map.php aceita 40 por pedido (mesmo do Nobre Bárbaras) = ~5x menos pedidos
+      const SETORES_POR_PEDIDO = 40; // v183: limite seguro (o map.php aceita 40 por pedido, mesmo do Nobre Bárbaras)
+      const CAND_LOTE = [120, 80, 40]; // v308: tenta pedidos maiores; só usa se bater com o pedido de 40 (verificado 1x por mundo)
+      function loteSalvo() { try { const v = parseInt(localStorage.getItem('ork_map_lote_' + game_data.world), 10); return CAND_LOTE.indexOf(v) !== -1 ? v : 0; } catch (e) { return 0; } }
     
       async function carregarBarbarasAoVivo(origens, minhasIds, minhasCoords) {
         const setores = new Map();
@@ -3792,6 +3864,9 @@
           for (let sx = x0; sx <= x1; sx += SETOR) {
             for (let sy = y0; sy <= y1; sy += SETOR) {
               if (sx < 0 || sy < 0) continue;
+              // v308: pula os cantos do quadrado que ficam fora do círculo do raio (o alvo só vale se d <= raio)
+              const dx = Math.max(sx - o.x, 0, o.x - (sx + SETOR - 1)), dy = Math.max(sy - o.y, 0, o.y - (sy + SETOR - 1));
+              if (dx * dx + dy * dy > cfg.raio * cfg.raio) continue;
               setores.set(sx + '_' + sy, { sx, sy });
             }
           }
@@ -3804,48 +3879,92 @@
         const vistos = new Set();
         let pedidos = 0;
         let falhou = 0;
+        let abortar = false;
     
-        for (let i = 0; i < lista.length && !parar; i += SETORES_POR_PEDIDO) {
-          const lote = lista.slice(i, i + SETORES_POR_PEDIDO);
+        async function pedir(lote) {
           const qs = lote.map((s) => s.sx + '_' + s.sy + '=1').join('&');
-          status('🗺️ Mapa ao vivo - ' + Math.min(i + lote.length, lista.length) + '/' + lista.length + ' setores');
-          try {
-            const r = await fetch('/map.php?v=2&' + qs, {
-              credentials: 'include',
-              headers: { 'x-requested-with': 'XMLHttpRequest' },
-            });
-            const j = await r.json();
-            const secs = Array.isArray(j) ? j : (j && Array.isArray(j.sectors) ? j.sectors : []);
-            pedidos++;
-            secs.forEach((sec) => {
-              const vilas = (sec && sec.data && sec.data.villages) || {};
-              Object.keys(vilas).forEach((dx) => {
-                Object.keys(vilas[dx]).forEach((dy) => {
-                  const c = vilas[dx][dy];
-                  if (!c) return;
-                  if (+c[4] !== 0) return;
-                  const id = +c[0];
-                  const x = (+sec.x) + (+dx);
-                  const y = (+sec.y) + (+dy);
-                  const coord = x + '|' + y;
-                  if (vistos.has(id)) return;
-                  if (minhasIds.has(id) || minhasCoords.has(coord)) return;
-                  const pts = parseInt(String(c[3] || '0').replace(/\D/g, ''), 10) || 0;
-                  if (pts < cfg.pontosMin || pts > cfg.pontosMax) return;
-                  vistos.add(id);
-                  alvos.push({ id, x, y, pontos: pts });
-                });
+          const r = await fetch('/map.php?v=2&' + qs, { credentials: 'include', headers: { 'x-requested-with': 'XMLHttpRequest' } });
+          const j = await r.json();
+          return Array.isArray(j) ? j : (j && Array.isArray(j.sectors) ? j.sectors : []);
+        }
+        function contagem(secs) {
+          const m = {};
+          secs.forEach((sec) => { let n = 0; const vilas = (sec && sec.data && sec.data.villages) || {}; Object.keys(vilas).forEach((dx) => { n += Object.keys(vilas[dx] || {}).length; }); m[sec.x + '_' + sec.y] = n; });
+          return m;
+        }
+        function processar(secs) {
+          secs.forEach((sec) => {
+            const vilas = (sec && sec.data && sec.data.villages) || {};
+            Object.keys(vilas).forEach((dx) => {
+              Object.keys(vilas[dx]).forEach((dy) => {
+                const c = vilas[dx][dy];
+                if (!c) return;
+                if (+c[4] !== 0) return;
+                const id = +c[0];
+                const x = (+sec.x) + (+dx);
+                const y = (+sec.y) + (+dy);
+                const coord = x + '|' + y;
+                if (vistos.has(id)) return;
+                if (minhasIds.has(id) || minhasCoords.has(coord)) return;
+                const pts = parseInt(String(c[3] || '0').replace(/\D/g, ''), 10) || 0;
+                if (pts < cfg.pontosMin || pts > cfg.pontosMax) return;
+                vistos.add(id);
+                alvos.push({ id, x, y, pontos: pts });
               });
             });
-          } catch (e) {
-            falhou++;
-            console.warn('[OROCHIKING] map.php lote', i, e);
-            if (falhou >= 3 && pedidos === 0) return null;
-          }
-          await dorme(120);
+          });
         }
-        if (pedidos === 0) return null;
-        det('Mapa ao vivo: ' + lista.length + ' setores em ' + pedidos + ' pedido(s)');
+        // v308: descobre o maior pedido que devolve EXATAMENTE o mesmo que pedidos de 40 (1x por mundo; se der dúvida, usa 40)
+        async function descobrirLote() {
+          if (lista.length <= SETORES_POR_PEDIDO) return SETORES_POR_PEDIDO;
+          for (const cand of CAND_LOTE) {
+            if (cand <= SETORES_POR_PEDIDO) break;
+            const grande = lista.slice(0, Math.min(cand, lista.length)), pequeno = grande.slice(0, SETORES_POR_PEDIDO);
+            if (grande.length <= SETORES_POR_PEDIDO) continue;
+            try {
+              const sg = await pedir(grande); await dorme(150); const sp = await pedir(pequeno);
+              const cg = contagem(sg), cp = contagem(sp);
+              let total = 0, igual = sg.length >= grande.length;
+              pequeno.forEach((st) => { const k = st.sx + '_' + st.sy; total += cp[k] || 0; if ((cp[k] || 0) !== (cg[k] || 0)) igual = false; });
+              if (total === 0) { det('Mapa ao vivo: teste de pedido grande inconclusivo (setores vazios) — usando 40 por pedido desta vez.'); return SETORES_POR_PEDIDO; }
+              if (igual) { try { localStorage.setItem('ork_map_lote_' + game_data.world, String(cand)); } catch (e) {} det('Mapa ao vivo: pedidos de ' + cand + ' setores funcionam neste mundo (testado).'); return cand; }
+            } catch (e) { console.warn('[OROCHIKING] teste de lote', cand, e); }
+            await dorme(150);
+          }
+          try { localStorage.setItem('ork_map_lote_' + game_data.world, String(SETORES_POR_PEDIDO)); } catch (e) {}
+          return SETORES_POR_PEDIDO;
+        }
+    
+        let tam = loteSalvo();
+        if (!tam) { tam = await descobrirLote(); }
+        const lotes = [];
+        for (let i = 0; i < lista.length; i += tam) { lotes.push(lista.slice(i, i + tam)); }
+        let prox = 0, feitos = 0;
+        async function trabalhador() {
+          while (!parar && !abortar) {
+            const idx = prox++; if (idx >= lotes.length) return;
+            const lote = lotes[idx];
+            try {
+              processar(await pedir(lote));
+              pedidos++;
+            } catch (e) {
+              if (lote.length > SETORES_POR_PEDIDO) { // pedido grande falhou: refaz em pedaços de 40 e passa a usar 40 neste mundo
+                try { localStorage.setItem('ork_map_lote_' + game_data.world, String(SETORES_POR_PEDIDO)); } catch (e2) {}
+                for (let k = 0; k < lote.length && !parar; k += SETORES_POR_PEDIDO) { try { processar(await pedir(lote.slice(k, k + SETORES_POR_PEDIDO))); pedidos++; } catch (e3) { falhou++; } await dorme(120); }
+              } else {
+                falhou++;
+                console.warn('[OROCHIKING] map.php lote', idx, e);
+                if (falhou >= 3 && pedidos === 0) { abortar = true; return; }
+              }
+            }
+            feitos += lote.length;
+            status('🗺️ Mapa ao vivo - ' + Math.min(feitos, lista.length) + '/' + lista.length + ' setores');
+            await dorme(80);
+          }
+        }
+        await Promise.all([trabalhador(), trabalhador()]); // 2 pedidos ao mesmo tempo
+        if (abortar || pedidos === 0) return null;
+        det('Mapa ao vivo: ' + lista.length + ' setores em ' + pedidos + ' pedido(s) de até ' + tam);
         return { alvos, fonte: 'mapa ao vivo', setores: lista.length };
       }
     
@@ -15877,7 +15996,7 @@
       if (!simular) { setTimeout(function () { try { orkRetApTick().catch(function () { orkRetApRodando = false; }); } catch (e) {} }, 1500 + Math.floor(Math.random() * 1500)); } // v234: confere o apoio a retirar
     }
   }
-  function orkNobAutomacaoLigada() { try { return (typeof n9Ler === 'function' && n9Ler().rodando) || (typeof n4Ler === 'function' && n4Ler().rodando) || (typeof krLer === 'function' && krLer().rodando); } catch (e) { return false; } }
+  function orkNobAutomacaoLigada() { try { return (typeof n9Ler === 'function' && n9Ler().rodando) || (typeof n4Ler === 'function' && n4Ler().rodando) || (typeof krLer === 'function' && krLer().rodando) || (typeof kbLer === 'function' && kbLer().rodando); } catch (e) { return false; } }
   function orkNobSoltarFarm() { try { window.orkFrearFarm(false); localStorage.removeItem('ork_fh_reservar'); } catch (e) {} }
   async function nobRodarCicloInterno(simular, externo) {
     if (nobRodando) { return null; }
@@ -18768,6 +18887,7 @@
     if (!simular && !externo && !cfg.ativo) { return null; }
     if (!simular && !recPegarTrava()) { recStatus('rodando em outra aba'); if (!externo) { setTimeout(recRetomar, gerEntre(20000, 30000)); } return null; }
     recRodando = true;
+    var _t0 = Date.now();
     var vivo = function () { return simular ? true : (externo ? autoLer().ativo : recLer().ativo); };
     var res = { aldeias: 0, total: 0, recrutou: 0, tropas: {}, falhas: 0, erro: '', detalhes: [] };
     try {
@@ -18804,7 +18924,7 @@
             if (!contou) { res.aldeias++; contou = true; }
             ks.forEach(function (u) { res.tropas[u] = (res.tropas[u] || 0) + pedido[u]; res.recrutou += pedido[u]; });
             if (!simular) {
-              await gerEsperar(gerEntre(500, 1100));
+              await gerEsperar(gerEntre(200, 450)); // v309: era 500–1100 ms por pedido
               var csrf = window.csrf_token || (window.game_data && game_data.csrf) || '';
               var corpo = ks.map(function (u) { return encodeURIComponent('units[' + u + ']') + '=' + pedido[u]; }).join('&') + '&h=' + encodeURIComponent(csrf);
               var pr = await gerPost('/game.php?village=' + vid + '&screen=train&ajaxaction=train&mode=train', corpo);
@@ -18812,7 +18932,7 @@
             }
           }
         } catch (e) { res.falhas++; res.detalhes.push(vid + ': ' + ((e && e.message) || e)); }
-        await gerEsperar(gerEntre(700, 1500));
+        await gerEsperar(gerEntre(300, 700)); // v309: era 700–1500 ms entre aldeias
       }
     } catch (e) { res.erro = (e && e.message) || String(e); console.error('[OROCHIKING] Recrutador: erro no ciclo', e); }
     recRodando = false;
@@ -18820,7 +18940,8 @@
     if (simular) { return res; }
     var c2 = recLer();
     c2.ultimo = { quando: Date.now(), aldeias: res.aldeias, recrutou: res.recrutou, tropas: res.tropas, falhas: res.falhas, erro: res.erro };
-    var espera = recIntervaloMs(c2) + (c2.intervaloUni === 'seg' ? gerEntre(2000, 4000) : gerEntre(3000, 20000));
+    // v309: o intervalo conta do INÍCIO do ciclo (se o ciclo já durou mais que o intervalo, o próximo começa logo) — antes esperava o intervalo inteiro DEPOIS do ciclo e a fila esvaziava
+    var espera = Math.max(3000, recIntervaloMs(c2) - (Date.now() - _t0)) + (c2.intervaloUni === 'seg' ? gerEntre(1000, 2000) : gerEntre(1000, 4000));
     if (window.__ORK_FREIO__) { espera = Math.max(espera, 2 * recIntervaloMs(c2)); }
     if (!externo) { c2.proximoEm = Date.now() + espera; }
     recGravar(c2);
@@ -19525,9 +19646,9 @@
       // v258: nas automações, em Ferreiro de NÍVEIS só pesquisa as tropas do modelo do Recrutador (Ataque = ataque, Defesa = defesa, Farmar = farm)
       if (cfg.porModelo && nivelAlvo > 1) {
         try {
-          var lerA = cfg.porModelo === 'n4' ? n4Ler : (cfg.porModelo === 'n9' ? n9Ler : (cfg.porModelo === 'kr' ? krLer : n0Ler)), aut = lerA();
+          var lerA = cfg.porModelo === 'n4' ? n4Ler : (cfg.porModelo === 'n9' ? n9Ler : (cfg.porModelo === 'kr' ? krLer : (cfg.porModelo === 'kb' ? kbLer : n0Ler))), aut = lerA();
           if (aut && aut.rec !== false) {
-            var pesosM = orkRecModelo(aut.recModo === 'def' || aut.recModo === 'farm' ? aut.recModo : ((cfg.porModelo === 'n9' || cfg.porModelo === 'kr') && aut.recModo !== 'atk' ? 'farm' : 'atk')).regras[0].pesos;
+            var pesosM = orkRecModelo(aut.recModo === 'def' || aut.recModo === 'farm' ? aut.recModo : ((cfg.porModelo === 'n9' || cfg.porModelo === 'kr' || cfg.porModelo === 'kb') && aut.recModo !== 'atk' ? 'farm' : 'atk')).regras[0].pesos;
             var so = {}; Object.keys(sel).forEach(function (u) { if (pesosM[u] != null) { so[u] = 1; } });
             if (Object.keys(so).length) { sel = so; }
           }
@@ -19941,10 +20062,10 @@
   function orkLigarComLA(qual) {
     var desmarcar = [];
     try { // v292: o modelo do Recrutador define quais tropas saem do farm (ficam guardadas pro Noblar): Ataque = bárbaros · Farmar = espadachins + bárbaros · Defesa = espadachins
-      var autL = (qual === 'n4' ? n4Ler : (qual === 'n0' ? n0Ler : (qual === 'kr' ? krLer : n9Ler)))();
+      var autL = (qual === 'n4' ? n4Ler : (qual === 'n0' ? n0Ler : (qual === 'kr' ? krLer : (qual === 'kb' ? kbLer : n9Ler))))();
       if (autL.rec !== false) { desmarcar = autL.recModo === 'atk' ? ['axe'] : (autL.recModo === 'def' ? ['sword'] : ['sword', 'axe']); }
     } catch (e) {}
-    try { localStorage.setItem(LA_DEPOIS, JSON.stringify({ q: qual, t: Date.now(), desmarcar: desmarcar })); } catch (e) { (qual === 'n4' ? n4Ligar : (qual === 'n0' ? n0Ligar : (qual === 'kr' ? krLigar : n9Ligar)))(); return; }
+    try { localStorage.setItem(LA_DEPOIS, JSON.stringify({ q: qual, t: Date.now(), desmarcar: desmarcar })); } catch (e) { (qual === 'n4' ? n4Ligar : (qual === 'n0' ? n0Ligar : (qual === 'kr' ? krLigar : (qual === 'kb' ? kbLigar : n9Ligar))))(); return; }
     // v271: a paginação (aldeias por página) roda DEPOIS, em segundo plano — não trava mais o Ligar
     rodarLA();
   }
@@ -19953,8 +20074,8 @@
     try { d = JSON.parse(localStorage.getItem(LA_DEPOIS) || 'null'); localStorage.removeItem(LA_DEPOIS); } catch (e) {}
     if (!d || Date.now() - d.t > 180000) { return; }
     setTimeout(function () {
-      try { (d.q === 'n4' ? n4Ligar : (d.q === 'n0' ? n0Ligar : (d.q === 'kr' ? krLigar : n9Ligar)))(); laBanner('✔ Assistente ajustado — ' + (d.q === 'kr' ? 'KRAMPUS PT' : d.q.toUpperCase()) + ' ligada.', true); orkPagSe(['la', 'gcons', 'grec', 'gpesq', 'comb', 'tech', 'build', 'prod', 'moeda']); } catch (e) { laBanner('⚠ não consegui ligar a ' + d.q.toUpperCase() + ': ' + ((e && e.message) || e), true); }
-      try { var bx = document.querySelector('.ork-n4-box, .ork-n9-box, .ork-kr-box'); } catch (e) {}
+      try { (d.q === 'n4' ? n4Ligar : (d.q === 'n0' ? n0Ligar : (d.q === 'kr' ? krLigar : (d.q === 'kb' ? kbLigar : n9Ligar))))(); laBanner('✔ Assistente ajustado — ' + (d.q === 'kr' ? 'KRAMPUS PT' : (d.q === 'kb' ? 'KRAMPUS BR' : d.q.toUpperCase())) + ' ligada.', true); orkPagSe(['la', 'gcons', 'grec', 'gpesq', 'comb', 'tech', 'build', 'prod', 'moeda']); } catch (e) { laBanner('⚠ não consegui ligar a ' + d.q.toUpperCase() + ': ' + ((e && e.message) || e), true); }
+      try { var bx = document.querySelector('.ork-n4-box, .ork-n9-box, .ork-kr-box, .ork-kb-box'); } catch (e) {}
     }, gerEntre(1800, 2600));
   }
   function laRetomar() {
@@ -20444,10 +20565,11 @@
   var SNP_NOBRE = /nobre|noble|snob|adel|szlachcic|nobile|edel|šlecht|nemes|ευγεν|asilzade|дворян|nobleman/i;
   function snpLer() {
     var p = { ativo: false, cancel: true, apoio: true, maxApoio: 3, modoTropas: 'tudo', tropas: [{ u: 'spear', n: 0 }, { u: 'sword', n: 0 }, { u: 'archer', n: 0 }, { u: 'heavy', n: 0 }],
-      janelaCancelMin: 10, minGap: 50, aposNobre: 2, tentar: true, tentativas: 3, ajusteMs: 0, cancelModo: 'auto', bip: true, intervalo: 10, intervaloUni: 'seg', planos: {}, log: [] };
+      janelaCancelMin: 10, minGap: 50, minNobres: 2, gate: true, erros: [], aposNobre: 2, tentar: true, tentativas: 3, ajusteMs: 0, cancelModo: 'auto', bip: true, intervalo: 10, intervaloUni: 'seg', planos: {}, log: [] };
     try { var c = JSON.parse(localStorage.getItem(SNP_CHAVE) || 'null'); if (c) { for (var k in c) { p[k] = c[k]; } } } catch (e) {}
     if (!p.planos || typeof p.planos !== 'object') { p.planos = {}; }
     if (!Array.isArray(p.log)) { p.log = []; }
+    if (!Array.isArray(p.erros)) { p.erros = []; }
     if (+p.minGap === 100 && !p.mg50) { p.minGap = 50; } p.mg50 = true; // v102: padrão novo 50 ms (trem normal vem a cada 50 ms)
     return p;
   }
@@ -20482,13 +20604,52 @@
     return !r.erro;
   }
   function snpHora(ms) { var d = new Date(ms); return d.toLocaleTimeString('pt-BR') + ':' + ('00' + d.getMilliseconds()).slice(-3); }
-  // espera até o horário do servidor t (ms): timers do painel até ~40 ms antes, depois espera fina
+  // v310: RELÓGIO EM WORKER. Aba em 2º plano (a "Aba do Snipe" fica assim) tem setTimeout/setInterval da página limitados a 1×/s
+  // (e a 1×/min depois de uns 5 min) — o disparo atrasava até 1 s e a "batida" que escolhe a aba executora ficava velha.
+  // Timers dentro de um Worker não sofrem esse limite. Se o Worker não puder ser criado (CSP), cai no setTimeout normal.
+  var snpW = null, snpWSeq = 0, snpWPend = {};
+  function snpWorker() {
+    if (snpW !== null) { return snpW || null; }
+    try {
+      var src = 'var T={};onmessage=function(e){var d=e.data;if(d.c){clearTimeout(T[d.i]);clearInterval(T[d.i]);delete T[d.i];return;}if(d.r){T[d.i]=setInterval(function(){postMessage(d.i);},d.ms);}else{T[d.i]=setTimeout(function(){delete T[d.i];postMessage(d.i);},d.ms);}};';
+      var url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })), w = new Worker(url);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 10000);
+      w.onmessage = function (e) { var it = snpWPend[e.data]; if (it) { if (!it.r) { delete snpWPend[e.data]; } try { it.fn(); } catch (er) {} } };
+      w.onerror = function () { snpWFalhou(); };
+      snpW = w;
+    } catch (e) { snpW = false; }
+    return snpW || null;
+  }
+  function snpWFalhou() {
+    var w = snpW; snpW = false; try { if (w) { w.terminate(); } } catch (e) {}
+    var pend = snpWPend; snpWPend = {};
+    Object.keys(pend).forEach(function (k) { var it = pend[k]; it.fb = it.r ? setInterval(it.fn, it.ms) : setTimeout(it.fn, Math.max(0, it.t - Date.now())); });
+  }
+  function snpAgendarT(fn, ms, rep) {
+    ms = Math.max(0, +ms || 0);
+    var h = { fn: fn, ms: ms, r: !!rep, t: Date.now() + ms, id: ++snpWSeq, fb: null }, w = snpWorker();
+    if (w) { snpWPend[h.id] = h; try { w.postMessage({ i: h.id, ms: ms, r: rep ? 1 : 0 }); return h; } catch (e) { delete snpWPend[h.id]; } }
+    h.fb = rep ? setInterval(fn, ms) : setTimeout(fn, ms); return h;
+  }
+  function snpCancelarT(h) {
+    if (!h) { return; }
+    if (h.fb) { clearTimeout(h.fb); clearInterval(h.fb); h.fb = null; return; }
+    if (snpWPend[h.id]) { delete snpWPend[h.id]; try { if (snpW) { snpW.postMessage({ c: 1, i: h.id }); } } catch (e) {} }
+  }
+  function snpDormir(ms) {
+    return new Promise(function (res) {
+      var feito = false, fim = function () { if (!feito) { feito = true; res(); } };
+      snpAgendarT(fim, ms, false);
+      setTimeout(fim, ms + 1500); // rede de segurança: se o Worker travar sem avisar, o timer comum ainda destrava
+    });
+  }
+  // espera até o horário do servidor t (ms): Worker até ~35 ms antes, depois espera fina (só uns 35 ms de laço)
   async function snpEsperarAte(t) {
     for (;;) {
       var rem = t - snpAgora();
       if (rem <= 0) { return; }
-      if (rem > 2500) { await gerEsperar(rem - 2000); }
-      else if (rem > 60) { await gerEsperar(rem - 40); }
+      if (rem > 400) { await snpDormir(rem - 250); }
+      else if (rem > 50) { await snpDormir(rem - 35); }
       else { while (snpAgora() < t) { /* espera fina dos últimos ms */ } return; }
     }
   }
@@ -20550,7 +20711,7 @@
   // "Snipar depois do Nº nobre" (padrão 2º): a defesa chega ENTRE o Nº e o (N+1)º nobre.
   // 0 = antes do 1º nobre (depois da limpeza, ou 1 s antes se não tiver limpeza). -1 = TODOS: uma defesa em cada espaço.
   function snpTrens(lista, cfg) {
-    var porAlvo = {}, minGap = +cfg.minGap || 50, pref = parseInt(cfg.aposNobre, 10);
+    var porAlvo = {}, minGap = snpGapEf(cfg), minNob = Math.max(1, parseInt(cfg.minNobres, 10) || 2), curtos = 0, pref = parseInt(cfg.aposNobre, 10);
     if (isNaN(pref)) { pref = 2; }
     var todosEsp = pref < 0; pref = Math.max(0, Math.min(9, pref));
     lista.forEach(function (a) { (porAlvo[a.alvo] = porAlvo[a.alvo] || []).push(a); });
@@ -20563,6 +20724,7 @@
         var trem = [ns[i]];
         while (i + trem.length < ns.length && ns[i + trem.length].chegada - trem[trem.length - 1].chegada <= 10000) { trem.push(ns[i + trem.length]); }
         i += trem.length;
+        if (trem.length < minNob) { curtos++; continue; } // v310: nobre sozinho / trem curto demais (padrão: mínimo 2 nobres)
         var n1 = trem[0];
         var antes = todos.filter(function (a) { return !a.nobre && a.chegada <= n1.chegada && n1.chegada - a.chegada <= 10000; }).pop() || null;
         var pos = function (k) {
@@ -20574,18 +20736,21 @@
           var x = trem[k - 1], y = trem[k], g2 = y.chegada - x.chegada;
           return { k: k, gap: g2, aim: x.chegada + Math.floor(g2 / 2), onde: 'entre o ' + k + 'º e o ' + (k + 1) + 'º nobre', ms: x.temMs && y.temMs, lo: x.chegada, hi: y.chegada };
         };
-        var tr = { chave: alvo + '_' + n1.id, alvo: alvo, t1: n1.chegada, t2: trem[trem.length - 1].chegada, origem: n1.origem, nobres: trem.length };
+        var tr = { chave: alvo + '_' + n1.id, alvo: alvo, t1: n1.chegada, t2: trem[trem.length - 1].chegada, origem: n1.origem, nobres: trem.length, sig: trem.map(function (a) { return a.id; }).join(',') };
         if (todosEsp) {
           // TODOS: uma mira em cada espaço do trem (antes do 1º e entre cada par de nobres)
-          var ps = []; for (var kk = 0; kk < trem.length; kk++) { var pp = pos(kk); if (pp && (pp.gap >= 20 || pp.gap === Infinity)) { ps.push(pp); } }
+          var ps = []; for (var kk = 0; kk < trem.length; kk++) { var pp = pos(kk); if (pp && (pp.gap >= Math.max(20, snpGate(cfg)) || pp.gap === Infinity)) { ps.push(pp); } }
           tr.miras = ps.map(function (p) { return { aim: p.aim, onde: p.onde, gap: p.gap === Infinity ? 0 : p.gap, lo: p.lo, hi: p.hi }; });
           tr.aim = ps.length ? ps[0].aim : n1.chegada; tr.gap = ps.reduce(function (m, p) { return p.gap === Infinity ? m : Math.min(m, p.gap); }, 99999); if (tr.gap === 99999) { tr.gap = 0; }
           tr.onde = 'TODOS os espaços (' + ps.length + ' mira' + (ps.length === 1 ? '' : 's') + ')'; tr.temMs = n1.temMs; tr.apertado = !ps.length;
           trens.push(tr); continue;
         }
         var ordem = [], k;
-        for (k = Math.min(pref, trem.length - 1); k >= 0; k--) { ordem.push(k); }
-        for (k = pref + 1; k < trem.length; k++) { ordem.push(k); }
+        // v310: "antes do 1º nobre" (k=0, 1 s antes) só entra se foi o que você escolheu (ou se o trem é um nobre só). Antes ele era o ÚLTIMO recurso de TODO trem
+        // apertado — a defesa caía 1 s antes do trem inteiro (não é snipe) e o painel contava como snipe feito: era o "snipe em excesso/errado".
+        var kMin = (pref === 0 || trem.length === 1) ? 0 : 1;
+        for (k = Math.min(pref, trem.length - 1); k >= kMin; k--) { ordem.push(k); }
+        for (k = Math.max(pref + 1, kMin); k < trem.length; k++) { ordem.push(k); }
         var esc = null, tentou = [];
         ordem.forEach(function (o) { var p = pos(o); if (!p) { return; } tentou.push(p); if (!esc && p.gap >= minGap) { esc = p; } });
         if (esc) {
@@ -20598,6 +20763,7 @@
         trens.push(tr);
       }
     });
+    trens.curtos = curtos;
     return trens;
   }
   // ---- CALIBRADOR: aprende quanto tempo o pedido leva pra "valer" no servidor (envio e cancelamento) ----
@@ -20617,14 +20783,24 @@
       k[n] = (k[n] || 0) + 1; k.quando = Date.now(); c.calib = k;
     });
   }
+  // v310: precisão MEDIDA (mediana do erro absoluto dos últimos snipes, sem a sonda). Usada pra não tentar espaço menor que ela cobre.
+  function snpRegistrarErro(abs) { if (!isFinite(abs) || abs > 5000) { return; } snpMudar(function (c) { c.erros = (c.erros || []).concat([Math.round(abs)]).slice(-12); }); }
+  function snpPrecisao() { var e = snpLer().erros || []; if (e.length < 4) { return null; } var a = e.slice().sort(function (x, y) { return x - y; }), m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
+  // espaço que a precisão medida cobre com ~70% de chance: espaço/2 ≥ 1,5 × mediana do erro
+  function snpGate(cfg) { if (cfg.gate === false) { return 0; } var pr = snpPrecisao(); return pr === null ? 0 : Math.round(pr * 3); }
+  function snpGapEf(cfg) { return Math.max(+cfg.minGap || 50, snpGate(cfg)); }
   // de quanto em quanto tempo recalibra sozinho (0 = nunca sozinho, só no botão)
   function snpCalIntervaloMs(c) { var v = Math.max(0, parseFloat(c.calIntervalo)); if (isNaN(v)) { v = 30; } return c.calUni === 'seg' ? v * 1000 : v * 60000; }
-  function snpPrecisaCalibrar(c) { var k = c.calib || {}, iv = snpCalIntervaloMs(c); if (c.calAuto === false) { return false; } if (!k.nEnv || !k.calEm) { return true; } return iv > 0 && Date.now() - k.calEm >= iv; }
+  var snpOrigemTentada = false;
+  function snpPrecisaCalibrar(c) { var k = c.calib || {}, iv = snpCalIntervaloMs(c); if (c.calAuto === false) { return false; } if (!k.nEnv || !k.calEm) { return true; }
+    // v310: a calibração foi medida no relógio de OUTRA carga de página (outra aba / página recarregada): o relógio do jogo muda uns ms a cada carga — recalibra 1× nesta
+    if (k.origem && k.origem !== Math.round(performance.timeOrigin) && !snpOrigemTentada) { return true; } return iv > 0 && Date.now() - k.calEm >= iv; }
   function snpTextoCalib() {
     var k = snpCalib();
     if (!k.nEnv && !k.nCan) { return 'sem calibrar (usando latência ~' + Math.round(snpRtt() / 2) + ' ms)'; }
     var ha = k.calEm ? Math.round((Date.now() - k.calEm) / 60000) : null;
-    return 'envio ' + (k.nEnv ? Math.round(k.bEnv) + ' ms' : '—') + ' • cancelar ' + (k.nCan ? Math.round(k.bCan) + ' ms' : '—') + (ha !== null ? ' • calibrado há ' + (ha < 1 ? '<1' : ha) + ' min' : '');
+    var pr = snpPrecisao();
+    return 'envio ' + (k.nEnv ? Math.round(k.bEnv) + ' ms' : '—') + ' • cancelar ' + (k.nCan ? Math.round(k.bCan) + ' ms' : '—') + (ha !== null ? ' • calibrado há ' + (ha < 1 ? '<1' : ha) + ' min' : '') + (pr !== null ? ' • precisão medida ±' + Math.round(pr) + ' ms' : '');
   }
   // prepara o comando (2 primeiros passos da Praça) e devolve o "disparo" (último passo) pra dar no ms certo
   async function snpPreparar(origemId, alvo, unidades) {
@@ -20677,25 +20853,37 @@
   // Cada tentativa dá uma estimativa do desvio FIXO (= corr atual + erro/2). O desvio fixo é o mesmo pro trem todo,
   // o que muda a cada tentativa é só o jitter de rede (média zero). Então a correção vira a MÉDIA das estimativas:
   // o jitter se cancela (cai ~1/√n) em vez de ser perseguido — era a perseguição que fazia o snipe divergir por segundos.
-  function snpAjustarCorrCan(chave, erroVolta) {
+  function snpAjustarCorrCan(chave, erroVolta, usada) {
     snpMudar(function (c) {
       var p = c.planos[chave]; if (!p) { return; }
-      var implicito = (+p.corrCan || 0) + erroVolta / 2;
+      var implicito = (usada != null ? +usada : (+p.corrCan || 0)) + erroVolta / 2;
       if (implicito > 800) { implicito = 800; } else if (implicito < -800) { implicito = -800; } // trava pico absurdo de jitter
       var s = (p.corrCanS || []).concat([implicito]); if (s.length > 6) { s = s.slice(s.length - 6); } p.corrCanS = s;
       var soma = 0, i; for (i = 0; i < s.length; i++) { soma += s[i]; }
-      p.corrCan = soma / s.length; // média das estimativas (sonda entra como 1ª; as próximas refinam)
+      // v310: ganho n/(n+1) — com a calibração já tirando o desvio fixo, o erro de UMA tentativa é quase só jitter; corrigir 100% dele só somava ruído
+      p.corrCan = (soma / s.length) * (s.length / (s.length + 1));
     });
   }
   // calibração "congelada" no começo do trem: as correções das tentativas já contam o erro, não pode corrigir 2 vezes
   function snpSnap(chave, campo, fn) { var v = snpCorr(chave, campo); if (v) { return v; } v = fn(); snpMudar(function (c) { var p = c.planos[chave]; if (p && !p[campo]) { p[campo] = v || 0.001; } }); return v; }
+  // v310: mesma ideia pro apoio — antes cada apoio somava o erro INTEIRO do anterior (perseguia o jitter e piorava o seguinte)
+  function snpAjustarCorrEnv(chave, usada, erro) {
+    snpMudar(function (c) {
+      var p = c.planos[chave]; if (!p) { return; }
+      var imp = (+usada || 0) + erro; if (imp > 800) { imp = 800; } else if (imp < -800) { imp = -800; }
+      var s = (p.corrEnvS || []).concat([imp]); if (s.length > 6) { s = s.slice(s.length - 6); } p.corrEnvS = s;
+      var soma = 0, i; for (i = 0; i < s.length; i++) { soma += s[i]; }
+      p.corrEnv = (soma / s.length) * (s.length / (s.length + 2));
+    });
+  }
   function snpAcertou(a, real) { return a.hi ? (real > (a.lo || -Infinity) && real < a.hi) : null; }
   function snpMarcarAcerto(chave, ok) { if (ok) { snpMudar(function (c) { var p = c.planos[chave]; if (p) { p.acertou = true; } }); } }
   function snpErroTxt(real, alvo) { var e = Math.round(real - alvo); return (e > 0 ? '+' : '') + e + ' ms'; }
   // ---- execução de uma ação (persistida: sobrevive a recarregar a aba, se der tempo) ----
+  function snpPlanoVivo(chave, ver) { var p = snpLer().planos[chave]; return !!p && (p.ver || '') === ver; }
   function snpAtualizarAcao(chave, idx, mud) { snpMudar(function (c) { var p = c.planos[chave]; if (p && p.acoes[idx]) { for (var k in mud) { p.acoes[idx][k] = mud[k]; } } }); }
   async function snpExecutarAcao(chave, idx) {
-    var memo = chave + '#' + idx; if (snpEmMemoria[memo]) { return; }
+    var pv0 = snpLer().planos[chave], ver = (pv0 && pv0.ver) || '', memo = chave + '#' + ver + '#' + idx; if (snpEmMemoria[memo]) { return; }
     if (!snpSouExecutor()) { return; }
     snpEmMemoria[memo] = 1;
     try {
@@ -20703,6 +20891,7 @@
       var ajuste = +c.ajusteMs || 0, aim = a.aim || p.aim;
       if (a.estado === 'agendado') {
         await snpEsperarAte(a.sendAt - 25000);
+        if (!snpPlanoVivo(chave, ver)) { return; } // v310: o plano foi refeito (trem mudou) — este disparo antigo não vale mais
         if (!snpLer().ativo) { snpAtualizarAcao(chave, idx, { estado: 'cancelado (parado)' }); return; }
         if (window.__ORK_CAPTCHA_BLOQUEADO__) { snpAtualizarAcao(chave, idx, { estado: window.orkTxtPausa('falhou: captcha') }); snpLog(a.desc + ': captcha na tela — não deu pra snipar.', true); return; }
         // ids que já existiam (pra achar o comando novo sem confusão)
@@ -20711,12 +20900,12 @@
         if (prep.erro) { snpAtualizarAcao(chave, idx, { estado: 'falhou: ' + prep.erro }); snpLog(a.desc + ': ' + prep.erro, true); return; }
         var sendAt = a.sendAt;
         if (a.tipo === 'apoio' && prep.durMs) { sendAt = aim - prep.durMs; } // SEMPRE a duração que o próprio jogo mostrou
-        if (a.tipo === 'apoio') { sendAt -= snpCorr(chave, 'corrEnv'); } // erro medido nos apoios anteriores deste trem
+        var corrUsada = 0; if (a.tipo === 'apoio') { corrUsada = snpCorr(chave, 'corrEnv'); sendAt -= corrUsada; } // erro medido nos apoios anteriores deste trem
         if (sendAt < snpAgora() + 30) { snpAtualizarAcao(chave, idx, { estado: 'falhou: perdeu a hora de sair' }); snpLog(a.desc + ': perdeu a hora de sair (preparo demorou).', true); return; }
         var bE = a.tipo === 'apoio' ? snpSnap(chave, 'bEnv0', snpBEnv) : snpBEnv();
         await snpEsperarAte(sendAt - bE - 120 + ajuste);
         var cur = (snpLer().planos[chave] || { acoes: [] }).acoes[idx];
-        if (!cur || cur.estado !== 'agendado' || !snpSouExecutor()) { return; } // outra aba assumiu
+        if (!cur || cur.estado !== 'agendado' || !snpSouExecutor() || !snpPlanoVivo(chave, ver)) { return; } // outra aba assumiu / plano refeito
         snpAtualizarAcao(chave, idx, { estado: 'disparando', aba: SNP_ABA });
         await snpEsperarAte(sendAt - bE + ajuste);
         var f = await prep.fire();
@@ -20729,7 +20918,7 @@
         if (cmd && cmd.chegada && cmd.temMs && prep.durMs) { saidaReal = cmd.chegada - prep.durMs; snpAprender('env', saidaReal - f.envioSrv); }
         if (a.tipo === 'apoio') {
           var cheg = cmd && cmd.chegada && cmd.temMs ? cmd.chegada : f.saidaSrv + (prep.durMs || a.durMs);
-          if (cmd && cmd.temMs) { snpSomarCorr(chave, 'corrEnv', cheg - aim); }
+          if (cmd && cmd.temMs) { snpAjustarCorrEnv(chave, corrUsada, cheg - aim); snpRegistrarErro(Math.abs(cheg - aim)); }
           var okA = snpAcertou(a, cheg); snpMarcarAcerto(chave, okA);
           snpAtualizarAcao(chave, idx, { estado: 'enviado ✔ chega ' + snpHora(cheg) + ' (' + snpErroTxt(cheg, aim) + ')' + (okA === true ? ' 🎯 ACERTOU' : okA === false ? ' ✖ fora do espaço' : '') });
           snpLog(a.desc + ': apoio chega ' + snpHora(cheg) + ' — alvo ' + snpHora(aim) + ' (' + snpErroTxt(cheg, aim) + ')' + (okA === true ? ' 🎯 ACERTOU' : okA === false ? ' ✖ fora do espaço' : '') + '.', true); return;
@@ -20778,7 +20967,7 @@
           volta = porId || perto; } catch (e) {} }
         if (volta && volta.temMs && Math.abs(volta.chegada - aim) < 60000) {
           snpAprender('can', (volta.chegada + a.saidaSrv) / 2 - cancSrv);
-          snpAjustarCorrCan(chave, volta.chegada - aim); // as próximas tentativas deste trem já saem corrigidas (média, sem perseguir jitter)
+          if (!a.sonda) { snpRegistrarErro(Math.abs(volta.chegada - aim)); } snpAjustarCorrCan(chave, volta.chegada - aim, corrC); // as próximas tentativas deste trem já saem corrigidas (média, sem perseguir jitter)
           var okC = snpAcertou(a, volta.chegada); snpMarcarAcerto(chave, okC);
           var sufixo = (corrC ? ' • corrigido ' + (corrC > 0 ? '-' : '+') + Math.abs(Math.round(corrC)) + ' ms' : '') + (okC === true ? ' 🎯 ACERTOU' : okC === false ? ' ✖ fora do espaço' : '');
           snpAtualizarAcao(chave, idx, { estado: 'cancelado ✔ volta ' + snpHora(volta.chegada) + ' (' + snpErroTxt(volta.chegada, aim) + ')' + sufixo });
@@ -20915,11 +21104,11 @@
     var posso = meu || !fresco || (snpDedicada && !x.ded); // a Aba do Snipe sempre tem prioridade
     if (posso) { try { localStorage.setItem(SNP_EXEC, JSON.stringify({ aba: SNP_ABA, ts: Date.now(), ded: snpDedicada })); } catch (e) {} }
     if (posso && !snpEraExecutor) { snpEraExecutor = true; setTimeout(snpAssumir, 350); }
-    else if (!posso && snpEraExecutor) { snpEraExecutor = false; if (snpTimer) { clearTimeout(snpTimer); snpTimer = null; } }
+    else if (!posso && snpEraExecutor) { snpEraExecutor = false; if (snpTimer) { snpCancelarT(snpTimer); snpTimer = null; } }
   }
   function snpIniciarBatida() {
     if (snpBatida) { return; }
-    snpBatida = setInterval(snpBater, 700); snpBater();
+    snpBatida = snpAgendarT(snpBater, 700, true); snpBater();
     var soltar = function () { try { var x = snpLerExec(); if (x && x.aba === SNP_ABA) { localStorage.setItem(SNP_EXEC, JSON.stringify({ aba: '', ts: 0 })); } } catch (e) {} };
     window.addEventListener('pagehide', soltar); window.addEventListener('beforeunload', soltar);
   }
@@ -20945,10 +21134,19 @@
     var kc = c.calib || {};
     if (snpPrecisaCalibrar(c)) {
       var urgente = pend.some(function (p) { return p[2].estado === 'agendado' && p[2].sendAt - snpAgora() < 25000; });
-      if (!urgente && !snpCalibrando) { snpCalibrando = true; snpLog('🎯 calibrando...'); try { var r = await snpCalibrar(); if (r && r.erro) { snpLog('calibração não deu: ' + r.erro); snpMudar(function (cc) { cc.calib = cc.calib || {}; cc.calib.calEm = Date.now(); }); } } catch (e) {} snpCalibrando = false; }
+      if (!urgente && !snpCalibrando) { snpCalibrando = true; snpOrigemTentada = true; snpLog('🎯 calibrando...'); try { var r = await snpCalibrar(); if (r && r.erro) { snpLog('calibração não deu: ' + r.erro); snpMudar(function (cc) { cc.calib = cc.calib || {}; cc.calib.calEm = Date.now(); }); } } catch (e) {} snpCalibrando = false; }
     }
     snpCiclo(false);
   }
+  // v310: mesmo trem = mesma aldeia + janela de tempo sobreposta (a chave usa o 1º nobre, que muda quando um nobre novo aparece ou o 1º já bateu)
+  var snpVistos = {};
+  function snpPlanoMesmoTrem(c, t) {
+    var ks = Object.keys(c.planos), i;
+    for (i = 0; i < ks.length; i++) { var p = c.planos[ks[i]]; if (p.alvo === t.alvo && t.t1 <= p.t2 + 10000 && t.t2 >= p.t1 - 10000) { return ks[i]; } }
+    return null;
+  }
+  function snpPlanoIntocado(p, ag) { return (p.acoes || []).every(function (a) { return a.estado === 'agendado' && a.sendAt - ag > 35000; }); }
+  function snpNovoVer() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   async function snpCiclo(soConferir) {
     if (snpCicloRodando) { return null; }
     var c = snpLer();
@@ -20959,18 +21157,32 @@
     var res = { trens: [], novos: 0, erro: '' };
     try {
       var lista = await snpLerChegando();
-      res.trens = snpTrens(lista, c); res.ataques = lista.length; res.semMs = lista.filter(function (a) { return !a.temMs; }).length; res.nobres = lista.filter(function (a) { return a.nobre; }).length;
+      res.trens = snpTrens(lista, c); res.curtos = res.trens.curtos || 0; res.ataques = lista.length; res.semMs = lista.filter(function (a) { return !a.temMs; }).length; res.nobres = lista.filter(function (a) { return a.nobre; }).length;
       if (!soConferir) {
-        var novos = res.trens.filter(function (t) { return !c.planos[t.chave] && t.aim > snpAgora() + snpFolga() + 1000; });
-        res.trens.forEach(function (t) { if (!c.planos[t.chave] && t.aim <= snpAgora() + snpFolga() + 1000 && t.aim > snpAgora() && !snpEmMemoria['tarde_' + t.chave]) { snpEmMemoria['tarde_' + t.chave] = 1; snpLog('nobre em ' + t.alvo + ' já chegando (' + Math.round((t.aim - snpAgora()) / 1000) + ' s) quando vi — tarde demais. Diminua o "Vigiar a cada".', true); } });
+        var ag0 = snpAgora(), novos = [];
+        res.trens.forEach(function (t) {
+          var k = snpPlanoMesmoTrem(c, t), pex = k && c.planos[k];
+          if (pex) {
+            // v310: o trem já tem plano. Se ele MUDOU (nobre novo no trem) e nada saiu ainda, refaz — antes ficava com o plano do trem incompleto, ou (se o 1º nobre mudava) criava um 2º plano e snipava em dobro.
+            if (pex.sig && pex.sig !== t.sig && snpPlanoIntocado(pex, ag0) && t.aim > ag0 + snpFolga() + 1000) { t.substitui = k; novos.push(t); }
+            return;
+          }
+          if (t.aim <= ag0 + snpFolga() + 1000) { if (t.aim > ag0 && !snpEmMemoria['tarde_' + t.chave]) { snpEmMemoria['tarde_' + t.chave] = 1; snpLog('nobre em ' + t.alvo + ' já chegando (' + Math.round((t.aim - ag0) / 1000) + ' s) quando vi — tarde demais. Diminua o "Vigiar a cada".', true); } return; }
+          // v310: só planeja quando o trem parou de mudar (visto igual há 8 s+), a menos que falte pouco — evita planejar em cima de trem ainda incompleto
+          var vis = snpVistos[t.chave]; if (!vis || vis.sig !== t.sig) { vis = snpVistos[t.chave] = { sig: t.sig, desde: Date.now() }; }
+          if (Date.now() - vis.desde >= 8000 || t.aim - ag0 < 90000) { novos.push(t); }
+        });
         if (novos.length) {
           var aldeias = await nobAldeias('0'), ocupadas = {};
+          novos.forEach(function (t) { if (t.substitui) { snpLog('o trem em ' + t.alvo + ' mudou (' + t.nobres + ' nobres agora) — refiz o plano.'); snpMudar(function (cc) { delete cc.planos[t.substitui]; }); } });
+          c = snpLer();
           Object.keys(c.planos).forEach(function (k) { (c.planos[k].acoes || []).forEach(function (a) { if (!/^(falhou|cancelado|enviado)/.test(a.estado)) { ocupadas[a.origemId] = 1; } }); });
           for (var i = 0; i < novos.length; i++) {
             var tr = novos[i];
-            if (tr.apertado) { snpMudar(function (cc) { cc.planos[tr.chave] = { alvo: tr.alvo, t1: tr.t1, t2: tr.t2, aim: tr.aim, gap: tr.gap, nobres: tr.nobres, acoes: [], obs: 'pulado: só ' + tr.gap + ' ms de espaço (mínimo ' + (c.minGap || 50) + ' ms)' }; }); snpLog('nobre em ' + tr.alvo + ' com só ' + tr.gap + ' ms de espaço — apertado demais, pulei.', true); continue; }
+            if (tr.apertado) { var gEf = snpGapEf(c), prM = snpPrecisao(); snpMudar(function (cc) { cc.planos[tr.chave] = { alvo: tr.alvo, t1: tr.t1, t2: tr.t2, aim: tr.aim, gap: tr.gap, nobres: tr.nobres, acoes: [], sig: tr.sig, ver: snpNovoVer(), obs: 'pulado: só ' + tr.gap + ' ms de espaço (mínimo ' + gEf + ' ms' + (gEf > (+c.minGap || 50) && prM !== null ? ' — sua precisão medida é ±' + Math.round(prM) + ' ms' : '') + ')' }; }); snpLog('nobre em ' + tr.alvo + ' com só ' + tr.gap + ' ms de espaço (mínimo ' + gEf + ' ms) — apertado demais, pulei.', true); continue; }
+            if (!tr.temMs) { snpMudar(function (cc) { cc.planos[tr.chave] = { alvo: tr.alvo, t1: tr.t1, t2: tr.t2, aim: tr.aim, gap: tr.gap, nobres: tr.nobres, acoes: [], sig: tr.sig, ver: snpNovoVer(), obs: 'pulado: a tela dos Recebidos não mostrou os milissegundos — sem ms não dá pra acertar o espaço' }; }); snpLog('nobre em ' + tr.alvo + ': a tela não trouxe os ms da chegada — sem isso o espaço é chute, pulei.', true); continue; }
             var pl = await snpPlanejar(tr, snpLer(), aldeias, ocupadas);
-            snpMudar(function (cc) { cc.planos[tr.chave] = { alvo: tr.alvo, t1: tr.t1, t2: tr.t2, aim: tr.aim, gap: tr.gap, nobres: tr.nobres, acoes: pl.acoes || [], onde: tr.onde, miras: tr.miras, obs: pl.erro || (pl.acoes && pl.acoes.length ? '' : (pl.motivo || 'sem tropa/tempo pra snipar')) }; });
+            snpMudar(function (cc) { cc.planos[tr.chave] = { alvo: tr.alvo, t1: tr.t1, t2: tr.t2, aim: tr.aim, gap: tr.gap, nobres: tr.nobres, acoes: pl.acoes || [], sig: tr.sig, ver: snpNovoVer(), onde: tr.onde, miras: tr.miras, obs: pl.erro || (pl.acoes && pl.acoes.length ? '' : (pl.motivo || 'sem tropa/tempo pra snipar')) }; });
             res.novos++;
             snpLog('⚠️ TREM: ' + tr.nobres + ' nobre(s) em ' + tr.alvo + ' às ' + snpHora(tr.t1) + ' (espaço ' + tr.gap + ' ms) → ' + ((pl.acoes || []).length ? (pl.acoes.length + ' ação(ões) de snipe pra ' + snpHora(tr.aim) + ' (' + tr.onde + ')') : (pl.erro || pl.motivo || 'sem tropa/tempo pra snipar')), true);
             (pl.acoes || []).forEach(function (a, idx) { snpExecutarAcao(tr.chave, idx); });
@@ -20989,15 +21201,15 @@
     if (!snpSouExecutor()) { return; }
     // recalibra no intervalo configurado, só se não tiver snipe pendente
     var pendente = Object.keys(c.planos).some(function (k) { return (c.planos[k].acoes || []).some(function (a) { return !/^(falhou|cancelado|enviado)/.test(a.estado); }); });
-    if (!pendente && !snpCalibrando && snpPrecisaCalibrar(c)) { snpCalibrando = true; snpCalibrar().then(function (r) { snpCalibrando = false; if (r && r.erro) { snpLog('calibração não deu: ' + r.erro); snpMudar(function (cc) { cc.calib = cc.calib || {}; cc.calib.calEm = Date.now(); }); } }, function () { snpCalibrando = false; }); }
-    if (snpTimer) { clearTimeout(snpTimer); }
-    snpTimer = setTimeout(function () { snpCiclo(false); }, snpIntervaloMs(c) + gerEntre(300, 1500));
+    if (!pendente && !snpCalibrando && snpPrecisaCalibrar(c)) { snpCalibrando = true; snpOrigemTentada = true; snpCalibrar().then(function (r) { snpCalibrando = false; if (r && r.erro) { snpLog('calibração não deu: ' + r.erro); snpMudar(function (cc) { cc.calib = cc.calib || {}; cc.calib.calEm = Date.now(); }); } }, function () { snpCalibrando = false; }); }
+    if (snpTimer) { snpCancelarT(snpTimer); }
+    snpTimer = snpAgendarT(function () { snpCiclo(false); }, snpIntervaloMs(c) + gerEntre(300, 1500), false);
   }
   function snpParar() {
     snpMudar(function (c) { c.ativo = false; });
     try { localStorage.setItem(SNP_EXEC, JSON.stringify({ aba: '', ts: 0 })); } catch (e) {}
-    if (snpBatida) { clearInterval(snpBatida); snpBatida = null; } snpEraExecutor = false;
-    if (snpTimer) { clearTimeout(snpTimer); snpTimer = null; }
+    if (snpBatida) { snpCancelarT(snpBatida); snpBatida = null; } snpEraExecutor = false;
+    if (snpTimer) { snpCancelarT(snpTimer); snpTimer = null; }
     if (snpRelogio) { clearInterval(snpRelogio); snpRelogio = null; }
     var b = document.getElementById('ork-snp-bolinha'); if (b) { b.remove(); }
   }
@@ -21071,6 +21283,8 @@
               '<div style="' + lin + ';margin-top:0"><span data-dica="Em que ponto do trem a defesa chega. Padrão: depois do 2º nobre (entre o 2º e o 3º). Se ali estiver colado demais, ou o trem tiver menos nobres, ele tenta a posição mais perto que dê. TODOS: uma defesa em cada espaço do trem (as tropas do cancelamento são divididas em partes; cada aldeia de apoio cobre um espaço)." style="white-space:nowrap">👑 Snipar</span><select id="ork-snp-apos" style="flex:1;' + inp + '">' +
                 [0, 1, 2, 3, 4, -1].map(function (k) { return '<option value="' + k + '"' + ((c.aposNobre == null ? 2 : +c.aposNobre) === k ? ' selected' : '') + '>' + (k === -1 ? '👑 TODOS os nobres (1 defesa em cada espaço)' : k === 0 ? 'antes do 1º nobre (depois da limpeza)' : 'depois do ' + k + 'º nobre (entre o ' + k + 'º e o ' + (k + 1) + 'º)') + '</option>'; }).join('') + '</select></div>' +
               '<div style="' + lin + '"><span data-dica="Espaço mínimo entre os comandos onde a defesa vai entrar (no ponto escolhido em Snipar). Menor que isso = apertado demais pra precisão de navegador (pulado). Padrão 50 ms (trem normal de nobres vem a cada 50 ms).">Espaço mínimo entre nobres</span><input id="ork-snp-gap" type="number" min="20" value="' + (c.minGap || 50) + '" style="width:60px;' + inp + ';text-align:center"><span>ms</span></div>' +
+              '<div style="' + lin + '"><span data-dica="Só faz snipe em trem com pelo menos esse número de nobres. Padrão 2: nobre sozinho não tem espaço entre nobres pra defender, e gastava tropa à toa. Ponha 1 pra voltar a agir também com nobre sozinho (1 s antes dele).">Só trens com pelo menos</span><input id="ork-snp-minnob" type="number" min="1" max="9" value="' + (c.minNobres || 2) + '" style="width:52px;' + inp + ';text-align:center"><span>nobres</span></div>' +
+              '<div style="' + lin + '"><label style="display:flex;align-items:center;gap:5px;cursor:help" data-dica="Ligado (padrão): o painel mede o erro real dos últimos snipes (mediana) e só tenta se o espaço entre os nobres for pelo menos 3× esse erro (uns 70% de chance). Espaço menor = quase certo que erra, então pula em vez de gastar tropa e errar. Desligue pra tentar sempre que passar do espaço mínimo."><input id="ork-snp-gate" type="checkbox"' + (c.gate !== false ? ' checked' : '') + ' style="' + ck + '">🎲 Pular se a chance for baixa (usa a precisão medida)</label></div>' +
               '<div style="' + lin + '"><span data-dica="Até quantos minutos depois de sair o jogo deixa cancelar um comando neste mundo (padrão do jogo: 10).">Tempo pra cancelar (jogo)</span><input id="ork-snp-jan" type="number" min="1" value="' + (c.janelaCancelMin || 10) + '" style="width:52px;' + inp + ';text-align:center"><span>min</span></div>' +
               '<div style="' + lin + '"><span data-dica="Correção fina, em ms, somada aos disparos. Normalmente deixe 0: o calibrador já corrige sozinho. Use só se, mesmo calibrado, chegar sempre ATRASADO (número negativo, ex.: -20) ou ADIANTADO (positivo).">Ajuste fino</span><input id="ork-snp-aj" type="number" value="' + (c.ajusteMs || 0) + '" style="width:60px;' + inp + ';text-align:center"><span>ms</span><span style="flex:1"></span><span style="color:#777" id="ork-snp-lat">latência ~' + Math.round(snpRtt()) + ' ms</span></div>' +
               '<div style="' + lin + ';background:#101810;border:1px solid #1f3a1f;border-radius:6px;padding:4px 6px"><span style="cursor:help" data-dica="O calibrador mede de verdade quanto tempo o seu pedido leva pra valer no servidor (envio e cancelamento), lendo a chegada com ms na Praça. Ele aprende sozinho a cada snipe; o botão Calibrar agora manda 1 tropa como apoio pra sua aldeia mais perto e cancela na hora (2 rodadas, ~10 s, a tropa volta). Ele recalibra sozinho só no intervalo que você escolher (padrão 30 min).">🎯</span><span id="ork-snp-cal" style="flex:1;color:#9fd49f;font-size:10px">' + gerHtml(snpTextoCalib()) + '</span>' +
@@ -21135,7 +21349,7 @@
       n.cancel = v('ork-snp-canc').checked; n.apoio = v('ork-snp-apoio').checked; n.maxApoio = Math.max(0, parseInt(v('ork-snp-maxap').value, 10) || 0);
       n.modoTropas = (ov.querySelector('input[name="ork-snp-modo"]:checked') || {}).value === 'escolher' ? 'escolher' : 'tudo';
       n.tropas = tropas.filter(function (t) { return t.u; }).map(function (t) { return { u: t.u, n: Math.max(0, Math.floor(+t.n || 0)) }; });
-      n.minGap = Math.max(20, parseInt(v('ork-snp-gap').value, 10) || 100); n.aposNobre = Math.max(-1, Math.min(4, parseInt(v('ork-snp-apos').value, 10) || 0)); n.janelaCancelMin = Math.max(1, parseFloat(v('ork-snp-jan').value) || 10);
+      n.minGap = Math.max(20, parseInt(v('ork-snp-gap').value, 10) || 100); n.minNobres = Math.max(1, Math.min(9, parseInt(v('ork-snp-minnob').value, 10) || 2)); n.gate = v('ork-snp-gate').checked; n.aposNobre = Math.max(-1, Math.min(4, parseInt(v('ork-snp-apos').value, 10) || 0)); n.janelaCancelMin = Math.max(1, parseFloat(v('ork-snp-jan').value) || 10);
       n.ajusteMs = parseInt(v('ork-snp-aj').value, 10) || 0; n.tentar = v('ork-snp-tentar').checked; n.tentativas = Math.max(2, Math.min(4, parseInt(v('ork-snp-ntent').value, 10) || 3)); n.calAuto = v('ork-snp-calauto').checked; n.calUni = v('ork-snp-caluni').value === 'seg' ? 'seg' : 'min'; n.calIntervalo = Math.max(0, parseFloat(v('ork-snp-calint').value)); if (isNaN(n.calIntervalo)) { n.calIntervalo = 30; } if (n.calUni === 'seg' && n.calIntervalo > 0) { n.calIntervalo = Math.max(30, n.calIntervalo); }
       n.intervaloUni = v('ork-snp-uni').value === 'min' ? 'min' : 'seg'; n.intervalo = Math.max(n.intervaloUni === 'seg' ? 3 : 1, parseFloat(v('ork-snp-int').value) || 10);
       n.cancelModo = v('ork-snp-cmodo').value === 'manual' ? 'manual' : 'auto'; n.bip = v('ork-snp-bip').checked;
@@ -21149,7 +21363,7 @@
       b.disabled = false; b.textContent = '🔍 Conferir agora (sem snipar)';
       if (r && r.erro) { v('ork-snp-lista').innerHTML = '<span style="color:#ff6b6b">' + gerHtml(r.erro) + '</span>'; return; }
       desenharLista(r ? r.trens : []);
-      if (r) { v('ork-snp-lista').insertAdjacentHTML('afterbegin', '<div style="color:#888;margin-bottom:3px">' + (r.ataques || 0) + ' ataque(s) chegando • ' + (r.nobres || 0) + ' nobre(s) • ' + r.trens.length + ' alvo(s) de snipe' + (r.ataques && !r.nobres ? ' — <span style="color:#ffb347">nenhum ataque reconhecido como nobre (o nome do comando tem que ter Nobre/Noble; use o Etiquetador)</span>' : '') + (r.ataques && r.semMs ? ' — <span style="color:#ffb347">' + r.semMs + ' sem ms na hora de chegada</span>' : '') + '</div>'); }
+      if (r) { v('ork-snp-lista').insertAdjacentHTML('afterbegin', '<div style="color:#888;margin-bottom:3px">' + (r.ataques || 0) + ' ataque(s) chegando • ' + (r.nobres || 0) + ' nobre(s) • ' + r.trens.length + ' alvo(s) de snipe' + (r.curtos ? ' • ' + r.curtos + ' trem(ns) com poucos nobres ignorado(s) (mínimo ' + (snpLer().minNobres || 2) + ')' : '') + (r.ataques && !r.nobres ? ' — <span style="color:#ffb347">nenhum ataque reconhecido como nobre (o nome do comando tem que ter Nobre/Noble; use o Etiquetador)</span>' : '') + (r.ataques && r.semMs ? ' — <span style="color:#ffb347">' + r.semMs + ' sem ms na hora de chegada</span>' : '') + '</div>'); }
     });
     v('ork-snp-ok').addEventListener('click', function () {
       if (snpLer().ativo) { snpParar(); fechar(); return; }
@@ -22581,7 +22795,7 @@
       var pesos = modo === 'def'
         ? { spear: 6000, sword: 3500, spy: 100, light: 2400, ram: 300 }
         : { axe: 6000, spy: 50, light: 2800, ram: 300, catapult: 80 };
-      return { ativo: true, intervalo: 1, intervaloUni: 'min', pedidosFila: 5, reserva: { wood: 0, stone: 0, iron: 0 }, porPedido: { barracks: 50, stable: 20, garage: 10 }, proximoEm: 0, ultimo: null,
+      return { ativo: true, intervalo: 1, intervaloUni: 'min', pedidosFila: 10, reserva: { wood: 0, stone: 0, iron: 0 }, porPedido: { barracks: 100, stable: 30, garage: 15 }, proximoEm: 0, ultimo: null,
         regras: [{ grupo: '0', grupoNome: 'Todas as aldeias', horas: { barracks: 4, stable: 4, garage: 4 }, filaUn: { barracks: 'h', stable: 'h', garage: 'h' }, pesos: pesos }] };
     }
     return { ativo: true, intervalo: 1, intervaloUni: 'min', pedidosFila: 0, reserva: { wood: 0, stone: 0, iron: 0 }, porPedido: { barracks: 0, stable: 0, garage: 0 }, proximoEm: 0, ultimo: null,
@@ -22632,7 +22846,10 @@
     { nome: "OROCHI + 9444 CONQUISTADORES", codigo: 'gAAMAw0DDgMNAwwDDQQMBA4EAAUBBQwFDQUOBQAFEgoMCg0KDg0BBQgFDAUNBQ4FAAoQHg8eCQELChIKCAoCBQgFBwECBQEBAQEBAQEBAQEBAQEBAQEBAQEBAwEDAQMBAwEDAQEBAgECAQIBAgECAQEBAQECAQIBAgEBAQEBAgECAQ8B9ICAgDk0NDQgQ29ucXVpc3RhZG9yZXP0gICANA==' },
     { nome: "OROCHI + MODELO FULL 12.154", codigo: '3AAMAw0DDgMNAwwDDQQMBA4EAAUBBQwFDQUOBQAFEgoMCg0KDg0BBQgFDAUNBQ4FAAoQHg8eCQELChIKCAoCBQgFBwECBQEBAQEBAQEBAQEBAQEBAQEBAQEBAwEDAQMBAwEDAQEBAgECAQIBAgECAQEBAQECAQIBAgEBAQEBAgECAQABAAEAAQABAAEAAQABAAEAAQABAwEDAQMBAwEDAQMBAwEDAQMBAwEKAQsBCwELAQsBCwELAQsBCwELAQsBCwELAQsBCwELAREBEQERAREBEQERAREBEQERAREBDwD0gICATW9kZWxvIEZVTEz0gICANA==' },
     { nome: "N1 - OROCHI JOGA SOZINHO", codigo: 'MgIJAQ8BEAEAAQ0BDAEOAQ0BDAENAQwBDgENAQwBEAEQAQ4BDQEMAQ0BDAEOARABAAEAAQ0BDQEMAQwBDgEQARABDwEAAQABDQEMAQ0BDAEOAQ4BEAEQAQ8BAAENAQwBDgEAAQ0BDAEOARABEAEPAQABAAENAQwBDgEAAQ0BDQEMAQwBDgEOAQ8BAQEIAQ0BDAEOAQgBCAEBAQEBCAEIAQEBAQECAQIBAgESARABEAEPAQ0BDAENAQ4BAAEAAQABAAEAARABDgENAQwBAgECAQIBAgEBAQEBAQEBAQEBAQEBAQEBDwEPARIBEgESARIBAAEAAQ4BDQEMARABEAEPAQ8BEgESARIBEgESAQABAAEAAQEBAQEBAQEBAgECAQIBCAEIAQgBCAEIAQMBAwEDAQMBAwEMAQ4BEAEQARABDwEPARIBEgESARABEAESARIBDwEPAQIBAgEBAQEBAAEAAQEBAQEAAQIBAgECAQgBCAEOAQ4BDQENAQ0BDAEMARABEAEPAQ8BEAESARIBCAEIAQIBAQEIAQ0BDAEOAQ8BEgEBAQIBAQEIAQgBCwELAQsBCwELAQsBCwELAQsBCwESAQgBEgEIAQEBCAEHAQIBDwEPARABDgEOAQwBAgECAQ8BDgENAQwBDAENAQ4BEAEPAQ4BDQEMAQ8BDgENAQ0BDAEMAQ4BDwEQAQ4BDQEMARABDgEPAQ4BEAEPARABDwEPARABDwELAQsBDwELAQsBDwELAQsBCgH0gICATjEgLSBPUk9DSEkgSk9HQSBTT1pJTkhP9ICAgDQ=' },
-    { nome: "KRAMPUS PT", codigo: 'EgEAAQkBCgEMAQ0BDgEMAQ0BDAEPAQ0BDgEPAQwBDQEAARABAAEBARABDwEMAQ0BDgEPAQECEAIAAQ8BAAEIAwABEAIOAg8BAAEMBQ0FDwELAgABAQEPAQABAQESBQ4BCAEPAQgBDwEAAQIBDwECAg4BAgIPAQwFDQUOAwgFAwMOBQAFDwISDwEKDAENAQwBDQEPAQwBDQEMAQ0BDAENAQAFDAENAQwBDQEPAQEFAgULCAgEDgIPAQwBDQEPAQwBDQEMAQ8BDQEMAQ0BDgMDAggGDAENAQ4BAgUOAQ8BDAENAQcBDwoMAQ0BDAELCg0BDgMBBQIFDgUQGAMBAwEDAQMBAwEDAQMBAwEDAQMBEQERAREBCgD0gICAS3JhbXB1cyBQVPSAgIA0' }
+    { nome: "KRAMPUS PT", codigo: 'EgEAAQkBCgEMAQ0BDgEMAQ0BDAEPAQ0BDgEPAQwBDQEAARABAAEBARABDwEMAQ0BDgEPAQECEAIAAQ8BAAEIAwABEAIOAg8BAAEMBQ0FDwELAgABAQEPAQABAQESBQ4BCAEPAQgBDwEAAQIBDwECAg4BAgIPAQwFDQUOAwgFAwMOBQAFDwISDwEKDAENAQwBDQEPAQwBDQEMAQ0BDAENAQAFDAENAQwBDQEPAQEFAgULCAgEDgIPAQwBDQEPAQwBDQEMAQ8BDQEMAQ0BDgMDAggGDAENAQ4BAgUOAQ8BDAENAQcBDwoMAQ0BDAELCg0BDgMBBQIFDgUQGAMBAwEDAQMBAwEDAQMBAwEDAQMBEQERAREBCgD0gICAS3JhbXB1cyBQVPSAgIA0' },
+    { nome: "OROCHI - KRAMPUS BR N5 + FARM", codigo: 'ngEMAw0DDgMNAwwDDQQMBA4EAAUBBQwFDQUOBQAFEgoMCg0KDg0PAQ8BDwEPAQ8BDwEPAQ8BDwEPAQ8BDwEPAQ8BDwEQARABEAEQARABEAEQARABEAEQARABEAEQARABEAEQAQABAAEAAQABAAEAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEIAQgBCAEIAQgBCAEIAQgBCAEIAQIBAgECAQIBAgECAQIBAgECAQIBAwEDAQMBAwECAQIBCwELAQsBCwELAQsBCQEIAQgBCAEIAQgBEgESARIBEgESAQ8BDwEPAQ8BDwEPAQ8BDwEPAREBEQERAQABAAEQAQABAAEQARABEAEAARABAAEAAQEBAQEBAQEBAgECAQIBAwEDAQMBAwEIAQgBCAEIAQgBCwELAQsBCwEHAQEBAQEBAQIBEAEQAQEBAgEBAQIBAgEQAQIBDQENAQwBDQEMAQ0BDAEOAQ4BEAEPARIBEgEOAQ0BDAEMAQ4BEAEPAQ4BEgESARIBDwEQARABEAEQAQ8BDwEPAQsBCwELAQsBCwELAQsBCwEKAPSAgIBPcm9jaGkgS3JhbXB1cyBCUiBONSArIEZhcm30gICANA==' },
+    { nome: "OROCHI - KRAMPUS BR N5 S/FARM", codigo: 'ngEMAw0DDgMNAwwDDQQMBA4EAAUBBQwFDQUOBQAFEgoMCg0KDg0PAQ8BDwEPAQ8BDwEPAQ8BDwEPAQ8BDwEPAQ8BDwEQARABEAEQARABEAEQARABEAEQARABEAEQARABEAEQAQABAAEAAQABAAEAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEIAQgBCAEIAQgBCAEIAQgBCAEIAQIBAgECAQIBAgECAQIBAgECAQIBAwEDAQMBAwECAQIBCwELAQsBCwELAQsBCQEIAQgBCAEIAQgBEgESARIBEgESAQ8BDwEPAQ8BDwEPAQ8BDwEPAREBEQERAQABAAEQAQABEAEAARABEAEAARABAAEQAQABEAENAQwBDQENAQwBDgEMAQ0BDAEOAQ4BDQEMAQ4BEAEOAQgBCAEBAQEBCAEIAQEBAgEIAQsBCwELAQsBBwEQAQsBCwELAQEBAQECAQIBAQEBAQsBCwELAQsBCwEQARABEgECAQEBEgEQAQIBAgEBAQIBAgEPARABEgESAQ8BEgEQAQ8BDwEPAQ8BAwEDAQMBAwEKAPSAgIBPcm9jaGkgS3JhbXB1cyBCUiBONSBTL0ZBUk30gICANA==' },
+    { nome: "OROCHI - KRAMPUS BR N5 - JOGAR SOZINHO", codigo: 'ngEMAw0DDgMNAwwDDQQMBA4EAAUBBQwFDQUOBQAFEgoMCg0KDg0PAQ8BDwEPAQ8BDwEPAQ8BDwEPAQ8BDwEPAQ8BDwEQARABEAEQARABEAEQARABEAEQARABEAEQARABEAEQAQABAAEAAQABAAEAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEIAQgBCAEIAQgBCAEIAQgBCAEIAQIBAgECAQIBAgECAQIBAgECAQIBAwEDAQMBAwECAQIBCwELAQsBCwELAQsBCQEIAQgBCAEIAQgBEgESARIBEgESAQ8BDwEPAQ8BDwEPAQ8BDwEPAREBEQERAQABAAEQARABAAEAARABEAEIAQgBCAEIAQgBCwELAQsBCwEHAQ0BDQEMAQ4BEAEQAQEBAQEBAQIBAgECARABEgESAQ4BDQENAQwBDAEOAQ0BDAEBAQEBAQEBAQEBDAEAAQABAAELAQEBDgELAQ4BCwEQARABEgELARIBAgECAQsBEgEQARABCwEPAQIBAgEPAQsBCwECARABDwEQARABDwEPAQ8BAwEDAQMBAwEKAPSAgIBLcmFtcHVzIE41IC0gSm9nYXIgU296aW5ob/SAgIA0' }
   ];
   // transforma os códigos em modelos {id,nome,passos}
   function n0ModelosProntos() {
@@ -22782,7 +22999,7 @@
      e religa cada ferramenta no máximo 1 vez a cada 4 min. Pra parar de vez: Parar tudo da automação. */
   (function orkVigiaCruciais() {
     var ultimo = {}, faltaFarm = 0;
-    function lerAut(d) { return d === 'n0' ? n0Ler() : (d === 'n9' ? n9Ler() : (d === 'n4' ? n4Ler() : (d === 'kr' ? krLer() : null))); }
+    function lerAut(d) { return d === 'n0' ? n0Ler() : (d === 'n9' ? n9Ler() : (d === 'n4' ? n4Ler() : (d === 'kr' ? krLer() : (d === 'kb' ? kbLer() : null)))); }
     function pode(k) { var t = ultimo[k] || 0; if (Date.now() - t < 4 * 60000) { return false; } ultimo[k] = Date.now(); return true; }
     function passo() {
       try {
@@ -22807,7 +23024,7 @@
           if (faltaFarm >= 2 && pode('farm')) {
             faltaFarm = 0;
             if (dono === 'n0') { n0LigarFerramenta(c.farmTipo === 'keypress' ? 'keypress' : 'farm', c); }
-            else if (dono === 'n9') { n9LigarFarm(); } else if (dono === 'n4') { n4LigarFarm(); } else if (dono === 'kr') { krLigarFarm(); }
+            else if (dono === 'n9') { n9LigarFarm(); } else if (dono === 'n4') { n4LigarFarm(); } else if (dono === 'kr') { krLigarFarm(); } else if (dono === 'kb') { kbLigarFarm(); }
             console.log('[OROCHIKING] Vigia (' + dono + '): Farm estava parado — religado.'); return;
           }
         } else { faltaFarm = 0; }
@@ -23057,6 +23274,7 @@
       if (dono === 'n9' && n9Ler().rodando && n9Ler().ger) { n9GerConfigurar(false); }
       else if (dono === 'n4' && n4Ler().rodando && n4Ler().ger) { n4GerConfigurar(false); }
       else if (dono === 'kr' && krLer().rodando && krLer().ger) { krGerConfigurar(false); }
+      else if (dono === 'kb' && kbLer().rodando && kbLer().ger) { kbGerConfigurar(false); }
     } catch (e) {}
   }, 8 * 60000 + Math.floor(Math.random() * 120000));
   function n9IdModelo9444() {
@@ -23295,7 +23513,7 @@
   function krIdModelo9444() {
     var pr = n0ModelosProntos();
     // v279: padrão da KR = OROCHI - ACADEMIA CONQUISTADORES (se não achar, cai pro 9444)
-    for (var i0 = 0; i0 < pr.length; i0++) { if (/KRAMPUS/i.test(pr[i0].nome)) { return pr[i0].id; } }
+    for (var i0 = 0; i0 < pr.length; i0++) { if (/KRAMPUS PT/i.test(pr[i0].nome)) { return pr[i0].id; } }
     for (var i = 0; i < pr.length; i++) { if (/ACADEMIA CONQUISTADORES/i.test(pr[i].nome)) { return pr[i].id; } }
     for (var j = 0; j < pr.length; j++) { if (/9444/.test(pr[j].nome)) { return pr[j].id; } }
     return pr.length ? pr[pr.length - 1].id : 'ork7';
@@ -23499,6 +23717,238 @@
       (function () {
         var hd = box.querySelector('#kr-hd'), ox = 0, oy = 0, dragging = false;
         hd.addEventListener('mousedown', function (e) { if (e.target.id === 'kr-x') { return; } dragging = true; var r = box.getBoundingClientRect(); ox = e.clientX - r.left; oy = e.clientY - r.top; box.style.position = 'fixed'; box.style.margin = '0'; e.preventDefault(); });
+        document.addEventListener('mousemove', function (e) { if (!dragging) { return; } box.style.left = (e.clientX - ox) + 'px'; box.style.top = (e.clientY - oy) + 'px'; });
+        document.addEventListener('mouseup', function () { dragging = false; });
+      })();
+    }
+    desenhar();
+  }
+
+
+  /* ============================================================
+     KRAMPUS BR — cópia da Krampus PT (mesma setagem), com os modelos de construção "Krampus BR N5".
+  ============================================================ */
+  function kbChave() { return 'ork_kb_' + n0Mundo(); }
+  function kbLer() {
+    var p = { farm: true, rec: true, ci: true, ger: true, coletor: true, pesq: true, cunhar: true, noblar: true, rodando: false, recModo: 'farm' };
+    try { var c = JSON.parse(localStorage.getItem(kbChave()) || 'null'); if (c && typeof c === 'object') { for (var k in c) { p[k] = c[k]; } } } catch (e) {}
+    return p;
+  }
+  function kbGravar(c) { try { localStorage.setItem(kbChave(), JSON.stringify(c)); } catch (e) {} }
+  function kbFarmPadrao() {
+    var set = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+    set('fh_cl_minimo', '30'); set('fh_cp_minimo', '0'); set('fh_recurso_minimo', '50000');
+    set('fh_muralha_max', ''); set('fh_ritmo_humano', '0'); set('fh_prioriza_rica', '0');
+    set('fh_saque_min', '8000'); set('fh_saque_min_on', '0'); set('fh_por_visita', '1'); set('fh_paginas', '1'); set('fh_uma_aba', '1');
+  }
+  function kbRecCfg() { var m = kbLer().recModo; return orkRecModelo(m === 'atk' || m === 'def' ? m : 'farm'); }
+  function kbIdModelo9444() {
+    var pr = n0ModelosProntos();
+    // padrão do Krampus BR = OROCHI - KRAMPUS BR N5 - JOGAR SOZINHO (se não achar, cai pra Academia Conquistadores / 9444)
+    for (var i0 = 0; i0 < pr.length; i0++) { if (/KRAMPUS BR N5 - JOGAR SOZINHO/i.test(pr[i0].nome)) { return pr[i0].id; } }
+    for (var i = 0; i < pr.length; i++) { if (/ACADEMIA CONQUISTADORES/i.test(pr[i].nome)) { return pr[i].id; } }
+    for (var j = 0; j < pr.length; j++) { if (/9444/.test(pr[j].nome)) { return pr[j].id; } }
+    return pr.length ? pr[pr.length - 1].id : 'ork7';
+  }
+  function kbCiCfg() {
+    var c = ciLer();
+    try { var pr = n0ModelosProntos(); if (pr.length) { c.modelos = pr; var esc9 = kbLer().modeloCi; if (!pr.some(function (m) { return m.id === esc9; })) { esc9 = ''; } c.regras = [{ grupo: '0', grupoNome: 'Todas as aldeias', modelo: esc9 || kbIdModelo9444() }]; } } catch (e) {}
+    // v256: opções exatas do print — fila 5, a cada 1 min, fazenda 10%, armazém 80%, desconto/reduzir/grátis/missões/recompensas desligados
+    c.fila = 5; c.intervalo = 1; c.intervaloUni = 'min'; c.proximoEm = 0;
+    c.fazendaPct = 10; c.armazemPct = 80;
+    c.desconto20 = false; c.descontoNivel = 10;
+    c.reduzir = false; c.reduzirMin = 60; c.reduzirMax = 3;
+    c.finalizarGratis = false; c.missoes = false; c.recompensas = false;
+    return c;
+  }
+  function kbColetorPadrao() {
+    var over = { grupo: '0', raio: 550, maxPorOrigem: 99, pontosMin: 0, pontosMax: 12500, modelo: 'a', pausa: 230, repetirAlvo: false, pularAssistente: true, pularEmVoo: true, priorizarRecentes: true, repetir: true, intervalo: 1, detalhado: false };
+    try { var cur = JSON.parse(localStorage.getItem('orochiking_cfg_' + location.host) || '{}'); if (!cur || typeof cur !== 'object') { cur = {}; } for (var k in over) { cur[k] = over[k]; } localStorage.setItem('orochiking_cfg_' + location.host, JSON.stringify(cur)); } catch (e) {}
+    try { var api = window.__OROCHIKING__; if (api && api.cfg) { var live = api.cfg(); for (var k2 in over) { live[k2] = over[k2]; } } } catch (e) {}
+  }
+  function kbPesqCfg() {
+    var c = pmLerCfg(); c.porModelo = 'kb'; c.fundo = true; c.repetir = 15; c.repetirUni = 'seg'; // v301: Pesquisa das automações = a cada 15 seg
+    var todas = ['spear', 'sword', 'axe', 'archer', 'spy', 'light', 'marcher', 'heavy', 'ram', 'catapult'];
+    var doMundo = (window.game_data && Array.isArray(game_data.units)) ? game_data.units : null;
+    c.ativo = false; c.grupo = '0'; c.nivel = 0; c.unidades = doMundo ? todas.filter(function (u) { return doMundo.indexOf(u) >= 0; }) : todas; c.eMin = 0.5; c.eMax = 0.7;
+    return c;
+  }
+  function kbCunharPadrao() {
+    try { gravarRegrasCunhar({ max: 0, guardar: 2 }); } catch (e) {}
+    try { gravarConfigCunhar({ ativo: false, intervaloMs: 60000, foraAcad: true, modoPaginas: 'tudo', proximoEm: 0, grupo: '0', grupoNome: 'Todas as aldeias' }); } catch (e) {}
+  }
+  function kbNobCfg() {
+    // Krampus BR — configuração do print do usuário (v289)
+    var c = nobLer();
+    c.grupo = '0'; c.grupoNome = 'Todas as aldeias';
+    c.espacamento = 5; c.raio = 1000; c.distMax = 1000; c.pontosMin = 0; c.pontosMax = 13000;
+    c.priorizarBonus = false; c.soBonus = false; c.espacoMinhas = true; c.reduzirAuto = true; c.vizMin = 2;
+    try { c.bonusTipos = NOB_BONUS.map(function (b) { return b[0]; }); } catch (e) {}
+    c.continentes = ''; c.refs = [];
+    c.nobres = 4; c.reforco = 1; c.maxSimult = 0; c.intervaloUni = 'seg'; c.intervaloMin = 22;
+    c.escoltas = [{ u: 'spear', n: 255 }, { u: 'light', n: 22 }, { u: 'axe', n: 55 }];
+    c.full = false; c.predio = ''; c.somar = false; c.combinar = false; c.envioMin = 0.5; c.envioMax = 0.8;
+    c.produzir = true; c.produzirMax = 12; c.produzirRaio = 47; c.produzirAldeias = 1; c.juntarNobres = true; c.prodMin = 0.7; c.prodMax = 1.5;
+    c.retirarApoio = true; c.pesquisar = true; c.recrutarEsp = 50; c.explorarQtd = 10; c.vizinhasMin = 1;
+    c.proximoEm = 0;
+    return c;
+  }
+  function kbGerEscolher(lista, testes, campoNome) {
+    lista = (lista || []).filter(function (m) { return m && (m[campoNome] || m.id != null); });
+    for (var i = 0; i < testes.length; i++) {
+      for (var j = 0; j < lista.length; j++) { if (testes[i].test(String(lista[j][campoNome] || ''))) { return lista[j]; } }
+    }
+    return lista[0] || null;
+  }
+  async function kbGerConfigurar(ligar) {
+    var cat = null;
+    try { cat = await gerAtualizarCatalogo(); } catch (e) { cat = gerLerCatalogo(); }
+    cat = cat || { construcao: [], tropas: [], pesquisa: [] };
+    var cons = kbGerEscolher(cat.construcao, [/academia/i, /9444/, /conquist/i], 'nome');
+    var trop = kbGerEscolher(cat.tropas, [/farm/i], 'nome');
+    var pesq = kbGerEscolher(cat.pesquisa, [/pesquis/i, /research/i, /tropa|troop|unit/i, /\ball\b/i, /tudo|todas/i], 'nome');
+    var ee = orkGerAplicarEscolhas(kbLer(), cat, cons, trop, pesq); cons = ee.cons; trop = ee.trop; pesq = ee.pesq;
+    var c = gerLer();
+    c.regras = (cons || trop) ? [{ grupo: ee.gid, grupoNome: ee.gnome, cons: cons ? String(cons.id) : '', consNome: cons ? String(cons.nome || cons.id) : '', trop: trop ? String(trop.nome) : '' }] : [];
+    c.consModo = 'jogo'; c.recModo = 'jogo'; c.maxFila = 5; c.semRegraUsaAldeia = false;
+    c.intervaloMin = 1; c.intervaloUni = 'min';
+    c.pesquisar = true; c.pesqGrupo = ee.gid; c.pesqGrupoNome = ee.gnome;
+    if (pesq) { c.pesqModo = 'jogo'; c.pesqTemplate = String(pesq.id); c.pesqTemplateNome = String(pesq.nome || pesq.id); }
+    else { c.pesqModo = 'painel'; c.pesqUnidades = gerUnidadesPesquisaveis(); } // sem modelo de pesquisa no jogo: pesquisa pelo painel
+    gerLog('Krampus BR: construção "' + (cons ? cons.nome : '—') + '", tropas "' + (trop ? trop.nome : '—') + '", pesquisa "' + (pesq ? pesq.nome : 'pelo painel') + '" (Todas as aldeias, fila 5, 1 min).');
+    if (!c.regras.length && !c.pesquisar) { gerGravar(c); return c; }
+    if (ligar) { c.ativo = true; c.proximoEm = 0; c.feitos = []; }
+    gerGravar(c);
+    if (ligar) { try { gerMostrarBolinha(); gerRodarCiclo(); } catch (e) {} }
+    return c;
+  }
+  function kbSetarConfig() {
+    orkRpvPadraoDesligado();
+    try { var lg = kbLer(); lg.farm = true; lg.rec = true; lg.ci = true; lg.ger = true; lg.coletor = true; lg.pesq = true; lg.cunhar = true; lg.noblar = true; kbGravar(lg); } catch (e) {}
+    try { kbGerConfigurar(false); } catch (e) {}
+    kbFarmPadrao();
+    try { recGravar(kbRecCfg()); } catch (e) {}
+    try { ciGravar(kbCiCfg()); } catch (e) {}
+    kbColetorPadrao();
+    try { pmGravarCfg(kbPesqCfg()); } catch (e) {}
+    kbCunharPadrao();
+    try { nobGravar(kbNobCfg()); } catch (e) {}
+  }
+  function kbLigarFarm() {
+    kbFarmPadrao();
+    try { rodarFarmar(); } catch (e) {}
+    var tent = 0, t = setInterval(function () {
+      tent++;
+      var pop = document.getElementById('farmhard-popup');
+      if (pop) {
+        try { var bv = pop.querySelector('.fh-vel[data-fator="2"]') || pop.querySelector('[data-fator="2"]'); if (bv) { bv.click(); } } catch (e) {}
+        try { var gr = pop.querySelector('.fh-opcao-input[value="4"]'); if (gr && !gr.checked) { gr.checked = true; gr.dispatchEvent(new Event('change', { bubbles: true })); } } catch (e) {}
+        try { var ini = document.getElementById('fh-iniciar'); if (ini) { ini.click(); clearInterval(t); return; } } catch (e) {}
+      }
+      if (tent > 25) { clearInterval(t); }
+    }, 300);
+  }
+  function kbLigar() {
+    var c = kbLer(), P = [];
+    window.orkAutoAssumir('kb');
+    // v254: o Rodar por vez NÃO é mais ligado sozinho (padrão: desligado; ligue no topo do painel se quiser)
+    P.push(function () { if (c.noblar) { try { var nb = kbNobCfg(); nb.ativo = true; nobGravar(nb); nobRetomar(); } catch (e) {} } });
+    P.push(function () { if (c.farm) { kbLigarFarm(); } });
+    P.push(function () { if (c.coletor) { try { kbColetorPadrao(); var api = window.__OROCHIKING__; if (api && api.cfg) { var cc = api.cfg(); cc.ativo = true; cc.repetir = true; try { api.abrir(); } catch (e) {} try { api.iniciar(); } catch (e) {} } } catch (e) {} } });
+    P.push(function () { if (c.ci) { try { var ci = kbCiCfg(); ci.ativo = true; ciGravar(ci); ciMostrarBolinha(); ciRodarCiclo(); } catch (e) {} } });
+    P.push(function () { if (c.rec) { try { recGravar(kbRecCfg()); recMostrarBolinha(); recRodarCiclo(); } catch (e) {} } });
+    P.push(function () { if (c.pesq) { try { var pm = kbPesqCfg(); pm.ativo = true; pmGravarCfg(pm); setTimeout(function () { pmRetomar(true); }, 4000); } catch (e) {} } });
+    P.push(function () { if (c.cunhar) { try { kbCunharPadrao(); n0LigarCunhar(); } catch (e) {} } });
+    P.push(function () { if (c.ger) { try { kbGerConfigurar(true); } catch (e) {} } });
+    c.rodando = true; kbGravar(c);
+    orkEscalonar(P);
+  }
+  function kbPararTudo() {
+    window.orkAutoLiberar('kb');
+    try { if (window.__FarmHardParar) { window.__FarmHardParar(); } } catch (e) {}
+    try { recParar('Krampus BR parado'); } catch (e) {}
+    try { ciParar('Krampus BR parado'); } catch (e) {}
+    try { if (window.__OROCHIKING__ && window.__OROCHIKING__.parar) { window.__OROCHIKING__.parar(); } } catch (e) {}
+    try { var pm = pmLerCfg(); pm.ativo = false; pmGravarCfg(pm); } catch (e) {}
+    try { pararCunharPorSeguranca(); } catch (e) {}
+    try { nobParar('Krampus BR parado'); } catch (e) {}
+    try { gerParar('Krampus BR parado'); } catch (e) {}
+    var c = kbLer(); c.rodando = false; kbGravar(c);
+  }
+  function kbAbrirFerramenta(id) {
+    try {
+      if (id === 'farm') { rodarFarmar(); }
+      else if (id === 'rec') { rodarRecrutador(); }
+      else if (id === 'ci') { rodarConstrucaoInd(); }
+      else if (id === 'coletor') { if (window.__OROCHIKING__ && window.__OROCHIKING__.abrir) { window.__OROCHIKING__.abrir(); } }
+      else if (id === 'pesq') { rodarPesqMassa(); }
+      else if (id === 'cunhar') { rodarCunhar(); }
+      else if (id === 'noblar') { rodarNobre(); }
+      else if (id === 'ger') { rodarGerente(); }
+      else if (id === 'ataque') { try { var fa = FERRAMENTAS_POR_ID.ataque; if (fa) { orkExecutar(fa); } else { rodarAtaque(); } } catch (e2) { rodarAtaque(); } }
+    } catch (e) {}
+  }
+  function kbEstilo() {
+    n0Estilo();
+    if (document.getElementById('ork-kb-estilo')) { return; }
+    var base = document.getElementById('ork-n0-estilo');
+    var st = document.createElement('style'); st.id = 'ork-kb-estilo';
+    st.textContent = (base ? base.textContent : '').replace(/#ork-n0\b/g, '#ork-kb');
+    document.head.appendChild(st);
+  }
+  function checaKB() { return !!(window.game_data && game_data.village && game_data.village.id); }
+  function rodarKB() {
+    kbEstilo();
+    var velho = document.getElementById('ork-kb-ov'); if (velho) { velho.remove(); }
+    var ov = document.createElement('div'); ov.id = 'ork-kb-ov';
+    var box = document.createElement('div'); box.id = 'ork-kb';
+    ov.appendChild(box); document.body.appendChild(ov);
+    ov.addEventListener('mousedown', function (e) { if (e.target === ov) { ov.remove(); } });
+    function linha(ico, nome, sub, key, cfg) {
+      return '<div class="row"><span class="ico">' + ico + '</span><div class="nm">' + nome + (sub ? ' <small>' + sub + '</small>' : '') + '</div>' +
+        '<button class="pill" data-tog="' + key + '"></button><span class="cfg" data-cfg="' + cfg + '">⚙</span></div>';
+    }
+    function desenhar() {
+      var c = kbLer();
+      box.innerHTML =
+        '<div class="hd" id="kb-hd"><span>⚡</span><span class="t">Krampus BR</span><span class="x" id="kb-x">✕</span></div>' +
+        '<div class="bd">' +
+          '<div style="background:#2a1a3a;border:1px solid #c58af9;border-radius:8px;padding:6px 10px;margin:0 0 6px 0;color:#e6d2ff;font-size:11.5px;line-height:1.4;font-weight:600">💎 <b>Precisa de Conta Premium ativa.</b> O <b>Noblar</b> e o <b>Coletor Hard</b> leem suas aldeias pela <i>Visão Geral Combinada</i>, que só existe com Premium. Sem ela, eles ficam em "0 alvos" / "Nenhuma aldeia" e não funcionam.</div>' +
+          '<div class="inst">🏆 Preset pra <b>conquistar bárbaras</b>: farma, constrói (<b>modelo Krampus BR</b>), recruta (<b>Farmar, Ataque ou Defesa</b>), coleta, pesquisa, cunha e <b>nobla bárbaras sozinho</b>.' +
+            '<div class="l2">Ligue com <b>Cavalaria Leve</b> já em casa. Você só resolve o <b>captcha</b> quando aparecer. Dá pra ajustar cada ferramenta no ⚙.</div></div>' +
+          '<button class="setar" id="kb-setar">⚡ Setar Configuração Krampus BR</button>' +
+          '<div class="setsub">Setar = carrega o padrão (não começa). <b style="color:#9ad29a">▶ Ligar</b> embaixo começa a rodar.</div>' +
+          '<div style="background:#3a2a00;border:2px solid #ffc400;border-radius:8px;padding:8px 10px;margin:6px 0;color:#ffe28a;font-size:12px;line-height:1.45;font-weight:600">⚠️ <b>PARA O NOBLAR RODAR SEM PARAR:</b> no <b>Assistente de Saque</b>, <u>desative algumas unidades</u> do farm (as que o Noblar usa na escolta, ex.: lanceiro, cav. leve, bárbaro...). O <b>Farm tem prioridade</b> — se o farm usar <b>todas</b> as unidades, o nobre <b>não sai por falta de tropas</b>.</div>' +
+          '<div class="sec"><span class="n">1</span> FARM</div>' +
+          linha('🚜', 'Farm Hard', '2x · 4 grupos · 1 aba', 'farm', 'farm') +
+          '<div class="sec"><span class="n">2</span> CONSTRUIR / RECRUTAR</div>' +
+          linha('🏛️', 'Construtor Independente', 'modelo Krampus BR N5 - Jogar Sozinho · fila 5 · a cada 1 min', 'ci', 'ci') + orkModeloCiHtml('kb', c, n0ModelosProntos(), kbIdModelo9444()) +
+          linha('⚔️', 'Recrutador', 'Farmar, Ataque ou Defesa (escolha abaixo)', 'rec', 'rec') + '<div class="row"><span class="ico">🎯</span><div class="nm">Modelo do Recrutador</div><div class="seg" id="kb-rm"><span class="' + (c.recModo === 'atk' ? 'sa' : '') + '" data-rm="atk">Ataque</span><span class="' + (c.recModo === 'def' ? 'sd' : '') + '" data-rm="def">Defesa</span><span class="' + ((c.recModo !== 'atk' && c.recModo !== 'def') ? 'sf' : '') + '" data-rm="farm">Farmar KR</span></div></div>' +
+          '<div class="row" style="padding:0 0 4px 34px"><div class="nm" style="font-size:10px;color:#7a7a7a;line-height:1.35;font-weight:400">ℹ️ Ao ligar, o Assistente de Saque tira do farm as tropas que o Noblar usa: Ataque = bárbaros · Farmar = espadachins e bárbaros · Defesa = espadachins.</div></div>' +
+          linha('🧑‍💼', 'Gerente de Conta', 'modelos do jogo (Academia · FARM · Pesquisa) · todas · fila 5 · 1 min', 'ger', 'ger') + orkModelosGerHtml('kb', c, desenhar) +
+          '<div class="sec"><span class="n">3</span> CONQUISTA</div>' +
+          linha('👑', 'Noblar Automático', 'bárbaras · ciclo 22s', 'noblar', 'noblar') +
+          '<div class="row"><span class="ico">⚔️</span><div class="nm">Atacar / Apoiar <small>desligado · você configura manual (⚙)</small></div><span class="pill" style="opacity:.55;cursor:default">Manual</span><span class="cfg" data-cfg="ataque">⚙</span></div>' +
+          '<div class="sec" style="color:#8a8a8a">EXTRAS <small>— rodam junto, espaçados</small></div>' +
+          linha('⛏️', 'Coletor Hard', '1 em 1 min · raio 550', 'coletor', 'coletor') +
+          linha('🔬', 'Pesquisar em Massa', 'todas as tropas · nível 1', 'pesq', 'pesq') +
+          linha('🪙', 'Cunhagem', 'todas as páginas · guardar 2 · 1 min', 'cunhar', 'cunhar') +
+          '<button class="ligar" id="kb-ligar">▶ Ligar Krampus BR</button>' +
+          '<div class="ft"><button class="parar" id="kb-parar">⏸ Parar tudo</button><button class="fechar" id="kb-fechar">Fechar</button></div>' +
+          '<div class="stt" id="kb-stt" style="color:' + (c.rodando ? '#58c47a' : '#8a8a8a') + '">' + (c.rodando ? '✔ Rodando · comandos espaçados' : '⏸ Parado — clique em ▶ Ligar pra começar') + '</div>' +
+        '</div>';
+      box.querySelectorAll('.pill[data-tog]').forEach(function (b) { var k = b.getAttribute('data-tog'); b.classList.toggle('on', !!c[k]); b.textContent = c[k] ? '✓ Ligado' : 'Desligado'; b.addEventListener('click', function () { var n = kbLer(); n[k] = !n[k]; kbGravar(n); desenhar(); }); });
+      orkModelosBind(box, 'kb', kbLer, kbGravar, function () { ciGravar(kbCiCfg()); }, function () { kbGerConfigurar(false); }, desenhar);
+      box.querySelectorAll('[data-rm]').forEach(function (s) { s.addEventListener('click', function () { var n = kbLer(); var v = s.getAttribute('data-rm'); n.recModo = (v === 'atk' || v === 'def') ? v : 'farm'; kbGravar(n); if (n.rodando && n.rec) { try { recGravar(kbRecCfg()); recRodarCiclo(); } catch (e) {} } desenhar(); }); });
+      box.querySelectorAll('.cfg[data-cfg]').forEach(function (g) { g.addEventListener('click', function () { kbAbrirFerramenta(g.getAttribute('data-cfg')); }); });
+      box.querySelector('#kb-x').addEventListener('click', function () { ov.remove(); });
+      box.querySelector('#kb-fechar').addEventListener('click', function () { ov.remove(); });
+      box.querySelector('#kb-setar').addEventListener('click', function () { var btn = this; try { kbSetarConfig(); } catch (e) {} var s = box.querySelector('#kb-stt'); s.style.color = '#58c47a'; s.textContent = '✔ Configurações setadas pro padrão Krampus BR. Agora clique em ▶ Ligar.'; var t0 = btn.innerHTML; btn.innerHTML = '✔ Configurações setadas!'; setTimeout(function () { try { btn.innerHTML = t0; } catch (e) {} }, 1600); });
+      box.querySelector('#kb-ligar').addEventListener('click', function () { orkLigarComLA('kb'); });
+      box.querySelector('#kb-parar').addEventListener('click', function () { kbPararTudo(); desenhar(); });
+      (function () {
+        var hd = box.querySelector('#kb-hd'), ox = 0, oy = 0, dragging = false;
+        hd.addEventListener('mousedown', function (e) { if (e.target.id === 'kb-x') { return; } dragging = true; var r = box.getBoundingClientRect(); ox = e.clientX - r.left; oy = e.clientY - r.top; box.style.position = 'fixed'; box.style.margin = '0'; e.preventDefault(); });
         document.addEventListener('mousemove', function (e) { if (!dragging) { return; } box.style.left = (e.clientX - ox) + 'px'; box.style.top = (e.clientY - oy) + 'px'; });
         document.addEventListener('mouseup', function () { dragging = false; });
       })();
@@ -24811,6 +25261,364 @@
   function checaRadar() { return true; }
   function rodarRadar() { rdrAbrirModal(); }
 
+  /* ===== v306: APOIADOR — micro-apoios em massa =====
+     Manda tropas de defesa das suas aldeias pra um ou vários destinos, em comandos pequenos (micro-apoios).
+     Modos: "Máximo" (cada aldeia manda o que tem, as mais perto primeiro) e "Dividir igual" (o total é repartido entre as aldeias).
+     "Chegar até" ignora quem não chega a tempo; "Chegar juntas" faz todos os comandos caírem no mesmo segundo. Precisa de Conta Premium. */
+  var APO_UN = ['spear', 'sword', 'archer', 'spy', 'heavy', 'knight'];
+  var APO_NOMES = { spear: 'Lanceiro', sword: 'Espadachim', archer: 'Arqueiro', spy: 'Explorador', heavy: 'Cav. pesada', knight: 'Paladino', light: 'Cav. leve', marcher: 'Arq. a cavalo', axe: 'Bárbaro' };
+  var APO_POP = { spear: 1, sword: 1, archer: 1, spy: 2, heavy: 6, knight: 10, light: 4, marcher: 5, axe: 1 };
+  var APO_VEL = { spear: 18, sword: 22, archer: 18, spy: 9, heavy: 11, knight: 10, light: 10, marcher: 10, axe: 18 }; // minutos por campo (base)
+  var APO_PADRAO = { destinos: '', tropas: {}, reserva: {}, modoAlvos: 'fixo', modo: 'max', loteTipo: 'tropa', loteValor: 500, maxCmds: 50, pausa: 250, ateAtivo: false, ate: '', juntas: false, grupo: '0', excluir: '' };
+  var apoRodando = false, apoParando = false, apoPrevia = null, apoLogs = [];
+  function apoChave() { return 'ork_apoiador_cfg_' + ((window.game_data && game_data.world) || ''); }
+  function apoLer() {
+    var c = JSON.parse(JSON.stringify(APO_PADRAO));
+    try { var s = JSON.parse(localStorage.getItem(apoChave()) || 'null'); if (s && typeof s === 'object') { for (var k in s) { c[k] = s[k]; } } } catch (e) {}
+    if (!c.tropas || typeof c.tropas !== 'object') { c.tropas = {}; }
+    if (!c.reserva || typeof c.reserva !== 'object') { c.reserva = {}; }
+    return c;
+  }
+  function apoGravar(c) { try { localStorage.setItem(apoChave(), JSON.stringify(c)); } catch (e) {} }
+  function apoLog(t) {
+    try { console.log('[OROCHIKING] Apoiador: ' + t); } catch (e) {}
+    apoLogs.push(new Date().toLocaleTimeString('pt-BR') + '  ' + t); if (apoLogs.length > 120) { apoLogs.shift(); }
+    var el = document.getElementById('ork-apo-log'); if (el) { el.textContent = apoLogs.slice(-18).reverse().join('\n'); }
+  }
+  function apoStatus(t) { var el = document.getElementById('ork-apo-status'); if (el) { el.textContent = t || ''; } }
+  // ms por campo de cada unidade (velocidade do mundo × velocidade das unidades)
+  function apoMsCampo(u) {
+    var sp = parseFloat(window.game_data && game_data.speed) || 1, us = parseFloat(window.game_data && game_data.unit_speed) || 1;
+    return ((APO_VEL[u] || 18) * 60000) / (sp * us);
+  }
+  function apoDist(a, b) { return Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)); }
+  // lê "123|456 124|457 ..." em lista única
+  function apoLerCoords(txt) {
+    var out = [], vis = {}, re = /(\d{1,3})\s*\|\s*(\d{1,3})/g, m;
+    while ((m = re.exec(String(txt || '')))) { var k = (+m[1]) + '|' + (+m[2]); if (!vis[k]) { vis[k] = 1; out.push({ x: +m[1], y: +m[2], coord: k }); } }
+    return out;
+  }
+  // PLANEJADOR (puro): decide quem manda o quê pra quem. p = { origens:[{id,x,y,coord,tropas}], alvos:[{id,x,y,coord}], total:{u:n}, reserva:{u:n},
+  //   modoAlvos:'fixo'|'dividir', modo:'max'|'igual', loteTipo:'tropa'|'pop', loteValor:n, maxCmds:n, agora:ms, limiteMs:ms|0, ms:function(u) }
+  function apoPlanejar(p) {
+    var unids = Object.keys(p.total || {}).filter(function (u) { return +p.total[u] > 0; });
+    var res = { cmds: [], faltou: [], semAlvo: [], foraDoPrazo: {}, porAlvo: {} };
+    if (!unids.length || !p.alvos.length) { return res; }
+    var msU = p.ms || apoMsCampo;
+    var disp = {}; // estoque que ainda pode sair de cada origem
+    p.origens.forEach(function (o) { disp[o.id] = {}; unids.forEach(function (u) { disp[o.id][u] = Math.max(0, (+(o.tropas || {})[u] || 0) - (+(p.reserva || {})[u] || 0)); }); });
+    var nA = p.alvos.length;
+    p.alvos.forEach(function (al, ai) {
+      var need = {}, recebido = {};
+      unids.forEach(function (u) {
+        var t = Math.floor(+p.total[u]);
+        need[u] = p.modoAlvos === 'dividir' ? Math.floor(t / nA) + (ai < (t % nA) ? 1 : 0) : t;
+        recebido[u] = 0;
+      });
+      var aloc = {}; // origemId -> {u:n}
+      unids.forEach(function (u) {
+        var el = [];
+        p.origens.forEach(function (o) {
+          if (String(o.id) === String(al.id) || (o.x === al.x && o.y === al.y)) { return; }
+          var av = disp[o.id][u]; if (av <= 0) { return; }
+          var d = apoDist(o, al);
+          if (p.limiteMs > 0 && d * msU(u) > p.limiteMs) { res.foraDoPrazo[o.id] = 1; return; }
+          el.push({ o: o, av: av, d: d, dar: 0 });
+        });
+        el.sort(function (a, b) { return a.d - b.d; });
+        var R = need[u];
+        if (p.modo === 'igual') {
+          var vivos = el.slice();
+          while (R > 0 && vivos.length) {
+            var cota = Math.floor(R / vivos.length), prog = 0;
+            if (cota < 1) { for (var q = 0; q < vivos.length && R > 0; q++) { vivos[q].dar += 1; vivos[q].av -= 1; R--; prog++; } vivos = vivos.filter(function (x) { return x.av > 0; }); if (!prog) { break; } continue; }
+            vivos.forEach(function (x) { var g = Math.min(x.av, cota); x.dar += g; x.av -= g; R -= g; prog += g; });
+            vivos = vivos.filter(function (x) { return x.av > 0; });
+            if (!prog) { break; }
+          }
+        } else {
+          for (var i = 0; i < el.length && R > 0; i++) { var g2 = Math.min(el[i].av, R); el[i].dar = g2; el[i].av -= g2; R -= g2; }
+        }
+        el.forEach(function (x) { if (x.dar > 0) { aloc[x.o.id] = aloc[x.o.id] || { o: x.o, d: x.d, un: {} }; aloc[x.o.id].un[u] = x.dar; disp[x.o.id][u] -= x.dar; recebido[u] += x.dar; } });
+        if (R > 0) { res.faltou.push({ alvo: al.coord, un: u, falta: R }); }
+      });
+      res.porAlvo[al.coord] = recebido;
+      Object.keys(aloc).forEach(function (oid) {
+        var a = aloc[oid], tot = 0, pop = 0;
+        Object.keys(a.un).forEach(function (u) { tot += a.un[u]; pop += a.un[u] * (APO_POP[u] || 1); });
+        var K = 1, lv = Math.floor(+p.loteValor) || 0;
+        if (lv > 0) { K = Math.max(1, Math.ceil((p.loteTipo === 'pop' ? pop : tot) / lv)); }
+        a.K = K; a.tot = tot;
+      });
+      res._aloc = res._aloc || []; res._aloc.push({ alvo: al, aloc: aloc });
+    });
+    // limite de comandos por aldeia de origem (junta lotes se passar)
+    var porOrigem = {};
+    (res._aloc || []).forEach(function (x) { Object.keys(x.aloc).forEach(function (oid) { porOrigem[oid] = (porOrigem[oid] || 0) + x.aloc[oid].K; }); });
+    var mc = Math.max(1, Math.floor(+p.maxCmds) || 50);
+    (res._aloc || []).forEach(function (x) {
+      Object.keys(x.aloc).forEach(function (oid) {
+        var a = x.aloc[oid];
+        if (porOrigem[oid] > mc) { a.K = Math.max(1, Math.floor(a.K * mc / porOrigem[oid])); }
+        a.K = Math.min(a.K, a.tot);
+        var us = Object.keys(a.un), lotes = [];
+        for (var k = 0; k < a.K; k++) { lotes.push({}); }
+        us.forEach(function (u) { var base = Math.floor(a.un[u] / a.K), sobra = a.un[u] % a.K; for (var k2 = 0; k2 < a.K; k2++) { var n2 = base + (k2 < sobra ? 1 : 0); if (n2 > 0) { lotes[k2][u] = n2; } } });
+        lotes.forEach(function (lt) {
+          var us2 = Object.keys(lt); if (!us2.length) { return; }
+          var lento = 0; us2.forEach(function (u) { lento = Math.max(lento, msU(u)); });
+          res.cmds.push({ origem: a.o, alvo: x.alvo, un: lt, dist: a.d, durMs: Math.round(a.d * lento) });
+        });
+      });
+    });
+    delete res._aloc;
+    res.foraDoPrazo = Object.keys(res.foraDoPrazo).filter(function (id) { return !res.cmds.some(function (c) { return String(c.origem.id) === String(id); }); });
+    return res;
+  }
+  // ordem de envio + horário de chegada (T) quando "juntas"
+  function apoOrdenar(plano, juntas) {
+    plano.cmds.sort(function (a, b) { return juntas ? (b.durMs - a.durMs) : (a.dist - b.dist); });
+    return plano;
+  }
+  // ---- horário do servidor ----
+  function apoAgora() { try { return Timing.getCurrentServerTime(); } catch (e) { return Date.now(); } }
+  function apoSegsDia() { var t = ((document.getElementById('serverTime') || {}).textContent || '').match(/(\d{1,2}):(\d{2}):(\d{2})/); return t ? (+t[1]) * 3600 + (+t[2]) * 60 + (+t[3]) : null; }
+  function apoFmtHora(epoch) {
+    var s0 = apoSegsDia(), agora = apoAgora(), base = s0 == null ? null : s0 + (epoch - agora) / 1000;
+    var d = base == null ? new Date(epoch) : null, h, m, s;
+    if (d) { h = d.getHours(); m = d.getMinutes(); s = d.getSeconds(); } else { var b = ((Math.floor(base) % 86400) + 86400) % 86400; h = Math.floor(b / 3600); m = Math.floor(b % 3600 / 60); s = b % 60; }
+    function z(n) { return (n < 10 ? '0' : '') + n; }
+    return z(h) + ':' + z(m) + ':' + z(s);
+  }
+  // "HH:MM:SS" (hora do servidor) -> epoch; erro se já passou
+  function apoPrazo(txt) {
+    var m = String(txt || '').match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if (!m) { return { erro: 'Escreva o horário no formato HH:MM:SS (hora do servidor).' }; }
+    var s0 = apoSegsDia(); if (s0 == null) { return { erro: 'Não consegui ler a hora do servidor na tela.' }; }
+    var alvo = (+m[1]) * 3600 + (+m[2]) * 60 + (+(m[3] || 0)), diff = alvo - s0;
+    if (diff < -43200) { diff += 86400; }
+    if (diff <= 0) { return { erro: 'Esse horário (' + m[0] + ') já passou. Hora do servidor agora: ' + apoFmtHora(apoAgora()) + '.' }; }
+    return { ms: apoAgora() + diff * 1000 };
+  }
+  // ---- destinos: coordenada -> id da aldeia ----
+  var apoMapaCache = null;
+  async function apoMapa() {
+    if (apoMapaCache && Date.now() - apoMapaCache.t < 600000) { return apoMapaCache.m; }
+    var m = {};
+    var r = await fetch('/map/village.txt', { credentials: 'include' }), t = await r.text();
+    t.split('\n').forEach(function (l) { var p = l.split(','); if (p.length >= 4) { m[(+p[2]) + '|' + (+p[3])] = { id: +p[0], jogador: +p[4] || 0 }; } });
+    apoMapaCache = { t: Date.now(), m: m };
+    return m;
+  }
+  async function apoCarregar(c) {
+    var out = { origens: [], alvos: [], naoAchei: [], erro: '' };
+    var coords = apoLerCoords(c.destinos);
+    if (!coords.length) { out.erro = 'Cole as coordenadas dos destinos (ex.: 500|500 501|501).'; return out; }
+    var todas = await nobAldeias(c.grupo || '0');
+    if (!todas.length) { out.erro = 'Não consegui ler as suas aldeias' + (window.__ORK_ALD_DIAG__ ? ' — ' + window.__ORK_ALD_DIAG__ : '') + ' (precisa de Conta Premium).'; return out; }
+    var excl = {}; apoLerCoords(c.excluir).forEach(function (k) { excl[k.coord] = 1; });
+    var proprias = {}; todas.forEach(function (a) { proprias[a.coord] = a; });
+    var mapa = null;
+    for (var i = 0; i < coords.length; i++) {
+      var k = coords[i], id = proprias[k.coord] ? proprias[k.coord].id : 0;
+      if (!id) { if (!mapa) { try { mapa = await apoMapa(); } catch (e) { mapa = {}; } } id = mapa[k.coord] ? mapa[k.coord].id : 0; }
+      if (id) { out.alvos.push({ id: id, x: k.x, y: k.y, coord: k.coord }); } else { out.naoAchei.push(k.coord); }
+    }
+    out.origens = todas.filter(function (a) { return !excl[a.coord]; });
+    out.excluidas = todas.length - out.origens.length;
+    return out;
+  }
+  function apoMontar(c, dados) {
+    var total = {}; APO_UN.forEach(function (u) { if (+c.tropas[u] > 0) { total[u] = Math.floor(+c.tropas[u]); } });
+    var agora = apoAgora(), limite = 0, T = 0, erro = '';
+    if (c.ateAtivo) { var pz = apoPrazo(c.ate); if (pz.erro) { erro = pz.erro; } else { T = pz.ms; limite = Math.max(1, T - agora - 2000); } }
+    var plano = apoPlanejar({ origens: dados.origens, alvos: dados.alvos, total: total, reserva: c.reserva, modoAlvos: c.modoAlvos, modo: c.modo, loteTipo: c.loteTipo, loteValor: c.loteValor, maxCmds: c.maxCmds, limiteMs: limite });
+    apoOrdenar(plano, !!c.juntas);
+    plano.erro = erro; plano.total = total; plano.prazo = T; plano.chegada = 0;
+    if (c.juntas && plano.cmds.length) {
+      var maxDur = 0; plano.cmds.forEach(function (x) { maxDur = Math.max(maxDur, x.durMs); });
+      plano.chegada = T || (agora + plano.cmds.length * 2200 + maxDur + 8000);
+    }
+    return plano;
+  }
+  function apoDur(ms) { var s = Math.round(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + 'h' : '') + (m < 10 && h ? '0' : '') + m + 'min'; }
+  function apoResumo(c, plano, dados) {
+    var L = [], n = plano.cmds.length, ori = {}, maxDur = 0, minDur = 1e18, pop = 0;
+    plano.cmds.forEach(function (x) { ori[x.origem.id] = 1; maxDur = Math.max(maxDur, x.durMs); minDur = Math.min(minDur, x.durMs); Object.keys(x.un).forEach(function (u) { pop += x.un[u] * (APO_POP[u] || 1); }); });
+    if (plano.erro) { L.push('⚠ ' + plano.erro); }
+    L.push('📦 ' + n + ' comando(s) de ' + Object.keys(ori).length + ' aldeia(s) para ' + dados.alvos.length + ' destino(s) · ' + pop.toLocaleString('pt-BR') + ' de população');
+    if (n) { L.push('⏱ Viagem: ' + apoDur(minDur) + (maxDur !== minDur ? ' a ' + apoDur(maxDur) : '') + (plano.chegada ? ' · todos chegam às ' + apoFmtHora(plano.chegada) : (plano.prazo ? ' · prazo ' + apoFmtHora(plano.prazo) : ''))); }
+    dados.alvos.forEach(function (al) {
+      var r = plano.porAlvo[al.coord] || {}, txt = Object.keys(r).filter(function (u) { return r[u] > 0; }).map(function (u) { return r[u].toLocaleString('pt-BR') + ' ' + (APO_NOMES[u] || u); }).join(', ');
+      L.push('  ➜ ' + al.coord + ': ' + (txt || 'nada'));
+    });
+    if (plano.faltou.length) { var fa = {}; plano.faltou.forEach(function (f) { fa[f.un] = (fa[f.un] || 0) + f.falta; }); L.push('⚠ Faltou tropa: ' + Object.keys(fa).map(function (u) { return fa[u].toLocaleString('pt-BR') + ' ' + (APO_NOMES[u] || u); }).join(', ') + ' (não tem tanto nas aldeias, ou não chega no prazo).'); }
+    if (plano.foraDoPrazo.length) { L.push('⏳ ' + plano.foraDoPrazo.length + ' aldeia(s) não chegam até ' + apoFmtHora(plano.prazo) + ' e ficaram de fora.'); }
+    if (dados.naoAchei.length) { L.push('❓ Destino(s) não encontrado(s): ' + dados.naoAchei.join(', ')); }
+    if (c.juntas && plano.chegada && n > 40) { L.push('ℹ Com ' + n + ' comandos cada um leva ~1–2 s pra sair; a chegada pode variar uns segundos.'); }
+    return L.join('\n');
+  }
+  // ---- envio de UM comando de apoio (3 passos da Praça); se "chegarEm", espera e dispara no segundo certo ----
+  async function apoEsperarAte(ms) { while (!apoParando) { var f = ms - apoAgora(); if (f <= 0) { return; } await gerEsperar(Math.min(f, 1000)); } }
+  async function apoEnviarCmd(cmd, chegarEm) {
+    var origem = cmd.origem.id, alvo = cmd.alvo;
+    var r1 = await nobAjax('/game.php?village=' + origem + '&screen=place&ajax=command&target=' + alvo.id + '&client_time=' + nobHora());
+    if (r1.erro) { return { ok: false, erro: r1.erro }; }
+    var d1 = nobDialogo(r1.dialog), cont = {};
+    d1.querySelectorAll('input[id^="unit_input_"]').forEach(function (inp) { cont[inp.id.replace('unit_input_', '')] = parseInt(inp.getAttribute('data-all-count'), 10) || 0; });
+    var uni = {}, total = 0;
+    Object.keys(cmd.un).forEach(function (u) { var n = Math.min(cmd.un[u], cont[u] || 0); if (n > 0) { uni[u] = n; total += n; } });
+    if (!total) { return { ok: false, erro: 'sem tropa em casa na hora', semTropa: true }; }
+    var pares = nobSerializar(d1.querySelector('form') || d1).filter(function (p) { return p[0] !== 'x' && p[0] !== 'y' && p[0] !== 'attack' && p[0] !== 'support'; });
+    pares = pares.map(function (p) { return cont.hasOwnProperty(p[0]) ? [p[0], uni[p[0]] ? String(uni[p[0]]) : ''] : p; });
+    Object.keys(uni).forEach(function (u) { if (!pares.some(function (p) { return p[0] === u; })) { pares.push([u, String(uni[u])]); } });
+    pares.push(['x', String(alvo.x)], ['y', String(alvo.y)], ['support', 'l']);
+    var r2 = await nobAjax('/game.php?village=' + origem + '&screen=place&ajax=confirm&h=' + encodeURIComponent(nobCsrf()) + '&client_time=' + nobHora(), nobCodificar(pares));
+    if (r2.erro) { return { ok: false, erro: r2.erro }; }
+    var d2 = nobDialogo(r2.dialog), dur = nobDuracaoMs(d2) || cmd.durMs, corpo = nobCodificar(nobSerializar(d2.querySelector('form') || d2));
+    var atraso = 0;
+    if (chegarEm) { var saida = chegarEm - dur; await apoEsperarAte(saida); atraso = Math.max(0, apoAgora() - saida); }
+    if (apoParando) { return { ok: false, erro: 'parado' }; }
+    var r3 = await nobAjax('/game.php?village=' + origem + '&screen=place&ajaxaction=popup_command&h=' + encodeURIComponent(nobCsrf()) + '&client_time=' + nobHora(), corpo);
+    if (r3.erro) { return { ok: false, erro: r3.erro }; }
+    return { ok: true, uni: uni, durMs: dur, atraso: atraso };
+  }
+  async function apoExecutar(c, plano, dados) {
+    var ok = 0, falhas = 0, atrasadas = 0, seguidas = 0, enviado = {};
+    apoRodando = true; apoParando = false;
+    try {
+      for (var i = 0; i < plano.cmds.length && !apoParando; i++) {
+        var cmd = plano.cmds[i];
+        while (window.__ORK_CAPTCHA_BLOQUEADO__ && !apoParando) { apoStatus(window.orkTxtPausa ? window.orkTxtPausa('🔒 Captcha — esperando resolver (volta sozinho)') : '🔒 Captcha — esperando resolver'); await gerEsperar(3000); }
+        if (apoParando) { break; }
+        if (plano.chegada) { await apoEsperarAte(plano.chegada - cmd.durMs - 2600); if (apoParando) { break; } }
+        apoStatus('📤 ' + (i + 1) + '/' + plano.cmds.length + ' — ' + cmd.origem.coord + ' ➜ ' + cmd.alvo.coord);
+        var r;
+        try { r = await apoEnviarCmd(cmd, plano.chegada || 0); } catch (e) { r = { ok: false, erro: (e && e.message) || String(e) }; }
+        if (r.ok) {
+          ok++; seguidas = 0; if (r.atraso > 1500) { atrasadas++; }
+          var k = cmd.alvo.coord; enviado[k] = enviado[k] || {}; Object.keys(r.uni).forEach(function (u) { enviado[k][u] = (enviado[k][u] || 0) + r.uni[u]; });
+        } else if (r.erro !== 'parado') {
+          falhas++; seguidas++;
+          apoLog('✖ ' + cmd.origem.coord + ' ➜ ' + cmd.alvo.coord + ': ' + r.erro);
+          if (seguidas >= 6) { apoLog('⛔ 6 falhas seguidas — parei (confira captcha/sessão).'); break; }
+        }
+        if ((i + 1) % 10 === 0) { apoLog('… ' + ok + ' enviado(s), ' + falhas + ' falha(s)'); }
+        await gerEsperar(Math.max(100, +c.pausa || 250) + gerEntre(0, 150));
+      }
+    } finally { apoRodando = false; }
+    var tx = Object.keys(enviado).map(function (k) { return k + ' ← ' + Object.keys(enviado[k]).map(function (u) { return enviado[k][u].toLocaleString('pt-BR') + ' ' + (APO_NOMES[u] || u); }).join(', '); }).join('\n   ');
+    apoLog((apoParando ? '⏹ Parado. ' : '✅ Terminou. ') + ok + ' comando(s) enviado(s)' + (falhas ? ', ' + falhas + ' falha(s)' : '') + (atrasadas ? ', ' + atrasadas + ' saíram com atraso (>1,5 s)' : '') + (tx ? '\n   ' + tx : ''));
+    apoStatus((apoParando ? '⏹ Parado — ' : '✅ Pronto — ') + ok + ' comando(s) enviado(s)' + (falhas ? ', ' + falhas + ' falha(s)' : ''));
+    apoParando = false;
+    return { ok: ok, falhas: falhas };
+  }
+  function apoParar(motivo) { if (apoRodando) { apoParando = true; apoLog('⏹ Parando' + (motivo ? ' (' + motivo + ')' : '') + '...'); } }
+  window.__ORK_APOIADOR_PARAR__ = apoParar;
+
+  function apoAbrirModal() {
+    if (document.getElementById('ork-modal-apo')) { return; }
+    var c = apoLer();
+    var ov = document.createElement('div'); ov.id = 'ork-modal-apo';
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:2147483500;display:flex;align-items:center;justify-content:center;font-family:"Segoe UI",Arial,sans-serif';
+    var inp = 'background:#111;border:1px solid rgba(255,255,255,.12);color:#ececec;padding:5px 6px;border-radius:6px;font-size:11.5px;box-sizing:border-box;font-family:inherit';
+    var sec = 'background:#141414;border:1px solid #262626;border-radius:8px;padding:8px 10px;margin-top:7px';
+    var stit = 'font-size:9.5px;color:#8a8a8a;font-weight:800;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px';
+    var lab = 'display:flex;align-items:center;gap:6px;background:#111;border:1px solid #242424;border-radius:6px;padding:3px 4px 3px 8px;min-width:0';
+    var mundo = (typeof recUnidadesMundo === 'function') ? recUnidadesMundo() : APO_UN;
+    var un = APO_UN.filter(function (u) { return mundo.indexOf(u) !== -1; }); if (!un.length) { un = APO_UN.slice(0, 4); }
+    function q(t) { return String(t).replace(/"/g, '&quot;'); }
+    function campo(id, v, w) { return '<input id="' + id + '" type="number" min="0" value="' + (v || 0) + '" style="' + inp + ';width:' + (w || 78) + 'px;text-align:right">'; }
+    var linhas = un.map(function (u) {
+      return '<div style="display:grid;grid-template-columns:1fr 90px 90px;gap:6px;align-items:center;margin-bottom:4px"><span style="font-size:11.5px;color:#ccc">' + (APO_NOMES[u] || u) + '</span>' + campo('ork-apo-t-' + u, c.tropas[u]) + campo('ork-apo-r-' + u, c.reserva[u]) + '</div>';
+    }).join('');
+    ov.innerHTML =
+      '<div style="background:linear-gradient(160deg,#1a1a1a,#050505);border:1px solid #3a3a3a;border-radius:12px;width:' + (window.innerWidth < 760 ? 440 : 640) + 'px;max-width:calc(100vw - 20px);max-height:calc(100vh - 30px);overflow:auto;color:#eee;box-shadow:0 10px 40px rgba(0,0,0,.6)">' +
+        '<div style="background:linear-gradient(100deg,#FFB800,#FFDD55 55%,#FFB800);color:#141200;padding:7px 10px;display:flex;align-items:center;gap:8px"><span style="font-weight:800;font-size:12px;letter-spacing:1px">🛡️ APOIADOR — micro-apoios em massa</span><span style="flex:1"></span><button id="ork-apo-x" style="background:rgba(0,0,0,.15);border:0;border-radius:50%;width:22px;height:22px;cursor:pointer;font-weight:800">×</button></div>' +
+        '<div style="padding:7px 10px 10px">' +
+          '<div style="background:#2a1a3a;border:1px solid #c58af9;border-radius:8px;padding:6px 10px;color:#e6d2ff;font-size:11.5px;line-height:1.45">💎 <b>Precisa de Conta Premium</b> (lê suas aldeias pelo Combinado). Manda tropas de defesa das suas aldeias para os destinos, em comandos pequenos. Use <b>Prévia</b> antes de enviar.</div>' +
+          '<div style="' + sec + '"><div style="' + stit + '">📍 Destinos (aldeias suas ou de aliados)</div><textarea id="ork-apo-dest" rows="3" placeholder="500|500 501|501 502|502" style="' + inp + ';width:100%;resize:vertical">' + q(c.destinos) + '</textarea>' +
+            '<div style="' + stit + ';margin-top:6px">Quando há vários destinos</div><select id="ork-apo-modoalvos" style="' + inp + ';width:100%"><option value="fixo">Fixo por destino — cada destino recebe o total abaixo</option><option value="dividir">Dividir entre destinos — o total é repartido entre eles</option></select></div>' +
+          '<div style="' + sec + '"><div style="' + stit + '">🪖 Tropas</div><div style="display:grid;grid-template-columns:1fr 90px 90px;gap:6px;margin-bottom:4px;font-size:9.5px;color:#8a8a8a;font-weight:800;text-transform:uppercase"><span></span><span title="Total a mandar (por destino, ou repartido, conforme o modo acima). 0 = não manda essa tropa.">Enviar total</span><span title="Quanto cada aldeia de origem guarda em casa e NÃO manda.">Manter em casa</span></div>' + linhas + '</div>' +
+          '<div style="' + sec + '"><div style="' + stit + '">🧮 Distribuição</div><div style="display:grid;grid-template-columns:1fr;gap:5px">' +
+            '<select id="ork-apo-modo" style="' + inp + '"><option value="max">Máximo de cada aldeia — as mais perto primeiro (emergência: mais tropa de uma vez)</option><option value="igual">Dividir igual entre todas as aldeias (preventivo, demora mais)</option></select>' +
+            '<div style="display:flex;gap:6px"><button id="ork-apo-p1" style="flex:1;background:#2a1111;border:1px solid #7a2a2a;color:#ffb3b3;border-radius:6px;padding:5px;cursor:pointer;font-size:11px;font-weight:700">🚨 Preset Emergência</button><button id="ork-apo-p2" style="flex:1;background:#102a14;border:1px solid #2a7a3a;color:#b3ffc0;border-radius:6px;padding:5px;cursor:pointer;font-size:11px;font-weight:700">🛡️ Preset Preventivo</button></div>' +
+          '</div></div>' +
+          '<div style="' + sec + '"><div style="' + stit + '">🔹 Micro-apoios</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 8px">' +
+            '<label style="' + lab + '" title="Tamanho de cada comando. Em tropas: máx. de tropas por comando. Em população: máx. de população por comando. 0 = um comando só por aldeia."><span style="flex:1;font-size:11px;color:#bbb">Tamanho do lote</span>' + campo('ork-apo-lote', c.loteValor, 60) + '</label>' +
+            '<select id="ork-apo-lotetipo" style="' + inp + '"><option value="tropa">em quantidade de tropas</option><option value="pop">em população</option></select>' +
+            '<label style="' + lab + '" title="Máximo de comandos que uma aldeia de origem pode mandar (limite do jogo). Se passar, os lotes ficam maiores."><span style="flex:1;font-size:11px;color:#bbb">Máx. comandos/aldeia</span>' + campo('ork-apo-maxc', c.maxCmds, 60) + '</label>' +
+            '<label style="' + lab + '" title="Pausa entre um comando e outro."><span style="flex:1;font-size:11px;color:#bbb">Pausa (ms)</span>' + campo('ork-apo-pausa', c.pausa, 60) + '</label>' +
+          '</div></div>' +
+          '<div style="' + sec + '"><div style="' + stit + '">⏰ Chegada</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;align-items:center">' +
+            '<label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#ccc;cursor:pointer" title="Só manda de aldeias que chegam antes desse horário (hora do servidor). As que não chegam ficam de fora."><input id="ork-apo-ateon" type="checkbox"> Chegar até</label>' +
+            '<input id="ork-apo-ate" type="text" placeholder="HH:MM:SS (hora do servidor)" value="' + q(c.ate) + '" style="' + inp + '">' +
+            '<label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#ccc;cursor:pointer;grid-column:1 / -1" title="Todos os comandos caem no mesmo segundo: cada um sai na hora certa. Com \'Chegar até\', todos chegam nesse horário; sem ele, o painel escolhe o horário (aparece na Prévia). A página precisa ficar aberta até o fim."><input id="ork-apo-juntas" type="checkbox"> Chegar juntas (todos os comandos no mesmo segundo)</label>' +
+          '</div></div>' +
+          '<div style="' + sec + '"><div style="' + stit + '">🏘️ Origens</div><div style="display:grid;grid-template-columns:1fr;gap:5px">' +
+            '<label style="' + lab + '" title="Id do grupo de aldeias que podem mandar apoio. 0 = todas."><span style="flex:1;font-size:11px;color:#bbb">Grupo (0 = todas)</span><input id="ork-apo-grupo" type="text" value="' + q(c.grupo) + '" style="' + inp + ';width:70px;text-align:right"></label>' +
+            '<input id="ork-apo-excl" type="text" placeholder="Não mandar de (coordenadas): 500|500 501|501" value="' + q(c.excluir) + '" style="' + inp + '">' +
+          '</div></div>' +
+          '<div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap"><button id="ork-apo-prev" style="flex:1;min-width:110px;background:#222;border:1px solid #444;color:#eee;border-radius:8px;padding:8px;font-weight:800;cursor:pointer">🔍 Prévia</button><button id="ork-apo-env" style="flex:2;min-width:150px;background:linear-gradient(100deg,#e8ac0a,#ffdc63);color:#1a1400;border:0;border-radius:8px;padding:8px;font-weight:800;cursor:pointer">▶ Enviar apoios</button><button id="ork-apo-stop" style="flex:1;min-width:90px;background:#2a1111;border:1px solid #7a2a2a;color:#ffb3b3;border-radius:8px;padding:8px;font-weight:800;cursor:pointer">⏹ Parar</button></div>' +
+          '<div id="ork-apo-status" style="margin-top:8px;font-size:11.5px;color:#ffd84d;min-height:15px"></div>' +
+          '<pre id="ork-apo-prevtxt" style="margin:6px 0 0;background:#0c0c0c;border:1px solid #262626;border-radius:6px;padding:6px 8px;font-size:11px;color:#ddd;max-height:190px;overflow:auto;white-space:pre-wrap;display:none"></pre>' +
+          '<pre id="ork-apo-log" style="margin:6px 0 0;background:#0c0c0c;border:1px solid #262626;border-radius:6px;padding:6px 8px;font-size:10.5px;color:#aaa;max-height:130px;overflow:auto;white-space:pre-wrap"></pre>' +
+        '</div></div>';
+    document.body.appendChild(ov);
+    function v(id) { return document.getElementById(id); }
+    function num(id) { var x = parseFloat(v(id).value); return isNaN(x) ? 0 : Math.max(0, x); }
+    v('ork-apo-modoalvos').value = c.modoAlvos; v('ork-apo-modo').value = c.modo; v('ork-apo-lotetipo').value = c.loteTipo; v('ork-apo-ateon').checked = !!c.ateAtivo; v('ork-apo-juntas').checked = !!c.juntas;
+    function salvar() {
+      var k = apoLer();
+      k.destinos = v('ork-apo-dest').value; k.modoAlvos = v('ork-apo-modoalvos').value; k.modo = v('ork-apo-modo').value;
+      un.forEach(function (u) { k.tropas[u] = Math.floor(num('ork-apo-t-' + u)); k.reserva[u] = Math.floor(num('ork-apo-r-' + u)); });
+      k.loteValor = Math.floor(num('ork-apo-lote')); k.loteTipo = v('ork-apo-lotetipo').value; k.maxCmds = Math.max(1, Math.floor(num('ork-apo-maxc')) || 50); k.pausa = Math.max(100, Math.floor(num('ork-apo-pausa')) || 250);
+      k.ateAtivo = v('ork-apo-ateon').checked; k.ate = v('ork-apo-ate').value; k.juntas = v('ork-apo-juntas').checked; k.grupo = (v('ork-apo-grupo').value || '0').trim() || '0'; k.excluir = v('ork-apo-excl').value;
+      apoGravar(k); apoPrevia = null; v('ork-apo-env').textContent = '▶ Enviar apoios'; return k;
+    }
+    ov.querySelectorAll('input, select, textarea').forEach(function (el) { el.addEventListener('change', salvar); });
+    v('ork-apo-x').addEventListener('click', function () { salvar(); ov.remove(); });
+    ov.addEventListener('mousedown', function (e) { if (e.target === ov) { salvar(); ov.remove(); } });
+    v('ork-apo-p1').addEventListener('click', function () { v('ork-apo-modo').value = 'max'; salvar(); apoStatus('🚨 Emergência: máximo de cada aldeia, as mais perto primeiro.'); });
+    v('ork-apo-p2').addEventListener('click', function () { v('ork-apo-modo').value = 'igual'; salvar(); apoStatus('🛡️ Preventivo: o total é dividido igual entre as aldeias.'); });
+    v('ork-apo-stop').addEventListener('click', function () { if (apoRodando) { apoParar('botão'); } else { apoStatus('Nada rodando.'); } });
+    async function previa() {
+      var k = salvar(), pre = v('ork-apo-prevtxt'); pre.style.display = 'block';
+      if (!Object.keys(k.tropas).some(function (u) { return k.tropas[u] > 0; })) { pre.textContent = '⚠ Coloque em "Enviar total" quantas tropas quer mandar.'; return null; }
+      apoStatus('🔍 Lendo suas aldeias e calculando...');
+      try {
+        var dados = await apoCarregar(k);
+        if (dados.erro) { pre.textContent = '⚠ ' + dados.erro; apoStatus(''); return null; }
+        var plano = apoMontar(k, dados);
+        pre.textContent = apoResumo(k, plano, dados) + '\n(' + dados.origens.length + ' aldeia(s) de origem lidas' + (dados.excluidas ? ', ' + dados.excluidas + ' excluída(s)' : '') + ')';
+        apoStatus(plano.cmds.length ? '✅ Prévia pronta — confira e clique em Enviar.' : '⚠ Nenhum comando saiu (veja acima).');
+        return { k: k, dados: dados, plano: plano };
+      } catch (e) { pre.textContent = '⚠ Erro: ' + ((e && e.message) || e); apoStatus(''); return null; }
+    }
+    v('ork-apo-prev').addEventListener('click', async function () { if (apoRodando) { return; } await previa(); });
+    v('ork-apo-env').addEventListener('click', async function () {
+      if (apoRodando) { apoStatus('Já está enviando — use Parar.'); return; }
+      var btn = v('ork-apo-env');
+      if (!apoPrevia || Date.now() - apoPrevia.t > 90000) {
+        var p = await previa(); if (!p || !p.plano.cmds.length || p.plano.erro) { return; }
+        apoPrevia = { t: Date.now() }; btn.textContent = '✔ Confirmar envio (' + p.plano.cmds.length + ' comandos)'; apoStatus('Confira a prévia e clique de novo em "Confirmar envio" (vale por 90 s).'); return;
+      }
+      apoPrevia = null; btn.textContent = '▶ Enviar apoios';
+      var k = salvar(); apoStatus('Recalculando com as tropas de agora...');
+      try {
+        var dados = await apoCarregar(k); if (dados.erro) { apoStatus('⚠ ' + dados.erro); return; }
+        var plano = apoMontar(k, dados); if (plano.erro) { apoStatus('⚠ ' + plano.erro); return; }
+        if (!plano.cmds.length) { apoStatus('⚠ Nenhum comando para enviar.'); return; }
+        apoLog('▶ Enviando ' + plano.cmds.length + ' comando(s) para ' + dados.alvos.length + ' destino(s)' + (plano.chegada ? ' — chegada às ' + apoFmtHora(plano.chegada) : ''));
+        await apoExecutar(k, plano, dados);
+      } catch (e) { apoStatus('⚠ Erro: ' + ((e && e.message) || e)); apoRodando = false; }
+    });
+    v('ork-apo-log').textContent = apoLogs.slice(-18).reverse().join('\n');
+  }
+  function checaApoiador() { return true; }
+  function rodarApoiador() { apoAbrirModal(); }
+
+
   /* ===== v241: DEMOLIR DE MURALHAS =====
      Manda a tropa escolhida (ex.: 250 Bárbaro + 25 Ariete + 1 Explorador) pras bárbaras num raio em volta
      de CADA aldeia sua, pra derrubar a muralha delas e melhorar o farm.
@@ -25340,6 +26148,16 @@
       destino: null
     },
     {
+      id: 'apoiador',
+      nome: 'Apoiador',
+      abrev: 'Apoiador',
+      icone: '🛡️',
+      dica: 'Micro-apoios em massa (precisa de Conta Premium). Cole os destinos, escolha quanto mandar de cada tropa de defesa (lanceiro, espadachim, arqueiro, explorador, cav. pesada, paladino) e quanto cada aldeia guarda em casa. Dois modos: "Máximo de cada aldeia" (as mais perto primeiro — emergência) e "Dividir igual" (o total é repartido entre as aldeias — preventivo). Com vários destinos: fixo por destino ou dividir entre eles. Micro-apoios: lote por quantidade de tropas ou por população, com limite de comandos por aldeia. "Chegar até HH:MM:SS" deixa de fora quem não chega a tempo; "Chegar juntas" faz todos os comandos caírem no mesmo segundo. A Prévia mostra tudo antes de enviar, e o envio pede uma confirmação.',
+      checar: checaApoiador,
+      rodar: rodarApoiador,
+      destino: null
+    },
+    {
       id: 'radar',
       nome: 'Farm Radar',
       abrev: 'Farm Radar',
@@ -25571,6 +26389,16 @@
       checar: checaKR,
       rodar: rodarKR,
       destino: null
+    },
+    {
+      id: 'kb',
+      nome: 'Krampus BR',
+      abrev: 'Krampus BR',
+      icone: '🎅',
+      dica: 'Preset pra conquistar bárbaras sozinho. "Setar Configuração Krampus BR" grava tudo; "Ligar" começa a rodar. Liga de uma vez: Farm Hard (2x, 4 grupos, 1 aba), Construtor Independente no modelo OROCHI - KRAMPUS BR N5 - JOGAR SOZINHO (fila 5, a cada 1 min, fazenda 10%, armazém 80%; também tem o N5 + FARM e o N5 S/FARM na lista), Recrutador com 3 modelos à escolha — Farmar (8000 lanceiros, 100 exploradores, 3000 cavalaria leve, a cada 50 seg), Ataque ou Defesa (iguais aos da N4, a cada 30 seg) —, Gerente de Conta (lê os modelos do jogo; todas as aldeias, fila 5, a cada 1 min), Coletor Hard (a cada 1 min, raio 550), Pesquisar em Massa (todas as tropas, nível 1), Cunhagem (todas as páginas de uma vez, guardar 2, a cada 2 min) e o Noblar Automático de bárbaras (espaçamento 5, distância 139, ciclo 22 seg, 1 nobre por bárbara, escolta 250 lanceiros + 22 cav. leve + 111 bárbaros). Você só precisa resolver o captcha quando aparecer. Dá pra ajustar cada ferramenta no ⚙. Ligue com Cavalaria Leve já em casa.',
+      checar: checaKB,
+      rodar: rodarKB,
+      destino: null
     }
 ,
     {
@@ -25769,10 +26597,10 @@
 
   var ORK_SECOES = [
     ['🌾 Farm', ['farmar', 'radar', 'farmdormindo', 'keypress', 'coletorhard', 'coletorfarm', 'demolir', 'atacabarb', 'lasaque']],
-    ['⚔️ Ataque e nobres', ['ataque', 'desviar', 'nobrebb', 'noblaplayer', 'nobmassa', 'etiquetador', 'snipe', 'agendador', 'defender']],
+    ['⚔️ Ataque e nobres', ['ataque', 'desviar', 'nobrebb', 'noblaplayer', 'nobmassa', 'etiquetador', 'snipe', 'agendador', 'defender', 'apoiador']],
     ['🗺️ Coleta', ['coleta', 'barbaras', 'perfil', 'coletarank', 'separador', 'ocultar']],
     ['🏰 Conta', ['gerente', 'recrutador', 'consind', 'mercadopp', 'pesqmassa', 'construcao', 'recacademia', 'balanceador', 'cunhar', 'rename', 'privacidade', 'cancelar']],
-    ['⚡ Automações Speeds', ['n0n1', 'n9', 'kr', 'n4', 'auto247']]
+    ['⚡ Automações Speeds', ['n0n1', 'n9', 'kr', 'kb', 'n4', 'auto247']]
   ];
   var FERRAMENTAS_POR_ID = {};
   FERRAMENTAS.forEach(function (f) { FERRAMENTAS_POR_ID[f.id] = f; });
@@ -26765,7 +27593,7 @@
      tudo sozinho, com a espera normal de cada ferramenta. Fora do navegador isso nunca é chamado. */
   (function espelhoReceber() {
     try { if (window.top !== window.self) return; } catch (e) { return; }
-    var ST_LOCAL = /^ork_(keypress_config|balanceador|gerente|cunhar_config|cunhar_regras|nobmassa_cfg)$|^ork_(recrutador|coleta(?!_reserva|_desb)|mpp|consind|recacademia|etiquetador|snipe|n0n1|n9|n4|kr|radar|demolir|pesqmassa|construcao|la_pendente|la_depois)_/;
+    var ST_LOCAL = /^ork_(keypress_config|balanceador|gerente|cunhar_config|cunhar_regras|nobmassa_cfg)$|^ork_(recrutador|coleta(?!_reserva|_desb)|mpp|consind|recacademia|etiquetador|snipe|n0n1|n9|n4|kr|kb|radar|apoiador|demolir|pesqmassa|construcao|la_pendente|la_depois)_/;
     var ST_SESSION = /^(ork_auto247$|ork_nobre_(?!mapa|parar)|ork_noblap_)/;
     var VOLATIL = ['proximoEm', 'ultimo', 'feitos', 'log', 'explorados', 'alvos', 'planos', 'vendido', 'gasto', 'ciclos', 'origem'];
     var feito = {};
@@ -27285,15 +28113,29 @@
     // v111: faltavam estes — agora TODO script ligado mostra a bolinha verde
     try { on.cunhar = !!lerConfigCunhar().ativo; } catch (e) {}
     try { on.radar = !!rdrLer().ativo; } catch (e) {}
+    try { on.apoiador = !!apoRodando; } catch (e) {}
     try { on.keypress = !!kpLerConfig().ativo; } catch (e) {}
     try { var lc = JSON.parse(localStorage.getItem('ork_loop_ataque_config') || 'null'); on.ataque = !!(lc && lc.ativo); } catch (e) {}
     try { var ch = window.__OROCHIKING__ && window.__OROCHIKING__.cfg && window.__OROCHIKING__.cfg(); on.coletorhard = !!(ch && ch.ativo) || !!(window.__OROCHIKING__ && window.__OROCHIKING__.rodando && window.__OROCHIKING__.rodando()); } catch (e) {}
     try { on.farmar = !!document.getElementById('fh-fechar') && localStorage.getItem('ork_retomar_dormindo') !== '1'; } catch (e) {}
     try { on.farmdormindo = !!document.getElementById('fh-fechar') && localStorage.getItem('ork_retomar_dormindo') === '1'; } catch (e) {}
+    try { on.n0n1 = !!n0Ler().rodando; } catch (e) {}
+    try { on.n9 = !!n9Ler().rodando; } catch (e) {}
+    try { on.kr = !!krLer().rodando; } catch (e) {}
+    try { on.kb = !!kbLer().rodando; } catch (e) {}
+    try { on.n4 = !!n4Ler().rodando; } catch (e) {}
+    window.__ORK_RODANDO__ = on; // v307: o Navegador (Telegram) lê daqui
     document.querySelectorAll('#ork-tabs .ork-tab').forEach(function (t) { t.classList.toggle('ork-rodando', !!on[t.getAttribute('data-id')]); });
   }
   orkMarcarRodando();
   setInterval(orkMarcarRodando, 3000);
+  // v307: estado resumido pro Navegador (bot do Telegram): versão + o que está rodando
+  window.__ORK_STATUS__ = function () {
+    try { orkMarcarRodando(); } catch (e) {}
+    var on = window.__ORK_RODANDO__ || {}, lista = [];
+    Object.keys(on).forEach(function (id) { if (on[id]) { var f = FERRAMENTAS_POR_ID[id]; lista.push(f ? f.nome : id); } });
+    return { versao: window.__ORK_VERSAO__, rodando: lista, captcha: !!window.__ORK_CAPTCHA_BLOQUEADO__ };
+  };
 
   function selecionarFerramenta(id) {
     var f = FERRAMENTAS_POR_ID[id];
@@ -27601,10 +28443,10 @@
           function () { if (window.__FarmHardParar) { window.__FarmHardParar(); } },
           function () { kpPararPorSeguranca(); }, function () { recParar('config originais'); }, function () { ciParar('config originais'); },
           function () { if (window.__OROCHIKING__ && window.__OROCHIKING__.parar) { window.__OROCHIKING__.parar(); } },
-          function () { pararCunharPorSeguranca(); }, function () { nobParar('config originais'); }, function () { nplParar('config originais'); },
+          function () { pararCunharPorSeguranca(); }, function () { nobParar('config originais'); }, function () { apoParar('config originais'); }, function () { nplParar('config originais'); },
           function () { gerParar('config originais'); }, function () { balParar('config originais'); }, function () { colParar('config originais'); },
           function () { mppParar('config originais'); }, function () { snpParar(); }, function () { autoParar(true); },
-          function () { n0PararTudo(); }, function () { n9PararTudo(); }, function () { n4PararTudo(); }, function () { krPararTudo(); },
+          function () { n0PararTudo(); }, function () { n9PararTudo(); }, function () { n4PararTudo(); }, function () { krPararTudo(); }, function () { kbPararTudo(); },
           function () { var pm = pmLerCfg(); pm.ativo = false; pmGravarCfg(pm); },
           function () { rdrParar('config originais'); }
         ];
