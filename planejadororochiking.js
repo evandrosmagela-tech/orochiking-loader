@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OROCHIKING - Painel Unificado
 // @namespace    orochiking.painel
-// @version      312.0
+// @version      317.0
 // @description  Painel único (preto/dourado) OROCHIKING. Abre pela bolinha no canto, navega e ativa cada script no lugar certo (com confirmação de 1 clique pra não cair no bloqueio de popup), com monitor de captcha (alerta visual + sonoro contínuo).
 // @match        https://*/game.php*
 // @match        http://*/game.php*
@@ -280,7 +280,7 @@
      rodando — sem depender de adivinhar se o GitHub já propagou.
      No Console (F12) digite:  __ORK_VERSAO__
   ============================================================ */
-  window.__ORK_VERSAO__ = 312;
+  window.__ORK_VERSAO__ = 317;
   try { localStorage.removeItem('Alvos_Muralha'); } catch (e) {} // v83: lista antiga do Farm Hard que só crescia
 
   /* ============================================================
@@ -344,6 +344,49 @@
   })();
 
   var ORK_NOVIDADES = [
+    {
+      id: '2026-12-22-v317',
+      data: '22/12/2026',
+      titulo: '📌 Noblar: Preset Padrão NT 4 Nobres e 1 Nobre',
+      itens: [
+        '📌 O preset pronto "Config do Chrome" agora se chama <b>Preset Padrão NT 4 Nobres</b>, e ganhou o irmão <b>Preset Padrão NT 1 Nobre</b>: mesma config (espaço 6, ≥ 2 bárbaras ao lado, escolta 255 lanceiros + 22 cav. leve + 55 bárbaros, produzir em 2 aldeias), só que enviando 1 nobre por bárbara.'
+      ]
+    },
+    {
+      id: '2026-12-22-v316',
+      data: '22/12/2026',
+      titulo: '⚠️ Aviso de Premium / Gerente de Conta / Assistente de Saque',
+      itens: [
+        '⚠️ Ao selecionar uma ferramenta que depende de <b>Conta Premium</b>, <b>Gerente de Conta</b> ou <b>Assistente de Saque</b> e a conta NÃO tiver isso ativo no jogo, aparece uma faixa vermelha dizendo o que falta e o que acontece sem isso.',
+        '🔔 Ao <b>ligar</b> uma dessas ferramentas (ou automação: N0/N1, N4, N9, Krampus PT/BR) sem o requisito, sai um alerta vermelho na tela (no máx. 1 a cada 5 min por ferramenta).',
+        '📝 O Noblar e o Coletor Hard agora dizem no log "conta SEM Premium ativo" quando não leem aldeias, em vez de só "0 alvos". Só avisa quando o jogo diz claramente que a função está desligada.'
+      ]
+    },
+    {
+      id: '2026-12-22-v315',
+      data: '22/12/2026',
+      titulo: '📌 Noblar: preset "Padrão NT 4 Nobres"',
+      itens: [
+        '📌 Novo preset pronto no Noblar Automático: <b>Preset Padrão NT 4 Nobres</b> (4 nobres por bárbara, reforço 1, espaço 6, ≥ 2 bárbaras ao lado, escolta 255 lanceiros + 22 cav. leve + 55 bárbaros, produzir nobres em 2 aldeias). Carregue nas contas do Navegador pra todas ficarem com a mesma config — a config do Noblar é guardada por aba, então cada conta nova do Navegador começa no padrão (1 nobre, escolta 122+22, espaço 10).'
+      ]
+    },
+    {
+      id: '2026-12-22-v314',
+      data: '22/12/2026',
+      titulo: '📌 Noblar Automático: presets prontos das automações',
+      itens: [
+        '📌 No Noblar Automático (janela normal) a lista de <b>Presets</b> já vem com 4 prontos: <b>N4</b> (o primeiro, já selecionado), <b>N9</b>, <b>Krampus PT</b> e <b>Krampus BR</b> — as mesmas configurações que cada automação grava. Escolha e clique em <b>Carregar</b> (não liga nada; confira e clique em Ativar).',
+        'Os prontos não se apagam e carregar não mexe nos campos que o preset não define. Seus presets salvos continuam aparecendo depois deles.'
+      ]
+    },
+    {
+      id: '2026-12-21-v313',
+      data: '21/12/2026',
+      titulo: '🏛️ Krampus BR: modelo "Foco Academia e Minas"',
+      itens: [
+        '🏛️ Quarto modelo de construção na lista: <b>OROCHI - KRAMPUS BR FOCO ACADEMIA E MINAS</b>. Escolha no seletor "Modelo" da Krampus BR (o padrão continua o N5 - Jogar Sozinho). Aparece também nas outras automações e no Construtor Independente.'
+      ]
+    },
     {
       id: '2026-12-21-v312',
       data: '21/12/2026',
@@ -4242,7 +4285,7 @@
           status('📚 Carregando aldeias...');
           const origens = await carregarOrigens(cfg.grupo);
           if (origens.length === 0) {
-            motivoFim = 'Nenhuma aldeia lida (grupo ' + cfg.grupo + ')' + (diagOrigens ? ' — ' + diagOrigens : '');
+            motivoFim = 'Nenhuma aldeia lida (grupo ' + cfg.grupo + ')' + (diagOrigens ? ' — ' + diagOrigens : '') + ((window.game_data && game_data.features && game_data.features.Premium && game_data.features.Premium.active === false) ? ' — ⚠ esta conta está SEM Premium ativo (a Visão Geral Combinada só existe com Premium)' : '');
             status('❌ ' + motivoFim);
             return;
           }
@@ -16019,7 +16062,7 @@
     try {
       nobStatus('lendo suas aldeias');
       var todas = await nobAldeias('0');
-      if (!todas.length) { nobLog('⚠ não consegui ler as suas aldeias' + (window.__ORK_ALD_DIAG__ ? ' — ' + window.__ORK_ALD_DIAG__ : '') + '. Sem isso o Noblar não tem de onde mandar nobre.'); nobStatus('sem aldeias lidas: ' + (window.__ORK_ALD_DIAG__ || 'erro')); }
+      if (!todas.length) { nobLog('⚠ não consegui ler as suas aldeias' + (window.__ORK_ALD_DIAG__ ? ' — ' + window.__ORK_ALD_DIAG__ : '') + '. Sem isso o Noblar não tem de onde mandar nobre.' + orkReqDicaLog(['premium'])); nobStatus('sem aldeias lidas: ' + (window.__ORK_ALD_DIAG__ || 'erro')); }
       var origensBase = (cfg.grupo && cfg.grupo !== '0') ? await nobAldeias(cfg.grupo) : todas;
       var minhas = {}; todas.forEach(function (a) { minhas[a.id] = a; });
       var distMax = await nobDistMaxMundo();
@@ -16299,22 +16342,33 @@
   function orkPresetsLer(chave) { try { var l = JSON.parse(localStorage.getItem(chave) || '[]'); return Array.isArray(l) ? l.filter(function (p) { return p && p.nome && p.cfg; }) : []; } catch (e) { return []; } }
   function orkPresetsGravar(chave, l) { try { localStorage.setItem(chave, JSON.stringify(l)); return true; } catch (e) { return false; } }
   function orkPresetLimpo(cfg) { var o = {}; Object.keys(cfg || {}).forEach(function (k) { if (ORK_PRESET_FORA.indexOf(k) === -1) { o[k] = cfg[k]; } }); return JSON.parse(JSON.stringify(o)); }
+  // v314: presets PRONTOS do Noblar (vêm do painel, não se apagam): as configurações que as automações gravam no Noblar.
+  // Só as chaves que cada automação define (base vazia) — carregar não mexe no resto dos seus campos. N0/N1 não grava config própria do Noblar.
+  function nobPresetsFixos() {
+    var f = [['📌 N4 — padrão (4 nobres, escolta completa)', n4NobCfg], ['📌 N9 — conquistadores (1 nobre por bárbara)', n9NobCfg], ['📌 Krampus PT — 4 nobres, espaço 5', krNobCfg], ['📌 Krampus BR — 4 nobres, espaço 5', kbNobCfg],
+      ['📌 Preset Padrão NT 4 Nobres', function (b) { var c = krNobCfg(b); c.espacamento = 6; c.produzirAldeias = 2; return c; }],
+      ['📌 Preset Padrão NT 1 Nobre', function (b) { var c = krNobCfg(b); c.espacamento = 6; c.produzirAldeias = 2; c.nobres = 1; return c; }]], r = [];
+    f.forEach(function (x) { try { r.push({ nome: x[0], cfg: orkPresetLimpo(x[1]({})) }); } catch (e) {} });
+    return r;
+  }
   // monta a barra de presets dentro de "box" e liga os botões
   function orkPresetsBarra(box, op) {
     if (!box) { return; }
     var inp = 'background:#111;border:1px solid rgba(255,255,255,.12);color:#ececec;padding:4px 6px;border-radius:6px;font-size:11px;box-sizing:border-box;font-family:inherit';
     var bt = 'background:#232323;color:#FFC400;border:1px solid #3a3a3a;border-radius:6px;padding:3px 9px;cursor:pointer;font-weight:700;font-size:10.5px;font-family:inherit;white-space:nowrap';
     function desenhar(sel) {
-      var l = orkPresetsLer(op.chave);
+      var l = orkPresetsLer(op.chave), fx = [];
+      try { fx = typeof op.fixos === 'function' ? op.fixos() : []; } catch (e) { fx = []; }
+      var todos = fx.map(function (p) { return { nome: p.nome, cfg: p.cfg, fixo: true }; }).concat(l);
       box.innerHTML = '<div style="display:flex;align-items:center;gap:5px;background:#141414;border:1px solid #262626;border-radius:8px;padding:5px 7px;margin-top:6px">' +
         '<span style="font-size:10.5px;color:#d9ab2e;font-weight:800;white-space:nowrap;cursor:help" data-dica="Salve a configuração do jeito que está (alvos, escolta, nobres, depois da conquista...) com um nome. Ela fica guardada no navegador até você apagar (ou limpar os dados do navegador) — mesmo fechando a aba. Pra usar: escolha o preset e clique em Carregar. O histórico de alvos nunca entra no preset.">📁 Presets</span>' +
-        '<select class="ork-pr-sel" style="flex:1;min-width:0;' + inp + '">' + (l.length ? l.map(function (p, i) { return '<option value="' + i + '"' + (sel === p.nome ? ' selected' : '') + '>' + gerHtml(p.nome) + '</option>'; }).join('') : '<option value="">nenhum salvo ainda</option>') + '</select>' +
-        '<button type="button" class="ork-pr-load" style="' + bt + '"' + (l.length ? '' : ' disabled') + ' data-dica="Carrega o preset escolhido nos campos (não liga nada — confira e clique em Ativar).">Carregar</button>' +
+        '<select class="ork-pr-sel" style="flex:1;min-width:0;' + inp + '">' + (todos.length ? todos.map(function (p, i) { return '<option value="' + i + '"' + (sel === p.nome ? ' selected' : '') + '>' + gerHtml(p.nome) + '</option>'; }).join('') : '<option value="">nenhum salvo ainda</option>') + '</select>' +
+        '<button type="button" class="ork-pr-load" style="' + bt + '"' + (todos.length ? '' : ' disabled') + ' data-dica="Carrega o preset escolhido nos campos (não liga nada — confira e clique em Ativar).">Carregar</button>' +
         '<button type="button" class="ork-pr-save" style="' + bt + '" data-dica="Salva os campos de agora como um preset (pede um nome; mesmo nome = substitui).">💾 Salvar</button>' +
-        '<button type="button" class="ork-pr-del" style="' + bt + ';color:#ff7b7b"' + (l.length ? '' : ' disabled') + ' data-dica="Apaga o preset escolhido.">🗑</button></div>';
+        '<button type="button" class="ork-pr-del" style="' + bt + ';color:#ff7b7b"' + (l.length && !(todos[sel ? todos.map(function (x) { return x.nome; }).indexOf(sel) : 0] || {}).fixo ? '' : ' disabled') + ' data-dica="Apaga o preset escolhido.">🗑</button></div>';
       var s = box.querySelector('.ork-pr-sel');
       box.querySelector('.ork-pr-save').addEventListener('click', function () {
-        var atual = l[+s.value]; var nome = prompt('Nome do preset:', atual ? atual.nome : 'Meu preset'); if (!nome) { return; }
+        var atual = todos[+s.value]; if (atual && atual.fixo) { atual = null; } var nome = prompt('Nome do preset:', atual ? atual.nome : 'Meu preset'); if (!nome) { return; }
         nome = String(nome).trim().slice(0, 40); if (!nome) { return; }
         var cfg = orkPresetLimpo(op.lerCampos()), l2 = orkPresetsLer(op.chave).filter(function (p) { return p.nome !== nome; });
         l2.push({ nome: nome, cfg: cfg, em: Date.now() }); l2.sort(function (a, b) { return a.nome.localeCompare(b.nome); });
@@ -16322,13 +16376,15 @@
         desenhar(nome);
       });
       box.querySelector('.ork-pr-load').addEventListener('click', function () {
-        var p = l[+s.value]; if (!p) { return; }
+        var p = todos[+s.value]; if (!p) { return; }
         var c = op.ler(); Object.keys(p.cfg).forEach(function (k) { c[k] = p.cfg[k]; }); op.gravar(c);
         try { UI.SuccessMessage('📁 Preset "' + p.nome + '" carregado.', 2500); } catch (e) {}
         op.reabrir();
       });
+      var bDel = box.querySelector('.ork-pr-del');
+      s.addEventListener('change', function () { var q = todos[+s.value]; bDel.disabled = !q || !!q.fixo || !l.length; });
       box.querySelector('.ork-pr-del').addEventListener('click', function () {
-        var p = l[+s.value]; if (!p || !confirm('Apagar o preset "' + p.nome + '"?')) { return; }
+        var p = todos[+s.value]; if (!p || p.fixo || !confirm('Apagar o preset "' + p.nome + '"?')) { return; }
         orkPresetsGravar(op.chave, orkPresetsLer(op.chave).filter(function (x) { return x.nome !== p.nome; })); desenhar();
       });
     }
@@ -16563,7 +16619,7 @@
       return n;
     }
     v('ork-nob-x').addEventListener('click', fechar);
-    orkPresetsBarra(v('ork-nob-presets'), { chave: 'ork_nob_presets_' + ((window.game_data && game_data.world) || ''), lerCampos: lerCampos, ler: nobLer, gravar: nobGravar, reabrir: function () { fechar(); setTimeout(nobAbrirModal, 50); } });
+    orkPresetsBarra(v('ork-nob-presets'), { fixos: nobPresetsFixos, chave: 'ork_nob_presets_' + ((window.game_data && game_data.world) || ''), lerCampos: lerCampos, ler: nobLer, gravar: nobGravar, reabrir: function () { fechar(); setTimeout(nobAbrirModal, 50); } });
     if (v('ork-nob-parar')) { v('ork-nob-parar').addEventListener('click', function () { nobParar('parado pelo usuário'); fechar(); }); }
     v('ork-nob-sim').addEventListener('click', async function () {
       var n = lerCampos(); nobGravar(n);
@@ -21417,6 +21473,50 @@
     if (g.features && g.features.Premium && g.features.Premium.active === true) { return false; }
     return !!listaVazia; // não deu pra saber pelo jogo: só considera "sem Premium" se a lista de aldeias vier vazia
   }
+  /* v316: AVISO DE REQUISITOS — ferramentas que dependem de Conta Premium, Gerente de Conta ou Assistente de Saque ATIVOS no jogo.
+     Lê game_data.features (Premium / AccountManager / FarmAssistent). Só avisa quando o jogo diz claramente que a função está desligada (false);
+     se não der pra saber, não avisa. Aparece: (1) numa faixa vermelha ao selecionar a ferramenta; (2) como alerta quando ela é LIGADA. */
+  var ORK_REQ_FERR = {
+    premium: ['ataque', 'rename', 'cancelar', 'defender', 'coletorhard', 'balanceador', 'apoiador', 'radar', 'snipe', 'nobrebb', 'noblaplayer', 'nobmassa', 'n0n1', 'n4', 'n9', 'kr', 'kb'],
+    gerente: ['gerente', 'n4', 'n9', 'kr', 'kb'],
+    saque: ['farmar', 'farmdormindo', 'coletorfarm', 'lasaque', 'n0n1', 'n4', 'n9', 'kr', 'kb']
+  };
+  var ORK_REQ_TXT = {
+    premium: ['Conta Premium ativa', 'a Visão Geral Combinada só existe com Premium: a ferramenta lê 0 aldeias / 0 alvos e não funciona'],
+    gerente: ['Gerente de Conta ativo', 'o painel não consegue aplicar os modelos do Gerente de Conta do jogo — ative em Premium → Funções'],
+    saque: ['Assistente de Saque ativo', 'o farm pelo Assistente de Saque não roda — ative em Premium → Funções']
+  };
+  function orkReqEstado() {
+    var g = window.game_data || {}, f = g.features || {};
+    return {
+      premium: orkSemPremium(false) ? false : true,
+      gerente: f.AccountManager ? !!f.AccountManager.active : null,
+      saque: f.FarmAssistent ? !!f.FarmAssistent.active : null
+    };
+  }
+  function orkReqFaltando(id) {
+    var e = orkReqEstado(), r = [];
+    ['premium', 'gerente', 'saque'].forEach(function (k) { if (e[k] === false && ORK_REQ_FERR[k].indexOf(id) !== -1) { r.push(k); } });
+    return r;
+  }
+  function orkReqTexto(miss) { return miss.map(function (k) { return '<b>' + ORK_REQ_TXT[k][0] + '</b> — ' + ORK_REQ_TXT[k][1]; }); }
+  function orkReqAvisar(id, miss) {
+    try {
+      var ch = 'ork_req_av_' + id + '_' + miss.join(''), ult = +(sessionStorage.getItem(ch) || 0);
+      if (Date.now() - ult < 300000) { return; } // no máx. 1 alerta a cada 5 min por ferramenta
+      sessionStorage.setItem(ch, String(Date.now()));
+    } catch (e) {}
+    var nome = id; try { nome = FERRAMENTAS_POR_ID[id].nome; } catch (e) {}
+    var txt = '⚠️ ' + nome + ' ligada, mas esta conta não tem — ' + miss.map(function (k) { return ORK_REQ_TXT[k][0] + ' (' + ORK_REQ_TXT[k][1] + ')'; }).join(' • ');
+    try { UI.ErrorMessage(txt, 12000); } catch (e) {}
+    try { var st = document.getElementById('ork-status'); if (st) { st.textContent = txt; } } catch (e) {}
+    try { console.warn('[OROCHIKING] ' + txt); } catch (e) {}
+  }
+  // trecho pra log das ferramentas (quando a lista de aldeias/alvos vem vazia)
+  function orkReqDicaLog(chaves) {
+    var e = orkReqEstado(), m = (chaves || ['premium']).filter(function (k) { return e[k] === false; });
+    return m.length ? ' ⚠ Causa provável: esta conta está SEM ' + m.map(function (k) { return ORK_REQ_TXT[k][0]; }).join(' / ') + '.' : '';
+  }
   async function orkMinhasAldeiasMapa() {
     var meu = String((window.game_data && game_data.player && game_data.player.id) || ''), out = [];
     try {
@@ -22849,7 +22949,8 @@
     { nome: "KRAMPUS PT", codigo: 'EgEAAQkBCgEMAQ0BDgEMAQ0BDAEPAQ0BDgEPAQwBDQEAARABAAEBARABDwEMAQ0BDgEPAQECEAIAAQ8BAAEIAwABEAIOAg8BAAEMBQ0FDwELAgABAQEPAQABAQESBQ4BCAEPAQgBDwEAAQIBDwECAg4BAgIPAQwFDQUOAwgFAwMOBQAFDwISDwEKDAENAQwBDQEPAQwBDQEMAQ0BDAENAQAFDAENAQwBDQEPAQEFAgULCAgEDgIPAQwBDQEPAQwBDQEMAQ8BDQEMAQ0BDgMDAggGDAENAQ4BAgUOAQ8BDAENAQcBDwoMAQ0BDAELCg0BDgMBBQIFDgUQGAMBAwEDAQMBAwEDAQMBAwEDAQMBEQERAREBCgD0gICAS3JhbXB1cyBQVPSAgIA0' },
     { nome: "OROCHI - KRAMPUS BR N5 + FARM", codigo: 'ngEMAw0DDgMNAwwDDQQMBA4EAAUBBQwFDQUOBQAFEgoMCg0KDg0PAQ8BDwEPAQ8BDwEPAQ8BDwEPAQ8BDwEPAQ8BDwEQARABEAEQARABEAEQARABEAEQARABEAEQARABEAEQAQABAAEAAQABAAEAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEIAQgBCAEIAQgBCAEIAQgBCAEIAQIBAgECAQIBAgECAQIBAgECAQIBAwEDAQMBAwECAQIBCwELAQsBCwELAQsBCQEIAQgBCAEIAQgBEgESARIBEgESAQ8BDwEPAQ8BDwEPAQ8BDwEPAREBEQERAQABAAEQAQABAAEQARABEAEAARABAAEAAQEBAQEBAQEBAgECAQIBAwEDAQMBAwEIAQgBCAEIAQgBCwELAQsBCwEHAQEBAQEBAQIBEAEQAQEBAgEBAQIBAgEQAQIBDQENAQwBDQEMAQ0BDAEOAQ4BEAEPARIBEgEOAQ0BDAEMAQ4BEAEPAQ4BEgESARIBDwEQARABEAEQAQ8BDwEPAQsBCwELAQsBCwELAQsBCwEKAPSAgIBPcm9jaGkgS3JhbXB1cyBCUiBONSArIEZhcm30gICANA==' },
     { nome: "OROCHI - KRAMPUS BR N5 S/FARM", codigo: 'ngEMAw0DDgMNAwwDDQQMBA4EAAUBBQwFDQUOBQAFEgoMCg0KDg0PAQ8BDwEPAQ8BDwEPAQ8BDwEPAQ8BDwEPAQ8BDwEQARABEAEQARABEAEQARABEAEQARABEAEQARABEAEQAQABAAEAAQABAAEAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEIAQgBCAEIAQgBCAEIAQgBCAEIAQIBAgECAQIBAgECAQIBAgECAQIBAwEDAQMBAwECAQIBCwELAQsBCwELAQsBCQEIAQgBCAEIAQgBEgESARIBEgESAQ8BDwEPAQ8BDwEPAQ8BDwEPAREBEQERAQABAAEQAQABEAEAARABEAEAARABAAEQAQABEAENAQwBDQENAQwBDgEMAQ0BDAEOAQ4BDQEMAQ4BEAEOAQgBCAEBAQEBCAEIAQEBAgEIAQsBCwELAQsBBwEQAQsBCwELAQEBAQECAQIBAQEBAQsBCwELAQsBCwEQARABEgECAQEBEgEQAQIBAgEBAQIBAgEPARABEgESAQ8BEgEQAQ8BDwEPAQ8BAwEDAQMBAwEKAPSAgIBPcm9jaGkgS3JhbXB1cyBCUiBONSBTL0ZBUk30gICANA==' },
-    { nome: "OROCHI - KRAMPUS BR N5 - JOGAR SOZINHO", codigo: 'ngEMAw0DDgMNAwwDDQQMBA4EAAUBBQwFDQUOBQAFEgoMCg0KDg0PAQ8BDwEPAQ8BDwEPAQ8BDwEPAQ8BDwEPAQ8BDwEQARABEAEQARABEAEQARABEAEQARABEAEQARABEAEQAQABAAEAAQABAAEAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEIAQgBCAEIAQgBCAEIAQgBCAEIAQIBAgECAQIBAgECAQIBAgECAQIBAwEDAQMBAwECAQIBCwELAQsBCwELAQsBCQEIAQgBCAEIAQgBEgESARIBEgESAQ8BDwEPAQ8BDwEPAQ8BDwEPAREBEQERAQABAAEQARABAAEAARABEAEIAQgBCAEIAQgBCwELAQsBCwEHAQ0BDQEMAQ4BEAEQAQEBAQEBAQIBAgECARABEgESAQ4BDQENAQwBDAEOAQ0BDAEBAQEBAQEBAQEBDAEAAQABAAELAQEBDgELAQ4BCwEQARABEgELARIBAgECAQsBEgEQARABCwEPAQIBAgEPAQsBCwECARABDwEQARABDwEPAQ8BAwEDAQMBAwEKAPSAgIBLcmFtcHVzIE41IC0gSm9nYXIgU296aW5ob/SAgIA0' }
+    { nome: "OROCHI - KRAMPUS BR N5 - JOGAR SOZINHO", codigo: 'ngEMAw0DDgMNAwwDDQQMBA4EAAUBBQwFDQUOBQAFEgoMCg0KDg0PAQ8BDwEPAQ8BDwEPAQ8BDwEPAQ8BDwEPAQ8BDwEQARABEAEQARABEAEQARABEAEQARABEAEQARABEAEQAQABAAEAAQABAAEAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEIAQgBCAEIAQgBCAEIAQgBCAEIAQIBAgECAQIBAgECAQIBAgECAQIBAwEDAQMBAwECAQIBCwELAQsBCwELAQsBCQEIAQgBCAEIAQgBEgESARIBEgESAQ8BDwEPAQ8BDwEPAQ8BDwEPAREBEQERAQABAAEQARABAAEAARABEAEIAQgBCAEIAQgBCwELAQsBCwEHAQ0BDQEMAQ4BEAEQAQEBAQEBAQIBAgECARABEgESAQ4BDQENAQwBDAEOAQ0BDAEBAQEBAQEBAQEBDAEAAQABAAELAQEBDgELAQ4BCwEQARABEgELARIBAgECAQsBEgEQARABCwEPAQIBAgEPAQsBCwECARABDwEQARABDwEPAQ8BAwEDAQMBAwEKAPSAgIBLcmFtcHVzIE41IC0gSm9nYXIgU296aW5ob/SAgIA0' },
+    { nome: "OROCHI - KRAMPUS BR FOCO ACADEMIA E MINAS", codigo: 'SAEMAw0DDgMNAwwDDQQMBA4EAAUBBQwFDQUOBQAFEgoMCg0KDg0PAQ8BDwEPAQ8BDwEPAQ8BDwEPAQ8BDwEPAQ8BDwEQARABEAEQARABEAEQARABEAEQARABEAEQARABEAEQAQABAAEAAQABAAEAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEIAQgBCAEIAQgBCAEIAQgBCAEIAQIBAgECAQIBAgECAQIBAgECAQIBAwEDAQMBAwECAQIBCwELAQsBCwELAQsBCQEIAQgBCAEIAQgBEgESARIBEgESAQ8BDwEPAQ8BDwEPAQ8BDwEPAREBEQERAQABAAEAAQABEAEQARABCAEIAQsBCwEIARABEAEIARABCAEQAQsBCwEHAQ0BDQEMAQwBEAEQAQ0BDQEMAQwBDgEOAQ0BDAEOAQ4BDgEQARABEAEQARABCgD0gICARk9DTyBBQ0FERU1JQSBFIE1JTkFTIEtSQU1QVVP0gICANA==' }
   ];
   // transforma os códigos em modelos {id,nome,passos}
   function n0ModelosProntos() {
@@ -23311,8 +23412,8 @@
     try { gravarRegrasCunhar({ max: 0, guardar: 2 }); } catch (e) {}
     try { gravarConfigCunhar({ ativo: false, intervaloMs: 60000, foraAcad: true, modoPaginas: 'tudo', proximoEm: 0, grupo: '0', grupoNome: 'Todas as aldeias' }); } catch (e) {}
   }
-  function n9NobCfg() {
-    var c = nobLer();
+  function n9NobCfg(base) {
+    var c = base || nobLer();
     c.grupo = '0'; c.grupoNome = 'Todas as aldeias';
     c.espacamento = 3; c.raio = 1000; c.distMax = 1000; c.pontosMin = 0; c.pontosMax = 13000;
     c.priorizarBonus = true; c.soBonus = false; c.espacoMinhas = true; c.reduzirAuto = true; c.vizMin = 1;
@@ -23545,9 +23646,9 @@
     try { gravarRegrasCunhar({ max: 0, guardar: 2 }); } catch (e) {}
     try { gravarConfigCunhar({ ativo: false, intervaloMs: 60000, foraAcad: true, modoPaginas: 'tudo', proximoEm: 0, grupo: '0', grupoNome: 'Todas as aldeias' }); } catch (e) {}
   }
-  function krNobCfg() {
+  function krNobCfg(base) {
     // Krampus PT — configuração do print do usuário (v289)
-    var c = nobLer();
+    var c = base || nobLer();
     c.grupo = '0'; c.grupoNome = 'Todas as aldeias';
     c.espacamento = 5; c.raio = 1000; c.distMax = 1000; c.pontosMin = 0; c.pontosMax = 13000;
     c.priorizarBonus = false; c.soBonus = false; c.espacoMinhas = true; c.reduzirAuto = true; c.vizMin = 2;
@@ -23777,9 +23878,9 @@
     try { gravarRegrasCunhar({ max: 0, guardar: 2 }); } catch (e) {}
     try { gravarConfigCunhar({ ativo: false, intervaloMs: 60000, foraAcad: true, modoPaginas: 'tudo', proximoEm: 0, grupo: '0', grupoNome: 'Todas as aldeias' }); } catch (e) {}
   }
-  function kbNobCfg() {
+  function kbNobCfg(base) {
     // Krampus BR — configuração do print do usuário (v289)
-    var c = nobLer();
+    var c = base || nobLer();
     c.grupo = '0'; c.grupoNome = 'Todas as aldeias';
     c.espacamento = 5; c.raio = 1000; c.distMax = 1000; c.pontosMin = 0; c.pontosMax = 13000;
     c.priorizarBonus = false; c.soBonus = false; c.espacoMinhas = true; c.reduzirAuto = true; c.vizMin = 2;
@@ -24010,8 +24111,8 @@
     try { gravarRegrasCunhar({ max: 0, guardar: 0 }); } catch (e) {}
     try { gravarConfigCunhar({ ativo: false, intervaloMs: 60000, foraAcad: false, formarNobres: true, modoPaginas: 'tudo', proximoEm: 0, grupo: '0', grupoNome: 'Todas as aldeias' }); } catch (e) {}
   }
-  function n4NobCfg() {
-    var c = nobLer();
+  function n4NobCfg(base) {
+    var c = base || nobLer();
     c.grupo = '0'; c.grupoNome = 'Todas as aldeias';
     c.espacamento = 3; c.raio = 1000; c.distMax = 1000; c.pontosMin = 0; c.pontosMax = 13000;
     c.priorizarBonus = true; c.soBonus = false; c.espacoMinhas = true; c.reduzirAuto = true; c.vizMin = 1;
@@ -28098,6 +28199,7 @@
   var ferramentaSelecionada = FERRAMENTAS[0];
 
   /* bolinha verde nas abas das ferramentas que estão rodando */
+  var orkReqVisto = {};
   function orkMarcarRodando() {
     var on = {};
     try { on.gerente = gerLer().ativo; } catch (e) {}
@@ -28125,6 +28227,12 @@
     try { on.kb = !!kbLer().rodando; } catch (e) {}
     try { on.n4 = !!n4Ler().rodando; } catch (e) {}
     window.__ORK_RODANDO__ = on; // v307: o Navegador (Telegram) lê daqui
+    try { // v316: ferramenta que acabou de ligar (ou já estava ligada ao abrir a página) sem os requisitos do jogo → alerta
+      Object.keys(on).forEach(function (id) {
+        var antes = !!orkReqVisto[id]; orkReqVisto[id] = !!on[id];
+        if (on[id] && !antes) { var m = orkReqFaltando(id); if (m.length) { orkReqAvisar(id, m); } }
+      });
+    } catch (e) {}
     document.querySelectorAll('#ork-tabs .ork-tab').forEach(function (t) { t.classList.toggle('ork-rodando', !!on[t.getAttribute('data-id')]); });
   }
   orkMarcarRodando();
@@ -28148,6 +28256,13 @@
       f.icone + ' ' + f.nome + (f.categoria ? ' <span class="ork-tag-tipo">Tipo: ' + f.categoria + '</span>' : '');
     document.getElementById('ork-content-dica').textContent = f.dica;
     document.getElementById('ork-status').textContent = '';
+    try { // v316: faixa vermelha quando a conta não tem Premium / Gerente / Assistente de Saque exigidos por esta ferramenta
+      var dicaEl = document.getElementById('ork-content-dica'), rq = document.getElementById('ork-content-req');
+      if (!rq) { rq = document.createElement('div'); rq.id = 'ork-content-req'; rq.style.cssText = 'background:rgba(180,30,30,.18);border:1px solid #b33;color:#ffb3b3;border-radius:8px;padding:7px 10px;margin-bottom:8px;font-size:11.5px;line-height:1.45;display:none'; dicaEl.parentNode.insertBefore(rq, dicaEl.nextSibling); }
+      var miss = orkReqFaltando(id);
+      rq.innerHTML = miss.length ? '⚠️ <b>Esta conta não tem o que esta ferramenta precisa:</b><br>' + orkReqTexto(miss).join('<br>') : '';
+      rq.style.display = miss.length ? 'block' : 'none';
+    } catch (e) {}
   }
 
   painel.querySelectorAll('.ork-tab').forEach(function (t) {
