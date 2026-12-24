@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OROCHIKING - Painel Unificado
 // @namespace    orochiking.painel
-// @version      317.0
+// @version      323.0
 // @description  Painel único (preto/dourado) OROCHIKING. Abre pela bolinha no canto, navega e ativa cada script no lugar certo (com confirmação de 1 clique pra não cair no bloqueio de popup), com monitor de captcha (alerta visual + sonoro contínuo).
 // @match        https://*/game.php*
 // @match        http://*/game.php*
@@ -280,7 +280,7 @@
      rodando — sem depender de adivinhar se o GitHub já propagou.
      No Console (F12) digite:  __ORK_VERSAO__
   ============================================================ */
-  window.__ORK_VERSAO__ = 317;
+  window.__ORK_VERSAO__ = 323;
   try { localStorage.removeItem('Alvos_Muralha'); } catch (e) {} // v83: lista antiga do Farm Hard que só crescia
 
   /* ============================================================
@@ -329,13 +329,42 @@
       // v253: bolinha visual REMOVIDA (a pedido). A lógica abaixo continua: com o loop ligado, abre o Combinado sozinho na hora da próxima volta.
       if (el) { el.remove(); }
       var rest = e.prox > Date.now() ? e.prox - Date.now() : 0;
-      if ((e.fila || e.loop) && !noCombinado() && e.url) {
-        var atraso = e.fila ? 20000 : (rest > 0 ? rest : 20000);
-        var alvo = Date.now() + atraso;
-        if (!irEmSeg || Math.abs(alvo - irPara) > 1500) {
-          if (irEmSeg) { clearTimeout(irEmSeg); }
-          irPara = alvo;
-          irEmSeg = setTimeout(function () { irEmSeg = null; var u = localStorage.getItem('ork_amx_url'); var st = lerEstado(); if (u && (st.fila || st.loop)) { location.href = u; } }, atraso);
+      // v321: aviso visível (fora do Combinado) mostrando que a volta automática está armada — ou por que não está
+      // v323: já no Combinado com loop/Demolidor ligado, mas o Atacar/Apoiar não está aberto (ex.: voltou da Academia) -> abre sozinho
+      if (noCombinado() && (e.fila || e.loop) && !window.__ORK_ATAQUE_AUTOABERTO__ && !document.getElementById('amxRepeatBtn') && typeof orkExecutar === 'function' && typeof FERRAMENTAS_POR_ID !== 'undefined' && FERRAMENTAS_POR_ID && FERRAMENTAS_POR_ID['ataque']) {
+        window.__ORK_ATAQUE_AUTOABERTO__ = true;
+        setTimeout(function () {
+          if (document.getElementById('amxRepeatBtn')) { return; }
+          console.log('[OROCHIKING] Combinado com loop/Demolidor ligado: abrindo o Atacar/Apoiar sozinho.');
+          try { orkExecutar(FERRAMENTAS_POR_ID['ataque']); } catch (eAb) { console.error('[OROCHIKING] não consegui abrir o Atacar/Apoiar sozinho', eAb); }
+        }, 2500);
+      }
+      var av = document.getElementById('ork-amx-volta');
+      // v322: o relógio da volta é GRAVADO (localStorage): páginas que se recarregam sozinhas (Cunhagem/Academia...) não zeram mais a contagem
+      var fireAt = 0;
+      if ((e.fila || e.loop) && !noCombinado()) {
+        var t0 = parseInt(localStorage.getItem('ork_amx_volta_t0') || '0', 10) || 0;
+        if (!t0 || Date.now() - t0 > 600000) { t0 = Date.now(); try { localStorage.setItem('ork_amx_volta_t0', String(t0)); } catch (e0) {} }
+        fireAt = e.fila ? t0 + 10000 : (e.prox > 0 ? Math.min(e.prox, t0 + 600000) : t0 + 10000);
+        if (e.prox > 0 && e.prox <= Date.now() && !e.fila) { fireAt = Math.min(fireAt, t0 + 10000); }
+      } else { try { localStorage.removeItem('ork_amx_volta_t0'); } catch (e1) {} }
+      if ((e.fila || e.loop) && !noCombinado() && !window.__ORK_VOLTA_CANCELADA__) {
+        if (!av) {
+          av = document.createElement('div'); av.id = 'ork-amx-volta';
+          av.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:2147483000;background:rgba(15,12,0,.94);border:1px solid #FFC400;color:#ffd84d;border-radius:10px;padding:7px 12px;font:600 12px "Segoe UI",Arial,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.5)';
+          document.body.appendChild(av);
+          av.addEventListener('click', function (ev) { if (ev.target && ev.target.id === 'ork-amx-volta-x') { window.__ORK_VOLTA_CANCELADA__ = true; av.remove(); } });
+        }
+        var segs = Math.max(0, Math.round((fireAt - Date.now()) / 1000));
+        av.innerHTML = e.url ? ('↩ Voltando pro Combinado ' + (e.fila ? 'em ~10s (Demolidor em andamento)' : 'na hora da próxima leva (' + Math.floor(segs / 60) + 'm ' + (segs % 60) + 's)') + ' · <a id="ork-amx-volta-x" href="#" style="color:#ff9f43" onclick="return false">cancelar</a>') : '⚠ Loop/Demolidor ligado, mas não sei o endereço do Combinado — abra o Combinado uma vez e inicie de novo.';
+      } else if (av) { av.remove(); }
+      if ((e.fila || e.loop) && !noCombinado() && e.url && !window.__ORK_VOLTA_CANCELADA__) {
+        var ult = parseInt(localStorage.getItem('ork_amx_volta_ult') || '0', 10) || 0;
+        if (fireAt && Date.now() >= fireAt && Date.now() - ult > 8000) {
+          try { localStorage.setItem('ork_amx_volta_ult', String(Date.now())); localStorage.removeItem('ork_amx_volta_t0'); } catch (e2) {}
+          console.log('[OROCHIKING] Voltando pro Combinado do loop/Demolidor...');
+          try { gravarPendente('ataque'); } catch (e3) {} // v323: ao chegar no Combinado o painel abre o Atacar/Apoiar sozinho (é ele que retoma o loop/Demolidor)
+          location.href = e.url;
         }
       } else if (irEmSeg) { clearTimeout(irEmSeg); irEmSeg = null; }
     };
@@ -344,6 +373,29 @@
   })();
 
   var ORK_NOVIDADES = [
+    {
+      id: '2026-12-24-v323',
+      data: '24/12/2026',
+      titulo: '🔁 Loop do Demolidor: volta e retoma certinho',
+      itens: [
+        '🧱 Ao recarregar/voltar pro Combinado no meio do Demolidor, a lista <b>completa</b> volta marcada na ordem, com os prédios que já foram em verde e o atual em andamento. O loop continua repetindo a lista inteira (antes repetia só o que faltava).',
+        '↩ Fora do Combinado com o loop/Demolidor ligado, aparece um aviso no canto <b>"Voltando pro Combinado em ..."</b> (com cancelar) e a volta acontece em ~10 s no Demolidor. Se não souber o endereço do Combinado, o aviso diz isso.',
+        '🔁 Se a página recarregar entre uma leva e outra, o loop lembra que era Demolidor (não vira ataque normal).',
+        '🚀 Ao voltar pro Combinado, o painel agora <b>abre o Atacar/Apoiar sozinho</b> (antes voltava e ficava parado) — é ele que retoma o loop e o Demolidor.',
+        '⛏️ A contagem da volta fica gravada: páginas que se recarregam sozinhas (Cunhagem na Academia, por exemplo) não zeram mais a contagem — o painel volta pro Combinado e retoma o loop.'
+      ]
+    },
+    {
+      id: '2026-12-23-v319',
+      data: '23/12/2026',
+      titulo: '🧩 Atacar/Apoiar: Sequência de ataques por grupos',
+      itens: [
+        '🧩 Nova caixa <b>Sequência de ataques por grupos</b> no Atacar/Apoiar: monte etapas (ex.: <b>Limpezas → Nobres</b>), cada uma com um <b>grupo do jogo</b> (ex.: Sem Nobre / Com Nobre), template de tropas, quantidade por alvo e nobre (<b>Sem / Normal 1 / NT de 2 a 5</b>), com o intervalo até a próxima etapa (s + ms).',
+        '⚡ <b>Enviar já</b>: calcula pelo mais longe e manda tudo de uma vez, cada etapa chegando na ordem e no intervalo escolhido. Ou use <b>Horário de chegada</b>. Com só 1 etapa vira um Mass Attack (você escolhe a quantidade). Funciona também com Apoio.',
+        '🧰 <b>Templates</b>: os mesmos do script normal (Full, Farmar, Full + NT, Full + Nobre, Noblar, Back Time, Campos atuais) e o <b>✏️ Personalizado</b>, onde você escolhe a quantidade de cada tropa e pode <b>💾 salvar como template</b> pra usar em qualquer etapa.',
+        '🔍 O botão <b>Prévia</b> mostra quantos comandos cada etapa teria e quais alvos seriam bloqueados (sem aldeia suficiente nas etapas sem nobre, os nobres deles não saem). Cada aldeia só entra em 1 comando por sequência.'
+      ]
+    },
     {
       id: '2026-12-22-v317',
       data: '22/12/2026',
@@ -7669,6 +7721,7 @@
           $("input[name='send']").click(function (e) {
             e.preventDefault();
             lastRoundType = "normal";
+            try { localStorage.setItem("ork_amx_tipo", "normal"); } catch (eT) {}
             executarEnvio();
           });
     
@@ -7748,7 +7801,7 @@
             demolidorActive = false;
             window.__ORK_DemolidorVoltas = 0;
             try {
-              localStorage.removeItem("ork_amx_dem_fila");
+              localStorage.removeItem("ork_amx_dem_fila"); localStorage.removeItem("ork_amx_dem_todos"); localStorage.removeItem("ork_amx_tipo");
               var cfgL = JSON.parse(localStorage.getItem("ork_loop_ataque_config") || "null");
               if (cfgL) { cfgL.ativo = false; localStorage.setItem("ork_loop_ataque_config", JSON.stringify(cfgL)); }
             } catch (eC) {}
@@ -7768,6 +7821,18 @@
             $("#amxModoChk, #amxPorAlvo, #amxLote, #amxLotePausa, #amxNobre1, #amxSoNobre, #amxCatRand, #amxQtdAtaques, #amxQtdPrioridade").on("change input", function () { window.amxSalvarOpcoesDoForm(); });
           })();
 
+          // v321: recarregou ENTRE leves (sem fila) com o loop ligado: lembra que o loop era do Demolidor (senão repetia um ataque normal)
+          setTimeout(function amxRestaurarTipo() { // depois de lastRoundType/lastDemolidorList serem inicializados (mais abaixo)
+            try {
+              if (localStorage.getItem("ork_amx_tipo") !== "demolidor" || localStorage.getItem("ork_amx_dem_fila") || demolidorActive) { return; }
+              var td = JSON.parse(localStorage.getItem("ork_amx_dem_todos") || "null");
+              if (!Array.isArray(td) || !td.length) { return; }
+              lastRoundType = "demolidor"; lastDemolidorList = td.slice(); demolidorOrdem = td.slice();
+              $(".demolidor-chk").each(function () { this.checked = td.indexOf(this.value) !== -1; });
+              renumerarDemolidorChips();
+            } catch (eRt) {}
+          }, 400);
+
           // v245: retoma a fila do Demolidor salva (igual ao agendador): se a página recarregar no meio, continua
           (function amxRetomarDemolidor() {
             try {
@@ -7777,6 +7842,17 @@
                   if (demolidorActive || !$("#amxDemolidorStart").length) { return; }
                   demolidorQueue = fSalva.slice();
                   lastDemolidorList = fSalva.slice();
+                  // v321: restaura a lista COMPLETA marcada (o loop volta a repetir a lista inteira) e mostra o que já foi
+                  try {
+                    var todosR = JSON.parse(localStorage.getItem("ork_amx_dem_todos") || "null");
+                    if (Array.isArray(todosR) && todosR.length && fSalva.every(function (v) { return todosR.indexOf(v) !== -1; })) {
+                      lastDemolidorList = todosR.slice();
+                      demolidorOrdem = todosR.slice();
+                      $(".demolidor-chk").each(function () { this.checked = todosR.indexOf(this.value) !== -1; });
+                      renumerarDemolidorChips();
+                      todosR.forEach(function (v) { if (fSalva.indexOf(v) === -1) { $(".demolidor-chk[value='" + v + "']").closest(".amx-chip").addClass("amx-done"); } });
+                    }
+                  } catch (eRs) {}
                   demolidorActive = true;
                   demolidorCancelado = false;
                   lastRoundType = "demolidor";
@@ -7814,6 +7890,7 @@
             }
             lastRoundType = "demolidor";
             lastDemolidorList = chosen.slice();
+            try { localStorage.setItem("ork_amx_dem_todos", JSON.stringify(chosen)); localStorage.setItem("ork_amx_tipo", "demolidor"); } catch (eT) {}
             demolidorQueue = chosen;
             demolidorActive = true;
             window.__ORK_DemolidorVoltas = 0; // v199: zera o contador a cada início manual
@@ -8190,6 +8267,7 @@
 
     // caixa "♾️ 24/7 Farm Player" (salvar este ataque e repetir sozinho)
     try { autoCaixaAtaque(); } catch (e) { console.warn('[OROCHIKING] caixa 24/7 do Ataque:', e); }
+    try { seqCaixa(); } catch (e) { console.warn('[OROCHIKING] sequência de ataques:', e); }
   }
   function rodarAtaque() {
     try { if (window.orkNtCarregar) { window.orkNtCarregar(); } } catch (e) {}
@@ -15427,6 +15505,377 @@
     } catch (e) {}
     try { localStorage.setItem(k, JSON.stringify({ v: v, ts: Date.now() })); } catch (e) {}
     return v;
+  }
+  /* ===== v318: SEQUÊNCIA DE ATAQUES POR GRUPOS (Atacar/Apoiar) =====
+     Etapas (ex.: Limpezas → Nobres), cada uma com Grupo do jogo + template de tropas + quantidade por alvo
+     (+ nobre: sem / 1 / NT de N) e o intervalo até a próxima. "Enviar já": calcula pelo mais longe e manda tudo
+     de uma vez, cada etapa chegando na ordem e no intervalo escolhido. */
+  var SEQ_KEY = 'ork_seq_cfg';
+  var SEQ_TPLS = {
+    full: { n: 'Full (tudo ofensivo)', u: { axe: 1e5, light: 1e5, marcher: 1e5, spy: 1e5, ram: 1e5, catapult: 1e5, knight: 1e5 } },
+    farm: { n: 'Farmar Player', u: { spy: 5, light: 10000, heavy: 10000 } },
+    backtime: { n: 'Back Time', u: { axe: 1e5, spy: 25, light: 1e5, heavy: 1e5 } },
+    noblar: { n: 'Noblar Bárbara (25 cav. leve)', u: { light: 25 } },
+    fullnt: { n: 'Full + NT (4 nobres)', u: { axe: 1e5, light: 1e5, marcher: 1e5, spy: 1e5, ram: 1e5, catapult: 1e5, knight: 1e5 }, nob: 'N', nn: 4 },
+    fullnobre: { n: 'Full + Nobre (1 nobre)', u: { axe: 1e5, light: 1e5, marcher: 1e5, spy: 1e5, ram: 1e5, catapult: 1e5, knight: 1e5 }, nob: '1' },
+    nenhuma: { n: 'Nenhuma tropa (só nobre)', u: {} },
+    campos: { n: 'Campos atuais (tropas por envio)', u: null },
+    custom: { n: '✏️ Personalizado (eu escolho as tropas)', u: 'custom' }
+  };
+  var SEQ_UNI = ['spear', 'sword', 'axe', 'archer', 'spy', 'light', 'marcher', 'heavy', 'ram', 'catapult', 'knight'];
+  var SEQ_UNI_N = { spear: 'Lanceiro', sword: 'Espadachim', axe: 'Bárbaro', archer: 'Arqueiro', spy: 'Explorador', light: 'Cav. leve', marcher: 'Arq. a cavalo', heavy: 'Cav. pesada', ram: 'Aríete', catapult: 'Catapulta', knight: 'Paladino' };
+  function seqUnidadesMundo() { var u = (window.game_data && game_data.units) || SEQ_UNI; return SEQ_UNI.filter(function (x) { return u.indexOf(x) !== -1; }); }
+  function seqTplsSalvos() { try { var t = JSON.parse(localStorage.getItem('ork_seq_tpls') || '{}'); return (t && typeof t === 'object') ? t : {}; } catch (e) { return {}; } }
+  function seqTplsSalvar(t) { try { localStorage.setItem('ork_seq_tpls', JSON.stringify(t)); } catch (e) {} }
+  function seqPasso(nome, tpl, qtd, nob, gs, gms) { return { nome: nome, grupo: '', tpl: tpl, qtd: qtd, nob: nob, nn: 4, gs: gs, gms: gms }; }
+  function seqPadrao() { return { modo: 'ja', hora: '', ms: '', passos: [seqPasso('Limpezas', 'full', 2, '0', 1, 500), seqPasso('Nobres', 'nenhuma', 1, 'N', 0, 800)] }; }
+  function seqLer() {
+    var c = null; try { c = JSON.parse(localStorage.getItem(SEQ_KEY) || 'null'); } catch (e) {}
+    if (!c || !Array.isArray(c.passos) || !c.passos.length) { c = seqPadrao(); }
+    c.modo = c.modo === 'hora' ? 'hora' : 'ja';
+    return c;
+  }
+  function seqGravar(c) { try { localStorage.setItem(SEQ_KEY, JSON.stringify(c)); } catch (e) {} }
+  function seqEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function seqSleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function seqSrv() { return (window.Timing && Timing.getCurrentServerTime) ? Timing.getCurrentServerTime() : Date.now(); }
+  function seqDur(str) {
+    if (!str) { return null; }
+    var p = String(str).trim().split(':').map(Number);
+    if (p.some(isNaN)) { return null; }
+    if (p.length === 3) { return (p[0] * 3600 + p[1] * 60 + p[2]) * 1000; }
+    if (p.length === 2) { return (p[0] * 60 + p[1]) * 1000; }
+    return null;
+  }
+  function seqFmtHora(ms) { var d = new Date(ms); function z(n) { return (n < 10 ? '0' : '') + n; } return z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()) + '.' + ('00' + d.getMilliseconds()).slice(-3); }
+  function seqNobNecessarios(p) { return p.nob === '0' ? 0 : (p.nob === '1' ? 1 : Math.max(2, parseInt(p.nn, 10) || 4)); }
+  function seqTplUnidades(p) {
+    if (/^u:/.test(p.tpl || '')) { return seqTplsSalvos()[p.tpl.slice(2)] || {}; }
+    var t = SEQ_TPLS[p.tpl] || SEQ_TPLS.full;
+    if (t.u === 'custom') { var cu = {}; Object.keys(p.custom || {}).forEach(function (k) { var v = parseInt(p.custom[k], 10); if (v > 0) { cu[k] = v; } }); return cu; }
+    if (t.u) { return t.u; }
+    var u = {}; ['spear', 'sword', 'axe', 'archer', 'spy', 'light', 'marcher', 'heavy', 'ram', 'catapult', 'knight'].forEach(function (k) {
+      var el = document.getElementById(k), v = el ? parseInt(el.value, 10) : parseInt(localStorage.getItem(k), 10);
+      if (v > 0) { u[k] = v; }
+    });
+    return u;
+  }
+
+  // ---------- planejamento: quem ataca quem ----------
+  async function seqPlanejar(cfg) {
+    var ta = document.querySelector("textarea[name='coords']");
+    var coords = (typeof window.parseCoordsInput === 'function') ? window.parseCoordsInput(ta ? ta.value : '') : ((ta && ta.value || '').match(/\d{1,3}\|\d{1,3}/g) || []);
+    if (!coords.length) { throw new Error('Coloque as coordenadas alvo (555|551) na caixa de alvos do Atacar/Apoiar.'); }
+    var res = await new Promise(function (ok) { window.resolveCoordsToIdString(coords, function (idStr, nao) { ok({ idStr: idStr, nao: nao || [] }); }); });
+    var alvos = String(res.idStr || '').split(',').filter(Boolean).map(function (s) { var q = s.split('&'); return { id: q[0], coord: q[1] }; }).filter(function (a) { return a.id && a.coord; });
+    if (!alvos.length) { throw new Error('Nenhuma das coordenadas foi achada no mapa.'); }
+    var grupos = []; try { grupos = await gerLerGrupos(); } catch (e) {}
+    var cacheG = {};
+    async function aldeiasDoGrupo(nome) {
+      var gid = '0';
+      if (nome) { var g = grupos.filter(function (x) { return x.nome === nome; })[0]; if (!g) { throw new Error('Grupo "' + nome + '" não existe nesta conta.'); } gid = g.id; }
+      if (!cacheG[gid]) { cacheG[gid] = await nobAldeias(gid); }
+      return cacheG[gid];
+    }
+    var passos = cfg.passos, vil = [];
+    for (var i = 0; i < passos.length; i++) {
+      var p = passos[i], l = await aldeiasDoGrupo(p.grupo);
+      if (!l.length) { throw new Error('Etapa ' + (i + 1) + ' (' + p.nome + '): não achei aldeias no grupo.'); }
+      var need = seqNobNecessarios(p), un = Object.keys(seqTplUnidades(p));
+      if (!need && !un.length) { throw new Error('Etapa ' + (i + 1) + ' (' + p.nome + '): sem tropas e sem nobre — escolha um template ou nobre.'); }
+      vil.push(l.filter(function (v) {
+        var t = v.tropas || {};
+        if (need && !((t.snob || 0) >= 1)) { return false; }
+        if (un.length && !un.some(function (u) { return (t[u] || 0) > 0; })) { return false; }
+        return true;
+      }));
+    }
+    var off = [0]; for (var k = 1; k < passos.length; k++) { off[k] = off[k - 1] + (Math.max(0, parseInt(passos[k - 1].gs, 10) || 0) * 1000) + Math.max(0, parseInt(passos[k - 1].gms, 10) || 0); }
+    var bloqueados = [], atuais = alvos.slice(), asg, falta;
+    for (var volta = 0; volta < 4; volta++) {
+      asg = []; falta = passos.map(function () { return 0; });
+      var usadas = {}, novosBloq = [];
+      passos.forEach(function (p, si) {
+        var qtd = Math.max(1, parseInt(p.qtd, 10) || 1);
+        atuais.forEach(function (t) {
+          var tx = t.coord.split('|'), cand = vil[si].filter(function (v) { return !usadas[v.id]; }).map(function (v) { return { v: v, d: Math.hypot(v.x - tx[0], v.y - tx[1]) }; });
+          cand.sort(function (a, b) { return a.d - b.d; });
+          var pega = cand.slice(0, qtd);
+          pega.forEach(function (c) { usadas[c.v.id] = 1; asg.push({ passo: si, v: c.v, alvo: t, off: off[si] }); });
+          if (pega.length < qtd) { falta[si] += qtd - pega.length; if (p.nob === '0' && novosBloq.indexOf(t) === -1) { novosBloq.push(t); } }
+        });
+      });
+      if (!novosBloq.length) { break; }
+      novosBloq.forEach(function (t) { bloqueados.push(t.coord); atuais.splice(atuais.indexOf(t), 1); });
+      if (!atuais.length) { asg = []; break; }
+    }
+    return { alvos: atuais, bloqueados: bloqueados, naoAchadas: res.nao, asg: asg, falta: falta, off: off };
+  }
+  function seqResumo(cfg, pl) {
+    var h = '<b>' + pl.alvos.length + '</b> alvo(s) na sequência · <b>' + pl.asg.length + '</b> comando(s)';
+    if (pl.naoAchadas.length) { h += '<br>⚠️ ' + pl.naoAchadas.length + ' coordenada(s) não achadas no mapa foram ignoradas.'; }
+    if (pl.bloqueados.length) { h += '<br>🚫 ' + pl.bloqueados.length + ' alvo(s) não receberão nada (faltou aldeia pra completar as etapas sem nobre; os nobres deles foram bloqueados).'; }
+    cfg.passos.forEach(function (p, i) {
+      var n = pl.asg.filter(function (a) { return a.passo === i; }).length;
+      h += '<br>' + (i + 1) + '. ' + seqEsc(p.nome) + ': ' + n + ' comando(s)' + (pl.falta[i] ? ' <span style="color:#ffb347">(faltaram ' + pl.falta[i] + ' aldeia(s) no grupo)</span>' : '');
+    });
+    return h;
+  }
+
+  // ---------- execução ----------
+  function seqAjax(o) { return new Promise(function (ok) { var j = window.jQuery; j.ajax(o).always(function (a, b, c) { ok({ ok: b === 'success', a: a, b: b, c: c }); }); }); }
+  async function seqCaptchaEspera(st) { while (window.__ORK_CAPTCHA_BLOQUEADO__ && !st.cancel) { await seqSleep(2000); } }
+  async function seqPreparar(st, a, passo, cmd) {
+    var jq = window.jQuery;
+    await seqCaptchaEspera(st);
+    var t0 = Date.now();
+    var r1 = await seqAjax({ type: 'GET', url: '/game.php?village=' + a.v.id + '&screen=place&ajax=command&target=' + a.alvo.id + '&client_time=' + Math.round(seqSrv() / 1e3), dataType: 'json', headers: { 'TribalWars-Ajax': 1 } });
+    if (!r1.ok || !r1.a || r1.a.error) { return { erro: 'consulta: ' + ((r1.a && r1.a.error) || r1.b) }; }
+    var $d = jq(r1.a.response.dialog), partes = $d.serialize().split('&'), tr = {};
+    partes.forEach(function (s) { tr[s.split('=')[0]] = s.split('=')[1]; });
+    var all = function (u) { var n = jq('#unit_input_' + u, $d).data('all-count'); return parseInt(n, 10) || 0; };
+    var mundo = []; jq("[id^='unit_input_']", $d).each(function () { var u = String(this.id).replace('unit_input_', ''); if (u && mundo.indexOf(u) === -1) { mundo.push(u); } });
+    var xy = a.alvo.coord.split('|'); tr.x = xy[0]; tr.y = xy[1];
+    var want = seqTplUnidades(passo), need = seqNobNecessarios(passo), soma = 0;
+    mundo.forEach(function (u) { if (u === 'snob') { return; } var w = want[u] || 0, q = Math.min(all(u), w); tr[u] = q; soma += q; });
+    var snobN = all('snob'), string = '';
+    if (!need) { tr.snob = 0; }
+    if (need) {
+      if (snobN < 1) { return { erro: 'sem nobre em casa' }; }
+      tr.snob = 1;
+      if (need > 1 && snobN > 1) {
+        var lightN = all('light'), heavyN = all('heavy');
+        var escL = Math.max(25, window.orkNtEscolta ? window.orkNtEscolta(a.v.id, 4) : 50), escH = Math.max(25, window.orkNtEscolta ? window.orkNtEscolta(a.v.id, 6) : 50);
+        var extra = Math.min(need, snobN) - 1, sobraL = lightN, sobraH = heavyN, esc = [];
+        for (var e = 0; e < extra; e++) {
+          if (sobraL >= escL) { esc.push({ light: escL, heavy: 0 }); sobraL -= escL; }
+          else if (sobraH >= escH) { esc.push({ light: 0, heavy: escH }); sobraH -= escH; }
+          else { var falta = escL * 4 - sobraL * 4, hq = Math.min(sobraH, Math.ceil(Math.max(0, falta) / 6)); if (sobraL * 4 + hq * 6 >= escL * 4) { esc.push({ light: sobraL, heavy: hq }); sobraL = 0; sobraH -= hq; } else { break; } }
+        }
+        tr.light = Math.max(0, Math.min(parseInt(tr.light, 10) || 0, sobraL)); tr.heavy = Math.max(0, Math.min(parseInt(tr.heavy, 10) || 0, sobraH));
+        var pecas = [];
+        esc.forEach(function (x, ix) { mundo.forEach(function (u) { pecas.push('train[' + (ix + 2) + '][' + u + ']=' + (u === 'snob' ? 1 : (u === 'light' ? x.light : (u === 'heavy' ? x.heavy : 0)))); }); });
+        string = pecas.join('&');
+        a.nobresReais = esc.length + 1;
+      } else { a.nobresReais = 1; }
+    } else if (soma < 1) { return { erro: 'sem tropas em casa' }; }
+    tr[cmd] = 'l';
+    var r2 = await seqAjax({ type: 'POST', url: '/game.php?village=' + a.v.id + '&screen=place&ajax=confirm&h=' + window.csrf_token + '&client_time=' + Math.round(seqSrv() / 1e3), data: tr, dataType: 'json', headers: { 'TribalWars-Ajax': 1 } });
+    var rtt = Date.now() - t0; (st.rtts = st.rtts || []).push(rtt);
+    if (!r2.ok || !r2.a || r2.a.error) { return { erro: 'confirmação: ' + ((r2.a && r2.a.error) || r2.b) }; }
+    var dlg = r2.a.response.dialog;
+    var tempo = jq('table.vis:eq(0) tr', dlg).filter(function () { return jq(this).find('td:eq(0)').text().indexOf('Dura') !== -1; }).find('td:eq(1)').text().trim() || jq('table.vis:eq(0) tr:eq(3) td:eq(1)', dlg).text();
+    var dur = seqDur(tempo);
+    if (dur == null) { return { erro: 'não li a duração' }; }
+    a.dados = jq(dlg).serialize() + (string.length ? '&' + string : '');
+    a.dur = dur;
+    return { ok: true };
+  }
+  function seqTimerPreciso(fn, delay) {
+    var alvo = Date.now() + delay;
+    return setTimeout(function () { var fim = Date.now() + 80; while (Date.now() < alvo && Date.now() < fim) { /* espera fina */ } fn(); }, Math.max(0, delay - 40));
+  }
+  function seqLog(h) { var el = document.getElementById('ork-seq-log'); if (el) { el.innerHTML = h; el.style.display = 'block'; } }
+  async function seqExecutar(cfg) {
+    if (window.__ORK_SEQ__ && window.__ORK_SEQ__.rodando) { seqLog('⏳ Já tem uma sequência rodando. Cancele antes.'); return; }
+    var st = window.__ORK_SEQ__ = { rodando: true, cancel: false, timers: [], rtts: [] };
+    var btnGo = document.getElementById('ork-seq-go'); if (btnGo) { btnGo.disabled = true; }
+    try {
+      try { if (window.orkNtCarregar && !(window.orkNtInfo || {}).pronto) { window.orkNtCarregar(); } } catch (e) {}
+      var cmd = (document.getElementById('comando') || {}).value || 'attack';
+      if (cmd !== 'attack' && cmd !== 'support') { throw new Error('Escolha o tipo de comando (Ataque ou Apoio).'); }
+      seqLog('🔎 Montando o plano (lendo grupos e aldeias)...');
+      var pl = await seqPlanejar(cfg);
+      if (!pl.asg.length) { throw new Error('Nada pra enviar: ' + seqResumo(cfg, pl)); }
+      var prontos = [], erros = [];
+      for (var i = 0; i < pl.asg.length; i++) {
+        if (st.cancel) { throw new Error('Cancelado.'); }
+        var a = pl.asg[i];
+        seqLog('⚙️ Preparando ' + (i + 1) + '/' + pl.asg.length + ' (consulta + confirmação)...<br>' + seqResumo(cfg, pl));
+        var r = await seqPreparar(st, a, cfg.passos[a.passo], cmd);
+        if (r.ok) { prontos.push(a); } else { erros.push(a.v.coord + ' → ' + a.alvo.coord + ': ' + r.erro); }
+        await seqSleep(170 + Math.random() * 170);
+      }
+      if (!prontos.length) { throw new Error('Nenhum comando ficou pronto.<br>' + erros.slice(0, 6).join('<br>')); }
+      var rt = st.rtts.slice().sort(function (x, y) { return x - y; }), lat = rt.length ? Math.max(10, Math.min(400, Math.round(rt[Math.floor(rt.length / 2)] / 2))) : 60;
+      var T0, agora = seqSrv();
+      if (cfg.modo === 'hora') {
+        var pp = String(cfg.hora || '').split(':').map(function (n) { return parseInt(n, 10) || 0; });
+        if (String(cfg.hora || '').trim() === '') { throw new Error('Preencha o horário de chegada (HH:MM:SS).'); }
+        var d = new Date(agora); d.setHours(pp[0] || 0, pp[1] || 0, pp[2] || 0, Math.max(0, Math.min(999, parseInt(cfg.ms, 10) || 0)));
+        T0 = d.getTime(); if (T0 <= agora) { T0 += 86400000; }
+      } else {
+        var maxN = 0; prontos.forEach(function (x) { maxN = Math.max(maxN, x.dur - x.off); });
+        T0 = agora + maxN + 2500 + lat;
+      }
+      var atrasados = prontos.filter(function (x) { return T0 + x.off - x.dur - lat - agora < 300; });
+      if (atrasados.length) {
+        var minT = 0; prontos.forEach(function (x) { minT = Math.max(minT, x.dur - x.off); });
+        throw new Error(atrasados.length + ' comando(s) não dão tempo de chegar nesse horário (o mais longe precisa de ' + Math.ceil(minT / 1000) + ' s). Escolha um horário mais tarde ou use "Enviar já".');
+      }
+      var enviados = 0, falhas = [], fim = 0;
+      function atualiza() {
+        var h = '✅ <b>Tudo agendado.</b> Etapa 1 chega às <b>' + seqFmtHora(T0) + '</b> (hora do servidor).' + cfg.passos.map(function (p, i) { return '<br>' + (i + 1) + '. ' + seqEsc(p.nome) + ' chega às ' + seqFmtHora(T0 + pl.off[i]); }).join('');
+        h += '<br>📤 Enviados: <b>' + enviados + '</b>/' + prontos.length + (falhas.length ? ' · ❌ ' + falhas.length + ' falha(s)' : '');
+        if (erros.length) { h += '<br>⚠️ ' + erros.length + ' não ficaram prontos (' + seqEsc(erros.slice(0, 3).join(' | ')) + (erros.length > 3 ? ' ...' : '') + ')'; }
+        if (falhas.length) { h += '<br>' + seqEsc(falhas.slice(0, 3).join(' | ')); }
+        if (enviados + falhas.length >= prontos.length) { h += '<br>🏁 Fim da sequência.'; }
+        seqLog(h);
+      }
+      atualiza();
+      prontos.forEach(function (x) {
+        var delay = T0 + x.off - x.dur - lat - seqSrv();
+        var tentativa = 0;
+        function enviar() {
+          if (st.cancel) { return; }
+          if (window.__ORK_CAPTCHA_BLOQUEADO__) { setTimeout(enviar, 2000); return; }
+          window.jQuery.ajax({ url: '/game.php?village=' + x.v.id + '&screen=place&ajaxaction=popup_command&h=' + window.csrf_token + '&client_time=' + Math.round(seqSrv() / 1e3), data: x.dados, type: 'POST', dataType: 'json', headers: { 'TribalWars-Ajax': 1 } })
+            .done(function (r) {
+              if (r && r.error) {
+                if (r.error == _('9a07c3a91c3f2b7a6a8bc675d1bcb913') && tentativa < 4) { tentativa++; setTimeout(enviar, 1050); return; }
+                falhas.push(x.v.coord + '→' + x.alvo.coord + ': ' + String([].concat(r.error).join(' ')).slice(0, 50));
+              } else { enviados++; }
+              atualiza();
+            })
+            .fail(function (xhr) { if (tentativa < 2) { tentativa++; setTimeout(enviar, 600); return; } falhas.push(x.v.coord + '→' + x.alvo.coord + ': erro ' + (xhr && xhr.status)); atualiza(); });
+        }
+        st.timers.push(seqTimerPreciso(enviar, Math.max(0, delay)));
+      });
+      st.rodando = false; st.agendado = true;
+    } catch (e) {
+      seqLog('⚠️ ' + (e && e.message ? e.message : e));
+    }
+    if (btnGo) { btnGo.disabled = false; }
+    if (st) { st.rodando = false; }
+  }
+  function seqCancelar() {
+    var st = window.__ORK_SEQ__; if (!st) { return; }
+    st.cancel = true; (st.timers || []).forEach(function (t) { clearTimeout(t); }); st.rodando = false;
+    seqLog('⏹ Sequência cancelada. O que já tinha sido enviado segue o curso.');
+    var b = document.getElementById('ork-seq-go'); if (b) { b.disabled = false; }
+  }
+
+  // ---------- interface ----------
+  function seqLerDom() {
+    var c = seqLer(); var ps = [];
+    document.querySelectorAll('#ork-seq .ork-seq-passo').forEach(function (el, i) {
+      function v(s) { var x = el.querySelector(s); return x ? x.value : ''; }
+      var cust = {}; el.querySelectorAll('.sq-u').forEach(function (inp) { var n = parseInt(inp.value, 10); if (n > 0) { cust[inp.getAttribute('data-u')] = n; } });
+      ps.push({ custom: cust, nome: v('.sq-nome'), grupo: v('.sq-grupo'), tpl: v('.sq-tpl') || 'full', qtd: Math.max(1, parseInt(v('.sq-qtd'), 10) || 1), nob: v('.sq-nob') || '0', nn: Math.max(2, parseInt(v('.sq-nn'), 10) || 4), gs: Math.max(0, parseInt(v('.sq-gs'), 10) || 0), gms: Math.max(0, parseInt(v('.sq-gms'), 10) || 0) });
+    });
+    if (ps.length) { c.passos = ps; }
+    var m = document.querySelector('#ork-seq input[name=ork-seq-modo]:checked'); c.modo = m && m.value === 'hora' ? 'hora' : 'ja';
+    c.hora = (document.getElementById('ork-seq-hora') || {}).value || ''; c.ms = (document.getElementById('ork-seq-ms') || {}).value || '';
+    seqGravar(c); return c;
+  }
+  function seqRender() {
+    var box = document.getElementById('ork-seq-passos'); if (!box) { return; }
+    var c = seqLer(), gr = window.__ORK_SEQ_GRUPOS__ || [];
+    var inp = 'background:#111;border:1px solid #444;color:#eee;border-radius:6px;padding:4px 6px;font-size:12px';
+    box.innerHTML = c.passos.map(function (p, i) {
+      var optG = '<option value="">Todas as aldeias</option>' + gr.map(function (g) { return '<option value="' + seqEsc(g.nome) + '"' + (g.nome === p.grupo ? ' selected' : '') + '>' + seqEsc(g.nome) + '</option>'; }).join('');
+      if (p.grupo && !gr.some(function (g) { return g.nome === p.grupo; })) { optG += '<option value="' + seqEsc(p.grupo) + '" selected>' + seqEsc(p.grupo) + '</option>'; }
+      var salv = seqTplsSalvos();
+      var optT = Object.keys(SEQ_TPLS).map(function (k) { return '<option value="' + k + '"' + (k === p.tpl ? ' selected' : '') + '>' + SEQ_TPLS[k].n + '</option>'; }).join('') +
+        Object.keys(salv).map(function (k) { return '<option value="u:' + seqEsc(k) + '"' + (p.tpl === 'u:' + k ? ' selected' : '') + '>💾 ' + seqEsc(k) + '</option>'; }).join('');
+      var gridC = '';
+      if (p.tpl === 'custom') {
+        gridC = '<div style="margin-top:7px;padding:7px 8px;border:1px dashed rgba(255,196,0,.35);border-radius:8px;font-size:10.5px;color:#999"><div style="margin-bottom:5px">Quantas tropas mandar de cada (0 = não manda; número alto, ex.: 100000 = manda tudo que tiver):</div><div style="display:flex;gap:6px;flex-wrap:wrap">' +
+          seqUnidadesMundo().map(function (u) { return '<label style="text-align:center">' + SEQ_UNI_N[u] + '<br><input class="sq-u" data-u="' + u + '" type="number" min="0" value="' + ((p.custom || {})[u] || '') + '" placeholder="0" style="' + inp + ';width:70px"></label>'; }).join('') +
+          '</div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input class="sq-tplnome" placeholder="nome do template" style="' + inp + ';width:150px"><button type="button" class="sq-tplsalvar" data-i="' + i + '" style="background:#232323;color:#FFC400;border:1px solid #3a3a3a;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:11px;font-weight:700">💾 Salvar como template</button><button type="button" class="sq-tplcampos" data-i="' + i + '" style="background:#232323;color:#ccc;border:1px solid #3a3a3a;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:11px">📥 Copiar dos campos de tropas</button></div></div>';
+      } else if (/^u:/.test(p.tpl || '')) {
+        gridC = '<div style="margin-top:6px;font-size:10.5px;color:#999">' + Object.keys(seqTplsSalvos()[p.tpl.slice(2)] || {}).map(function (u) { return SEQ_UNI_N[u] + ' ' + seqTplsSalvos()[p.tpl.slice(2)][u]; }).join(' · ') + ' <button type="button" class="sq-tplapagar" data-i="' + i + '" style="margin-left:8px;background:#2a1010;color:#ff6b6b;border:1px solid #4a1c1c;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:10.5px">🗑 apagar template</button></div>';
+      }
+      var ult = i === c.passos.length - 1;
+      return '<div class="ork-seq-passo" style="border:1px solid rgba(255,196,0,.3);border-radius:10px;padding:9px 10px;margin-bottom:6px;background:rgba(0,0,0,.25)">' +
+        '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><b style="color:#ffd84d">' + (i + 1) + '.</b><input class="sq-nome" id="ork-seq-p' + i + '-nome" value="' + seqEsc(p.nome) + '" style="' + inp + ';flex:1;font-weight:700">' +
+          '<button type="button" class="sq-rm" id="ork-seq-p' + i + '-rm" title="Remover etapa" style="background:#2a1010;color:#ff6b6b;border:1px solid #4a1c1c;border-radius:6px;padding:3px 9px;cursor:pointer">✕</button></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;font-size:10.5px;color:#999">' +
+          '<label>Grupo<br><select class="sq-grupo" id="ork-seq-p' + i + '-grupo" style="' + inp + ';min-width:170px">' + optG + '</select></label>' +
+          '<label>Template de tropas<br><select class="sq-tpl" id="ork-seq-p' + i + '-tpl" style="' + inp + '">' + optT + '</select></label>' +
+          '<label>Qtd. por alvo<br><input class="sq-qtd" id="ork-seq-p' + i + '-qtd" type="number" min="1" value="' + p.qtd + '" style="' + inp + ';width:60px"></label>' +
+          '<label>Nobre<br><select class="sq-nob" id="ork-seq-p' + i + '-nob" style="' + inp + '"><option value="0"' + (p.nob === '0' ? ' selected' : '') + '>Sem nobre</option><option value="1"' + (p.nob === '1' ? ' selected' : '') + '>Normal (1 nobre)</option><option value="N"' + (p.nob === 'N' ? ' selected' : '') + '>NT (trem)</option></select></label>' +
+          '<label>Nobres no NT<br><input class="sq-nn" id="ork-seq-p' + i + '-nn" type="number" min="2" max="5" value="' + p.nn + '" style="' + inp + ';width:55px"></label>' +
+        '</div>' + gridC +
+        (ult ? '' : '<div style="margin-top:6px;font-size:10.5px;color:#999">⏱ A etapa seguinte chega <input class="sq-gs" id="ork-seq-p' + i + '-gs" type="number" min="0" value="' + p.gs + '" style="' + inp + ';width:52px"> s <input class="sq-gms" id="ork-seq-p' + i + '-gms" type="number" min="0" max="999" value="' + p.gms + '" style="' + inp + ';width:60px"> ms depois desta</div>') +
+      '</div>';
+    }).join('');
+  }
+  async function seqCarregarGrupos() {
+    try { window.__ORK_SEQ_GRUPOS__ = await gerLerGrupos(); seqRender(); } catch (e) {}
+  }
+  function seqCaixa() {
+    if (document.getElementById('ork-seq')) { return; }
+    var ancora = document.getElementById('ork-loop-ataque') || document.getElementById('amxRepeatBtn');
+    if (!ancora || !ancora.parentNode) { return; }
+    var c = seqLer(), inp = 'background:#111;border:1px solid #444;color:#eee;border-radius:6px;padding:4px 6px;font-size:12px';
+    var aberto = false; try { aberto = localStorage.getItem('ork_seq_aberto') === '1'; } catch (e) {}
+    var caixa = document.createElement('div');
+    caixa.id = 'ork-seq';
+    caixa.style.cssText = 'margin-top:10px;padding:10px 12px;background:rgba(255,196,0,.05);border:1px solid rgba(255,196,0,.28);border-radius:10px;font-family:"Segoe UI",Arial,sans-serif;color:#ddd';
+    caixa.innerHTML =
+      '<button type="button" id="ork-seq-toggle" style="width:100%;text-align:left;background:transparent;border:none;color:#ffd84d;font-weight:800;font-size:12.5px;cursor:pointer;padding:2px 0;font-family:inherit">' + (aberto ? '▾' : '▸') + ' 🧩 Sequência de ataques por grupos (Limpezas → Nobres)</button>' +
+      '<div id="ork-seq-corpo" style="display:' + (aberto ? 'block' : 'none') + ';margin-top:6px">' +
+      '<div style="font-size:10.5px;color:#999;margin-bottom:8px;line-height:1.45">Cada etapa usa um <b>grupo do jogo</b> (ex.: "Sem Nobre" e "Com Nobre"), um template e a quantidade por alvo. Os alvos são os da caixa de coordenadas acima e o tipo (Ataque/Apoio) é o escolhido acima. Cada alvo recebe a etapa 1, e a etapa 2 chega no intervalo escolhido. Com 1 etapa só, vira um "Mass Attack": você escolhe a quantidade e ele calcula pelo mais longe.</div>' +
+      '<div id="ork-seq-passos"></div>' +
+      '<button type="button" id="ork-seq-add" style="background:#232323;color:#FFC400;border:1px solid #3a3a3a;border-radius:7px;padding:5px 12px;cursor:pointer;font-weight:700;font-size:11px">＋ Adicionar etapa</button>' +
+      '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:11.5px">' +
+        '<label style="cursor:pointer"><input type="radio" name="ork-seq-modo" id="ork-seq-modo-ja" value="ja"' + (c.modo === 'ja' ? ' checked' : '') + '> ⚡ Enviar já (calcula pelo mais longe)</label>' +
+        '<label style="cursor:pointer"><input type="radio" name="ork-seq-modo" id="ork-seq-modo-hora" value="hora"' + (c.modo === 'hora' ? ' checked' : '') + '> 🕒 Horário de chegada</label>' +
+        '<input id="ork-seq-hora" placeholder="HH:MM:SS" value="' + seqEsc(c.hora) + '" style="' + inp + ';width:84px"><input id="ork-seq-ms" placeholder="ms" type="number" min="0" max="999" value="' + seqEsc(c.ms) + '" style="' + inp + ';width:62px">' +
+      '</div>' +
+      '<div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap">' +
+        '<button type="button" id="ork-seq-prev" style="flex:1;min-width:110px;background:#232323;color:#FFC400;border:1px solid #3a3a3a;border-radius:7px;padding:7px 8px;cursor:pointer;font-weight:700;font-size:11.5px">🔍 Prévia (não envia)</button>' +
+        '<button type="button" id="ork-seq-go" style="flex:2;min-width:150px;background:linear-gradient(100deg,#FFB800,#FFDD55);color:#141200;border:none;border-radius:7px;padding:7px 8px;cursor:pointer;font-weight:800;font-size:12px">▶ Iniciar sequência</button>' +
+        '<button type="button" id="ork-seq-stop" style="min-width:90px;background:#2a1010;color:#ff6b6b;border:1px solid #4a1c1c;border-radius:7px;padding:7px 8px;cursor:pointer;font-weight:700;font-size:11.5px">⏹ Cancelar</button>' +
+      '</div>' +
+      '</div>' +
+      '<div id="ork-seq-log" style="display:none;margin-top:8px;font-size:11px;line-height:1.5;color:#ccc;background:rgba(0,0,0,.3);border-radius:8px;padding:8px 10px"></div>';
+    var depois = document.getElementById('ork-loop-ataque') || ancora;
+    depois.parentNode.insertBefore(caixa, depois.nextSibling);
+    seqRender(); seqCarregarGrupos();
+    caixa.addEventListener('input', function () { seqLerDom(); });
+    caixa.addEventListener('change', function (e) {
+      var cc = seqLerDom();
+      if (e.target && e.target.classList && e.target.classList.contains('sq-tpl')) {
+        var ix = Array.prototype.indexOf.call(document.querySelectorAll('#ork-seq .ork-seq-passo'), e.target.closest('.ork-seq-passo')), pp = cc.passos[ix], tp = SEQ_TPLS[pp && pp.tpl];
+        if (tp && tp.nob) { pp.nob = tp.nob; if (tp.nn) { pp.nn = tp.nn; } }
+        seqGravar(cc); seqRender();
+      }
+    });
+    caixa.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t.id === 'ork-seq-toggle') {
+        var corpo = document.getElementById('ork-seq-corpo'), abre = corpo.style.display === 'none';
+        corpo.style.display = abre ? 'block' : 'none'; t.textContent = (abre ? '▾' : '▸') + ' 🧩 Sequência de ataques por grupos (Limpezas → Nobres)';
+        try { localStorage.setItem('ork_seq_aberto', abre ? '1' : '0'); } catch (e2) {}
+      }
+      else if (t.id === 'ork-seq-add') { var cc = seqLerDom(); cc.passos.push(seqPasso('Etapa ' + (cc.passos.length + 1), 'full', 1, '0', 0, 0)); seqGravar(cc); seqRender(); }
+      else if (/^ork-seq-p\d+-rm$/.test(t.id || '')) { var cr = seqLerDom(), ix = parseInt(t.id.replace(/\D/g, ''), 10); if (cr.passos.length > 1) { cr.passos.splice(ix, 1); seqGravar(cr); seqRender(); } }
+      else if (t.classList && t.classList.contains('sq-tplsalvar')) {
+        var cs = seqLerDom(), pi = parseInt(t.getAttribute('data-i'), 10), nome = (t.parentNode.querySelector('.sq-tplnome') || {}).value || '';
+        nome = nome.trim(); if (!nome) { seqLog('⚠️ Dê um nome pro template antes de salvar.'); return; }
+        if (!Object.keys(cs.passos[pi].custom || {}).length) { seqLog('⚠️ Preencha pelo menos uma tropa antes de salvar.'); return; }
+        var tl = seqTplsSalvos(); tl[nome] = cs.passos[pi].custom; seqTplsSalvar(tl); cs.passos[pi].tpl = 'u:' + nome; seqGravar(cs); seqRender(); seqLog('💾 Template "' + seqEsc(nome) + '" salvo — agora aparece na lista de todas as etapas.');
+      }
+      else if (t.classList && t.classList.contains('sq-tplcampos')) {
+        var cf = seqLerDom(), pj = parseInt(t.getAttribute('data-i'), 10), cu = {};
+        SEQ_UNI.forEach(function (k) { var el = document.getElementById(k), v = el ? parseInt(el.value, 10) : parseInt(localStorage.getItem(k), 10); if (v > 0) { cu[k] = v; } });
+        cf.passos[pj].custom = cu; seqGravar(cf); seqRender();
+      }
+      else if (t.classList && t.classList.contains('sq-tplapagar')) {
+        var cd = seqLerDom(), pk = parseInt(t.getAttribute('data-i'), 10), nm = String(cd.passos[pk].tpl || '').slice(2), tt = seqTplsSalvos(); delete tt[nm]; seqTplsSalvar(tt);
+        cd.passos.forEach(function (x) { if (x.tpl === 'u:' + nm) { x.tpl = 'full'; } }); seqGravar(cd); seqRender();
+      }
+      else if (t.id === 'ork-seq-prev') { seqPrevia(); }
+      else if (t.id === 'ork-seq-go') { seqExecutar(seqLerDom()); }
+      else if (t.id === 'ork-seq-stop') { seqCancelar(); }
+    });
+  }
+  async function seqPrevia() {
+    var cfg = seqLerDom();
+    seqLog('🔎 Calculando a prévia...');
+    try { seqLog('🔍 <b>Prévia</b> (nada foi enviado)<br>' + seqResumo(cfg, await seqPlanejar(cfg))); } catch (e) { seqLog('⚠️ ' + (e && e.message ? e.message : e)); }
   }
   async function nobAldeias(grupo) {
     var base = '/game.php?village=' + game_data.village.id + '&screen=overview_villages&mode=combined&group=' + encodeURIComponent(grupo || '0');
