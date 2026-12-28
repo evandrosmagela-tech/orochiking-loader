@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OROCHIKING - Painel Unificado
 // @namespace    orochiking.painel
-// @version      323.0
+// @version      325.0
 // @description  Painel único (preto/dourado) OROCHIKING. Abre pela bolinha no canto, navega e ativa cada script no lugar certo (com confirmação de 1 clique pra não cair no bloqueio de popup), com monitor de captcha (alerta visual + sonoro contínuo).
 // @match        https://*/game.php*
 // @match        http://*/game.php*
@@ -280,7 +280,7 @@
      rodando — sem depender de adivinhar se o GitHub já propagou.
      No Console (F12) digite:  __ORK_VERSAO__
   ============================================================ */
-  window.__ORK_VERSAO__ = 323;
+  window.__ORK_VERSAO__ = 325;
   try { localStorage.removeItem('Alvos_Muralha'); } catch (e) {} // v83: lista antiga do Farm Hard que só crescia
 
   /* ============================================================
@@ -373,6 +373,26 @@
   })();
 
   var ORK_NOVIDADES = [
+    {
+      id: '2026-12-28-v325',
+      data: '28/12/2026',
+      titulo: '🛡 Revide: não revida amigos, tribo, aliados nem suas contas',
+      itens: [
+        '🛡 O Revide agora pula automaticamente: <b>suas contas do navegador</b> (sempre), <b>amigos</b>, <b>jogadores da sua tribo</b> e <b>tribos aliadas/PNA</b>. Cada proteção pode ser desmarcada, menos a das suas contas.',
+        '📝 Quando pula alguém, o motivo aparece no log do Revide.'
+      ]
+    },
+    {
+      id: '2026-12-28-v324',
+      data: '28/12/2026',
+      titulo: '🔥 Revide: ataca de volta quem te ataca',
+      itens: [
+        '🔥 Nova ferramenta <b>Revide</b> (grupo Ataque e nobres): quando um jogador ataca esta conta, ela ataca de volta em rodadas, até acabar.',
+        '🎯 Escolha os alvos: só a aldeia de onde saiu o ataque ou todas as aldeias do jogador.',
+        '🏁 Escolha o fim: conquistar com nobres, demolir tudo (catapultas/aríetes) ou demolir e depois conquistar.',
+        '🚫 Lista de jogadores que nunca são revidados, limite de rodadas por aldeia e botão para ler os ataques na hora. Precisa de Conta Premium.'
+      ]
+    },
     {
       id: '2026-12-24-v323',
       data: '24/12/2026',
@@ -26740,6 +26760,16 @@
       destino: 'ataque'
     },
     {
+      id: 'revide',
+      nome: 'Revide',
+      abrev: 'Revide',
+      icone: '🔥',
+      dica: 'Quando alguém ataca esta conta, ela ataca de volta em rodadas, até conquistar ou demolir tudo (você escolhe). Precisa de Conta Premium. Tem lista de jogadores que nunca devem ser revidados.',
+      checar: checaRevide,
+      rodar: rodarRevide,
+      destino: null
+    },
+    {
       id: 'desviar',
       nome: 'Desviar Tropas',
       abrev: 'Desviar Tropas',
@@ -27147,7 +27177,7 @@
 
   var ORK_SECOES = [
     ['🌾 Farm', ['farmar', 'radar', 'farmdormindo', 'keypress', 'coletorhard', 'coletorfarm', 'demolir', 'atacabarb', 'lasaque']],
-    ['⚔️ Ataque e nobres', ['ataque', 'desviar', 'nobrebb', 'noblaplayer', 'nobmassa', 'etiquetador', 'snipe', 'agendador', 'defender', 'apoiador']],
+    ['⚔️ Ataque e nobres', ['ataque', 'desviar', 'revide', 'nobrebb', 'noblaplayer', 'nobmassa', 'etiquetador', 'snipe', 'agendador', 'defender', 'apoiador']],
     ['🗺️ Coleta', ['coleta', 'barbaras', 'perfil', 'coletarank', 'separador', 'ocultar']],
     ['🏰 Conta', ['gerente', 'recrutador', 'consind', 'mercadopp', 'pesqmassa', 'construcao', 'recacademia', 'balanceador', 'cunhar', 'rename', 'privacidade', 'cancelar']],
     ['⚡ Automações Speeds', ['n0n1', 'n9', 'kr', 'kb', 'n4', 'auto247']]
@@ -27825,6 +27855,355 @@
     setTimeout(leve, 20000 + Math.floor(Math.random() * 15000));
   }
   orkAAIniciar();
+
+  // =====================================================================
+  // 🔥 REVIDE (v324): quem ataca esta conta é atacado de volta, em rodadas, até acabar
+  // =====================================================================
+  var REV_CFG = 'ork_rev_cfg', REV_EST = 'ork_rev_estado', REV_LID = 'ork_rev_lider';
+  function revCfg() {
+    var c = {}; try { c = JSON.parse(localStorage.getItem(REV_CFG) || '{}') || {}; } catch (e) {}
+    return {
+      on: !!c.on, fim: ['conquistar', 'demolir', 'demolir_conquistar'].indexOf(c.fim) >= 0 ? c.fim : 'conquistar',
+      alvos: c.alvos === 'todas' ? 'todas' : 'origem', ign: String(c.ign || ''), maxRod: Math.max(1, Math.min(60, parseInt(c.maxRod, 10) || 12)),
+      aldRod: Math.max(1, Math.min(30, parseInt(c.aldRod, 10) || 3)), limpezas: Math.max(1, Math.min(5, parseInt(c.limpezas, 10) || 1)),
+      nn: Math.max(1, Math.min(5, parseInt(c.nn, 10) || 4)), tpl: String(c.tpl || 'padrao'),
+      protAmigos: c.protAmigos !== false, protTribo: c.protTribo !== false, protAliados: c.protAliados !== false
+    };
+  }
+  function revCfgGravar(c) { try { localStorage.setItem(REV_CFG, JSON.stringify(c)); } catch (e) {} }
+  function revEstado() { var e = null; try { e = JSON.parse(localStorage.getItem(REV_EST) || 'null'); } catch (x) {} if (!e || typeof e !== 'object') { e = {}; } e.alvos = e.alvos || {}; e.log = e.log || []; return e; }
+  function revGravar(e) { try { if (e.log.length > 60) { e.log = e.log.slice(-60); } localStorage.setItem(REV_EST, JSON.stringify(e)); } catch (x) {} try { if (window.__ORK_REV_PINTAR__) { window.__ORK_REV_PINTAR__(); } } catch (x2) {} }
+  function revLog(e, t) { e.log.push(seqFmtHora(Date.now()).slice(0, 8) + ' ' + t); }
+  function revIgnorados(cfg) { return String(cfg.ign || '').split(/[\n,;]+/).map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean); }
+  var REV_UNI_PADRAO = { axe: 1e5, light: 1e5, marcher: 1e5, ram: 1e5, catapult: 1e5, knight: 1e5, spy: 5 };
+  function revUnidades(cfg) { if (/^u:/.test(cfg.tpl)) { var t = seqTplsSalvos()[cfg.tpl.slice(2)]; if (t) { return t; } } return REV_UNI_PADRAO; }
+  function revDoc(html) { return new DOMParser().parseFromString(html, 'text/html'); }
+  function revBase() { return '/game.php?village=' + game_data.village.id + '&'; }
+
+
+  // ---- proteção: nunca revidar amigos, tribo, aliados nem as contas do próprio navegador ----
+  function revMinhasContas() { try { return JSON.parse(localStorage.getItem('ork_rev_minhas') || '[]') || []; } catch (e) { return []; } }
+  async function revProtecao() {
+    var c = window.__ORK_REV_PROT__; if (c && Date.now() - c.ts < 600000) { return c; }
+    var p = { ts: Date.now(), amigos: {}, aliados: {}, triboMinha: String((game_data.player || {}).ally || '0') };
+    try { var d = await balGetDoc(revBase() + 'screen=buddies'); [].forEach.call(d.querySelectorAll('#content_value a[href*="screen=info_player"]'), function (a) { p.amigos[(a.textContent || '').trim().toLowerCase()] = 1; }); } catch (e) {}
+    try {
+      var d2 = await balGetDoc(revBase() + 'screen=ally&mode=contracts');
+      [].forEach.call(d2.querySelectorAll('#content_value table'), function (t) {
+        var ant = t.previousElementSibling, cab = t.querySelector('th'), ctx = ((ant && ant.textContent) || '') + ' ' + ((cab && cab.textContent) || '');
+        if (/guerra|war|inimig|enem|krieg/i.test(ctx) || !/alian|aliad|pacto|pna|nap|ally|allian|b\u00fcndnis/i.test(ctx)) { return; }
+        [].forEach.call(t.querySelectorAll('a[href*="info_ally"]'), function (a) { var m = (a.getAttribute('href') || '').match(/[?&]id=(\d+)/); if (m) { p.aliados[m[1]] = 1; } });
+      });
+    } catch (e) {}
+    window.__ORK_REV_PROT__ = p; return p;
+  }
+  async function revMotivoProtegido(cfg, id, nome) {
+    var n = String(nome || '').trim().toLowerCase();
+    if (revMinhasContas().indexOf(n) >= 0) { return 'é uma das suas contas'; }
+    if (!cfg.protAmigos && !cfg.protTribo && !cfg.protAliados) { return ''; }
+    var p = await revProtecao();
+    if (cfg.protAmigos && p.amigos[n]) { return 'é seu amigo'; }
+    if (cfg.protTribo || cfg.protAliados) {
+      var tr = '0';
+      try { var d = await balGetDoc(revBase() + 'screen=info_player&id=' + id), a = d.querySelector('#content_value a[href*="screen=info_ally"]'), m = a && (a.getAttribute('href') || '').match(/[?&]id=(\d+)/); tr = m ? m[1] : '0'; } catch (e) {}
+      if (tr !== '0') {
+        if (cfg.protTribo && p.triboMinha !== '0' && tr === p.triboMinha) { return 'é da sua tribo'; }
+        if (cfg.protAliados && p.aliados[tr]) { return 'é de tribo aliada/PNA'; }
+      }
+    }
+    return '';
+  }
+  // ---- 1) detecção: lê a tela de Recebidos ----
+  function revLerRecebidosDoc(doc) {
+    var linhas = [].slice.call(doc.querySelectorAll('#incomings_table tr')), out = [];
+    var cab = linhas.length ? [].slice.call(linhas[0].querySelectorAll('th')).map(function (th) { return (th.textContent || '').trim(); }) : [];
+    var iOri = -1, iJog = -1;
+    cab.forEach(function (t, i) { if (iOri < 0 && /origem|origin|herkunft/i.test(t)) { iOri = i; } if (iJog < 0 && /jogador|player|spieler/i.test(t)) { iJog = i; } });
+    linhas.forEach(function (tr) {
+      var tds = tr.querySelectorAll('td'); if (!tds.length) { return; }
+      var oriCel = iOri >= 0 && tds[iOri] ? tds[iOri] : null, jogCel = iJog >= 0 && tds[iJog] ? tds[iJog] : null;
+      var vl = [].slice.call(tr.querySelectorAll('a[href*="screen=info_village"]'));
+      var oriA = oriCel ? oriCel.querySelector('a[href*="info_village"]') : (vl[1] || null);
+      var jogA = jogCel ? jogCel.querySelector('a[href*="info_player"]') : tr.querySelector('a[href*="screen=info_player"]');
+      if (!oriA || !jogA) { return; }
+      var mo = (oriA.getAttribute('href') || '').match(/[?&]id=(\d+)/), mj = (jogA.getAttribute('href') || '').match(/[?&]id=(\d+)/);
+      var cc = (oriA.textContent || '').match(/(\d{1,3})\|(\d{1,3})/);
+      if (!mo || !mj || !cc) { return; }
+      out.push({ jogadorId: mj[1], jogador: (jogA.textContent || '').trim(), origemId: mo[1], origemCoord: cc[1] + '|' + cc[2] });
+    });
+    return out;
+  }
+  async function revAldeiasDoJogador(id) {
+    var d = await balGetDoc(revBase() + 'screen=info_player&id=' + id), out = [], vis = {};
+    [].slice.call(d.querySelectorAll('#content_value a[href*="screen=info_village"]')).forEach(function (a) {
+      var m = (a.getAttribute('href') || '').match(/[?&]id=(\d+)/), c = (a.textContent || '').match(/(\d{1,3})\|(\d{1,3})/);
+      if (m && c && !vis[m[1]]) { vis[m[1]] = 1; out.push({ id: m[1], coord: c[1] + '|' + c[2] }); }
+    });
+    return out;
+  }
+  function revAddAldeia(alvo, v, cfg, origem) {
+    if (alvo.aldeias[v.id]) { if (origem) { alvo.aldeias[v.id].origem = true; } return false; }
+    alvo.aldeias[v.id] = { id: v.id, coord: v.coord, origem: !!origem, fase: cfg.fim === 'conquistar' ? 'limpar' : 'demolir', rod: 0, limp: 0, tChecar: 0, pend: false, feito: '' };
+    return true;
+  }
+  async function revProcessarAtaques(lista, externo) {
+    var cfg = revCfg(), est = revEstado(), ign = revIgnorados(cfg), meuId = String((game_data.player || {}).id || ''), novos = 0;
+    for (var i = 0; i < lista.length; i++) {
+      var a = lista[i];
+      if (String(a.jogadorId) === meuId || ign.indexOf(String(a.jogador).toLowerCase()) >= 0) { continue; }
+      var al = est.alvos[a.jogadorId];
+      if (!al && est.prot && est.prot[a.jogadorId]) { continue; }
+      if (!al) {
+        var mot = ''; try { mot = await revMotivoProtegido(cfg, a.jogadorId, a.jogador); } catch (e) {}
+        if (mot) { est.prot = est.prot || {}; est.prot[a.jogadorId] = mot; revLog(est, '🛡 ' + a.jogador + ' não será revidado: ' + mot); continue; }
+      }
+      if (!al) {
+        al = est.alvos[a.jogadorId] = { id: String(a.jogadorId), nome: a.jogador, aldeias: {}, criado: Date.now(), externo: !!externo };
+        revLog(est, '🎯 Novo alvo: ' + a.jogador + (externo ? ' (avisado por outra conta)' : ''));
+        if (!externo) { try { window.postMessage({ orkRevide: { tipo: 'novo', jogadorId: String(a.jogadorId), nome: a.jogador, mundo: game_data.world, eu: (game_data.player || {}).name, aldeias: [{ id: a.origemId, coord: a.origemCoord }] } }, '*'); } catch (e) {} }
+      }
+      if (revAddAldeia(al, { id: a.origemId, coord: a.origemCoord }, cfg, true)) { novos++; }
+      if (cfg.alvos === 'todas' && !al.todas) {
+        al.todas = true;
+        try { var vs = await revAldeiasDoJogador(a.jogadorId); vs.forEach(function (v) { revAddAldeia(al, v, cfg, false); }); revLog(est, '📋 ' + al.nome + ': ' + vs.length + ' aldeia(s) no perfil'); }
+        catch (e) { al.todas = false; revLog(est, '⚠ não li as aldeias de ' + al.nome); }
+      }
+    }
+    revGravar(est); return novos;
+  }
+  async function revDetectar() {
+    var r = await fetch(revBase() + 'screen=overview_villages&mode=incomings&subtype=attacks&type=unignored&page=-1', { credentials: 'include' });
+    var html = await r.text(), doc = revDoc(html);
+    if (!/incomings_table/.test(html)) { return { n: 0, nota: 'sem tela de Recebidos' }; }
+    var lista = revLerRecebidosDoc(doc); await revProcessarAtaques(lista, false); return { n: lista.length };
+  }
+
+  // ---- 2) consultas de estado ----
+  async function revDono(id) {
+    try {
+      var d = await balGetDoc(revBase() + 'screen=info_village&id=' + id), a = d.querySelector('#content_value a[href*="screen=info_player"]');
+      if (!a) { return { jogadorId: '0', nome: '(bárbara)' }; }
+      var m = (a.getAttribute('href') || '').match(/[?&]id=(\d+)/); return { jogadorId: m ? m[1] : '0', nome: (a.textContent || '').trim() };
+    } catch (e) { return { erro: String(e && e.message || e) }; }
+  }
+  async function revEdificios(coord, relBase) {
+    try {
+      var d = await balGetDoc(revBase() + 'screen=report&mode=attack'), melhor = null;
+      [].slice.call(d.querySelectorAll('#report_list tr, table.vis tr')).forEach(function (tr) {
+        var a = tr.querySelector('a[href*="view="]'); if (!a) { return; }
+        var m = (a.getAttribute('href') || '').match(/[?&]view=(\d+)/); if (!m) { return; }
+        var id = parseInt(m[1], 10); if (id <= (relBase || 0) || (tr.textContent || '').indexOf('(' + coord + ')') < 0) { return; }
+        if (!melhor || id > melhor) { melhor = id; }
+      });
+      if (!melhor) { return null; }
+      var rp = await balGetDoc(revBase() + 'screen=report&view=' + melhor), total = 0, achou = false;
+      [].slice.call(rp.querySelectorAll('#attack_spy_buildings_left tr, #attack_spy_buildings_right tr')).forEach(function (tr) {
+        var tds = tr.querySelectorAll('td'); if (tds.length < 2) { return; }
+        var n = parseInt((tds[tds.length - 1].textContent || '').replace(/\D/g, ''), 10); if (!isNaN(n)) { total += n; achou = true; }
+      });
+      return achou ? { total: total, relId: melhor } : null;
+    } catch (e) { return null; }
+  }
+  async function revMaiorRelatorio() {
+    try {
+      var d = await balGetDoc(revBase() + 'screen=report&mode=attack'), mx = 0;
+      [].slice.call(d.querySelectorAll('a[href*="view="]')).forEach(function (a) { var m = (a.getAttribute('href') || '').match(/[?&]view=(\d+)/); if (m) { mx = Math.max(mx, parseInt(m[1], 10)); } });
+      return mx;
+    } catch (e) { return 0; }
+  }
+
+  // ---- 3) envio de comandos (mesmo caminho do Ataque Mass: consulta → confirmação → envio) ----
+  async function revPrep(v, alvo, want, snob, esc) {
+    var jq = window.jQuery, t0 = Date.now();
+    var r1 = await seqAjax({ type: 'GET', url: '/game.php?village=' + v.id + '&screen=place&ajax=command&target=' + alvo.id + '&client_time=' + Math.round(seqSrv() / 1e3), dataType: 'json', headers: { 'TribalWars-Ajax': 1 } });
+    if (!r1.ok || !r1.a || r1.a.error) { return { erro: 'consulta: ' + ((r1.a && r1.a.error) || r1.b) }; }
+    var $d = jq(r1.a.response.dialog), tr = {};
+    $d.serialize().split('&').forEach(function (s) { tr[s.split('=')[0]] = s.split('=')[1]; });
+    var all = function (u) { return parseInt(jq('#unit_input_' + u, $d).data('all-count'), 10) || 0; };
+    var mundo = []; jq("[id^='unit_input_']", $d).each(function () { var u = String(this.id).replace('unit_input_', ''); if (u && mundo.indexOf(u) === -1) { mundo.push(u); } });
+    var xy = alvo.coord.split('|'); tr.x = xy[0]; tr.y = xy[1];
+    var soma = 0;
+    mundo.forEach(function (u) { if (u === 'snob') { return; } var w = want[u] || 0, q = Math.min(all(u), w); tr[u] = q; soma += q; });
+    if (snob) {
+      if (all('snob') < 1) { return { erro: 'sem nobre em casa' }; }
+      tr.snob = 1; var el = Math.min(all('light'), esc || 0); if (mundo.indexOf('light') >= 0) { tr.light = el; }
+    } else { tr.snob = 0; if (soma < 1) { return { erro: 'sem tropas em casa' }; } }
+    tr.attack = 'l';
+    var r2 = await seqAjax({ type: 'POST', url: '/game.php?village=' + v.id + '&screen=place&ajax=confirm&h=' + window.csrf_token + '&client_time=' + Math.round(seqSrv() / 1e3), data: tr, dataType: 'json', headers: { 'TribalWars-Ajax': 1 } });
+    var rtt = Date.now() - t0;
+    if (!r2.ok || !r2.a || r2.a.error) { return { erro: 'confirmação: ' + ((r2.a && r2.a.error) || r2.b) }; }
+    var dlg = r2.a.response.dialog;
+    var tempo = jq('table.vis:eq(0) tr', dlg).filter(function () { return jq(this).find('td:eq(0)').text().indexOf('Dura') !== -1; }).find('td:eq(1)').text().trim() || jq('table.vis:eq(0) tr:eq(3) td:eq(1)', dlg).text();
+    var dur = seqDur(tempo); if (dur == null) { return { erro: 'não li a duração' }; }
+    return { ok: true, dados: jq(dlg).serialize(), dur: dur, rtt: rtt };
+  }
+  function revEnviar(v, dados) {
+    return new Promise(function (ok) {
+      var tent = 0;
+      (function go() {
+        window.jQuery.ajax({ url: '/game.php?village=' + v.id + '&screen=place&ajaxaction=popup_command&h=' + window.csrf_token + '&client_time=' + Math.round(seqSrv() / 1e3), data: dados, type: 'POST', dataType: 'json', headers: { 'TribalWars-Ajax': 1 } })
+          .done(function (r) {
+            if (r && r.error) { if (r.error == _('9a07c3a91c3f2b7a6a8bc675d1bcb913') && tent < 4) { tent++; setTimeout(go, 1050); return; } ok({ erro: String([].concat(r.error).join(' ')).slice(0, 60) }); } else { ok({ ok: true }); }
+          })
+          .fail(function (x) { if (tent < 2) { tent++; setTimeout(go, 600); return; } ok({ erro: 'erro ' + (x && x.status) }); });
+      })();
+    });
+  }
+  async function revMinhasAldeias() {
+    var c = window.__ORK_REV_ALD__; if (c && Date.now() - c.ts < 90000) { return c.l; }
+    var l = await nobAldeias('0'); window.__ORK_REV_ALD__ = { ts: Date.now(), l: l }; return l;
+  }
+  function revDist(a, b) { var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); }
+
+  // ---- 4) uma rodada contra uma aldeia ----
+  async function revRodada(est, alvo, ald, cfg) {
+    var agora = Date.now();
+    if (ald.pend) {
+      var dono = await revDono(ald.id);
+      if (dono.erro) { ald.tChecar = agora + 60000; return; }
+      if (dono.jogadorId !== alvo.id) { ald.feito = 'conquistada'; revLog(est, '🏁 ' + ald.coord + ' (' + alvo.nome + ') deixou de ser dele'); return; }
+      if (ald.fase === 'demolir') {
+        var ed = await revEdificios(ald.coord, ald.relBase); ald.edif = ed ? ed.total : null;
+        if (ed) { revLog(est, '🧱 ' + ald.coord + ': soma dos níveis dos prédios = ' + ed.total); }
+        if (ed && ed.total <= 1) {
+          if (cfg.fim === 'demolir') { ald.feito = 'demolida'; revLog(est, '🏁 ' + ald.coord + ' demolida'); return; }
+          ald.fase = 'nobrar';
+        }
+      }
+      if (ald.fase === 'limpar' && ald.limp >= cfg.limpezas) { ald.fase = 'nobrar'; }
+      ald.pend = false;
+      if (ald.rod >= cfg.maxRod) { ald.feito = 'limite'; revLog(est, '⏹ ' + ald.coord + ': chegou no limite de ' + cfg.maxRod + ' rodadas'); return; }
+    }
+    var minhas = await revMinhasAldeias(), alvoV = { id: ald.id, coord: ald.coord };
+    var xy = ald.coord.split('|'), pos = { x: +xy[0], y: +xy[1] };
+    minhas = minhas.slice().sort(function (a, b) { return revDist(a, pos) - revDist(b, pos); });
+    ald.rod++;
+    if (ald.fase === 'nobrar') {
+      var cand = minhas.filter(function (v) { return (v.tropas.snob || 0) >= 1; }).slice(0, cfg.nn);
+      if (!cand.length) { revLog(est, '⚠ ' + ald.coord + ': sem nobres em nenhuma aldeia — vou limpar de novo e tentar depois'); ald.fase = 'limpar'; ald.limp = 0; ald.tChecar = agora + 120000; return; }
+      var prep = [], rts = [];
+      for (var i = 0; i < cand.length; i++) { var p = await revPrep(cand[i], alvoV, {}, true, 25); if (p.ok) { prep.push({ v: cand[i], p: p }); rts.push(p.rtt); } await seqSleep(200 + Math.random() * 150); }
+      if (!prep.length) { revLog(est, '⚠ ' + ald.coord + ': nobres não ficaram prontos'); ald.tChecar = agora + 90000; return; }
+      rts.sort(function (a, b) { return a - b; }); var lat = Math.max(10, Math.min(400, Math.round(rts[Math.floor(rts.length / 2)] / 2)));
+      var mx = 0; prep.forEach(function (x) { mx = Math.max(mx, x.p.dur); });
+      var T0 = seqSrv() + mx + 2500 + lat;
+      prep.forEach(function (x, ix) { seqTimerPreciso(function () { revEnviar(x.v, x.p.dados); }, Math.max(0, T0 + ix * 350 - x.p.dur - lat - seqSrv())); });
+      ald.pend = true; ald.tChecar = Date.now() + mx + 2500 + lat + prep.length * 350 + 10000;
+      revLog(est, '👑 ' + ald.coord + ': ' + prep.length + ' nobre(s) a caminho (rodada ' + ald.rod + ')');
+      ald.fase = 'limpar'; ald.limp = 0; // se não conquistar, limpa de novo antes de outra tentativa
+      return;
+    }
+    var want = revUnidades(cfg), usados = 0, maxDur = 0;
+    if (ald.fase === 'demolir' && ald.relBase == null) { ald.relBase = await revMaiorRelatorio(); }
+    if (ald.fase === 'demolir') { ald.relBase = await revMaiorRelatorio(); }
+    var cands = minhas.filter(function (v) { var t = v.tropas || {}; return ((t.axe || 0) + (t.light || 0) + (t.ram || 0) + (t.catapult || 0) + (t.marcher || 0) + (t.knight || 0)) >= 50; }).slice(0, cfg.aldRod);
+    if (!cands.length) { revLog(est, '⚠ ' + ald.coord + ': sem tropas ofensivas nas minhas aldeias'); ald.rod--; ald.tChecar = agora + 120000; return; }
+    for (var j = 0; j < cands.length; j++) {
+      var q = await revPrep(cands[j], alvoV, want, false, 0);
+      if (q.ok) { var e = await revEnviar(cands[j], q.dados); if (e.ok) { usados++; maxDur = Math.max(maxDur, q.dur); } else { revLog(est, '⚠ envio ' + cands[j].coord + ' → ' + ald.coord + ': ' + e.erro); } }
+      else { revLog(est, '⚠ ' + cands[j].coord + ': ' + q.erro); }
+      await seqSleep(250 + Math.random() * 250);
+    }
+    if (!usados) { ald.rod--; ald.tChecar = agora + 90000; return; }
+    if (ald.fase === 'limpar') { ald.limp++; }
+    ald.pend = true; ald.tChecar = Date.now() + maxDur + 20000;
+    revLog(est, '⚔ ' + ald.coord + ' (' + alvo.nome + '): ' + usados + ' ataque(s) ' + (ald.fase === 'demolir' ? 'de demolição' : 'de limpeza') + ' (rodada ' + ald.rod + ')');
+  }
+  async function revCiclo() {
+    var cfg = revCfg(); if (!cfg.on || window.__ORK_REV_RODANDO__) { return; }
+    if (window.__ORK_CAPTCHA_BLOQUEADO__) { return; }
+    var lid = null; try { lid = JSON.parse(localStorage.getItem(REV_LID) || 'null'); } catch (e) {}
+    var aba = window.__ORK_REV_ABA__ = window.__ORK_REV_ABA__ || Math.random().toString(36).slice(2);
+    if (lid && lid.aba !== aba && Date.now() - (lid.ts || 0) < 60000) { return; }
+    try { localStorage.setItem(REV_LID, JSON.stringify({ aba: aba, ts: Date.now() })); } catch (e) {}
+    window.__ORK_REV_RODANDO__ = true;
+    try {
+      var est = revEstado(), agora = Date.now(), ids = Object.keys(est.alvos), feito = false;
+      for (var i = 0; i < ids.length && !feito; i++) {
+        var al = est.alvos[ids[i]], vs = Object.keys(al.aldeias);
+        for (var j = 0; j < vs.length && !feito; j++) {
+          var ald = al.aldeias[vs[j]]; if (ald.feito || (ald.tChecar || 0) > agora) { continue; }
+          feito = true;
+          try { await revRodada(est, al, ald, cfg); } catch (e) { revLog(est, '⚠ erro: ' + (e && e.message ? e.message : e)); ald.tChecar = Date.now() + 90000; if (ald.rod > 0 && !ald.pend) { ald.rod--; } }
+        }
+      }
+      revGravar(est);
+    } finally { window.__ORK_REV_RODANDO__ = false; }
+  }
+  var revUltN = -1;
+  async function revVigia() {
+    var cfg = revCfg(); if (!cfg.on || window.__ORK_CAPTCHA_BLOQUEADO__) { return; }
+    var lid = null; try { lid = JSON.parse(localStorage.getItem(REV_LID) || 'null'); } catch (e) {}
+    if (lid && lid.aba !== window.__ORK_REV_ABA__ && Date.now() - (lid.ts || 0) < 60000) { return; }
+    try {
+      var r = await fetch(revBase() + 'screen=overview', { credentials: 'include' }), h = await r.text(), m = h.match(/"incomings"\s*:\s*"?(\d+)/), n = m ? parseInt(m[1], 10) : 0;
+      if (n > 0 && (n !== revUltN || Date.now() - (window.__ORK_REV_ULTLEIT__ || 0) > 180000)) { window.__ORK_REV_ULTLEIT__ = Date.now(); await revDetectar(); }
+      revUltN = n;
+    } catch (e) {}
+  }
+  function revIniciar() {
+    if (window.__ORK_REV_INI__ || !(window.game_data && game_data.player && game_data.village)) { return; }
+    try { if (window.top !== window.self) { return; } } catch (e) { return; }
+    window.__ORK_REV_INI__ = true;
+    setInterval(revCiclo, 15000 + Math.floor(Math.random() * 3000));
+    setInterval(revVigia, 40000 + Math.floor(Math.random() * 15000));
+    setTimeout(revVigia, 6000 + Math.floor(Math.random() * 4000));
+    // alvos avisados pelo navegador (outras contas espelhadas atacadas)
+    window.addEventListener('message', function (ev) {
+      var d = ev && ev.data && ev.data.orkRevideIn; if (!d || ev.source !== window) { return; }
+      if (d.tipo === 'contas') { try { localStorage.setItem('ork_rev_minhas', JSON.stringify((d.nomes || []).map(function (x) { return String(x).trim().toLowerCase(); }))); } catch (e) {} return; }
+      var cfg = revCfg(); if (!cfg.on || d.mundo !== game_data.world) { return; }
+      revProcessarAtaques((d.aldeias || []).map(function (a) { return { jogadorId: d.jogadorId, jogador: d.nome, origemId: a.id, origemCoord: a.coord }; }), true);
+    });
+  }
+  function checaRevide() { return !!(window.game_data && game_data.village && game_data.village.id); }
+  function rodarRevide() {
+    var velho = document.getElementById('ork-rev-ov'); if (velho) { velho.remove(); }
+    var ov = document.createElement('div'); ov.id = 'ork-rev-ov';
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:2147483500;display:flex;align-items:center;justify-content:center;font-family:"Segoe UI",Arial,sans-serif';
+    var c = revCfg(), inp = 'background:#111;border:1px solid #3a3a3a;color:#eee;border-radius:6px;padding:5px 7px;font-size:12px;font-family:inherit';
+    function opt(v, t, s) { return '<option value="' + v + '"' + (s === v ? ' selected' : '') + '>' + t + '</option>'; }
+    var tpls = Object.keys(seqTplsSalvos()).map(function (n) { return opt('u:' + n, 'Template salvo: ' + seqEsc(n), c.tpl); }).join('');
+    ov.innerHTML = '<div style="background:linear-gradient(160deg,#1a1a1a,#050505);border:1px solid #3a3a3a;border-radius:12px;width:460px;max-width:calc(100vw - 20px);max-height:92vh;overflow:auto;color:#eee;box-shadow:0 14px 34px rgba(0,0,0,.75)">' +
+      '<div style="background:linear-gradient(100deg,#FFB800,#FFDD55 55%,#FFB800);color:#141200;padding:8px 12px;display:flex;align-items:center"><span style="flex:1;font-weight:800;font-size:12.5px;letter-spacing:1px">🔥 REVIDE</span><span id="rv-x" style="cursor:pointer;font-weight:800;font-size:15px">&times;</span></div>' +
+      '<div style="padding:12px;font-size:12px;line-height:1.5">' +
+      '<div style="color:#bbb;margin-bottom:8px">Quando um jogador ataca esta conta, ela ataca de volta, em rodadas, até acabar. Precisa de Conta Premium (usa a tela Recebidos). Fica vigiando enquanto o jogo estiver aberto.</div>' +
+      '<label style="display:flex;gap:7px;align-items:center;cursor:pointer;font-weight:800"><input id="rv-on" type="checkbox"' + (c.on ? ' checked' : '') + '> Revide ligado</label>' +
+      '<div style="margin-top:8px">Parar quando: <select id="rv-fim" style="' + inp + '">' + opt('conquistar', 'conquistar com nobres', c.fim) + opt('demolir', 'demolir tudo (catapultas/aríetes)', c.fim) + opt('demolir_conquistar', 'demolir e depois conquistar', c.fim) + '</select></div>' +
+      '<div style="margin-top:6px">Alvos: <select id="rv-alvos" style="' + inp + '">' + opt('origem', 'só a aldeia de onde saiu o ataque', c.alvos) + opt('todas', 'todas as aldeias do jogador', c.alvos) + '</select></div>' +
+      '<div style="margin-top:6px">Tropas: <select id="rv-tpl" style="' + inp + '">' + opt('padrao', 'Padrão (bárbaro, cav., arq. cav., aríete, catapulta, paladino, 5 exploradores)', c.tpl) + tpls + '</select></div>' +
+      '<div style="margin-top:6px;display:flex;gap:10px;flex-wrap:wrap"><label>Aldeias por rodada <input id="rv-ald" type="number" min="1" max="30" value="' + c.aldRod + '" style="' + inp + ';width:55px"></label><label>Limpezas antes dos nobres <input id="rv-limp" type="number" min="1" max="5" value="' + c.limpezas + '" style="' + inp + ';width:45px"></label><label>Nobres <input id="rv-nn" type="number" min="1" max="5" value="' + c.nn + '" style="' + inp + ';width:45px"></label><label>Máx. rodadas por aldeia <input id="rv-max" type="number" min="1" max="60" value="' + c.maxRod + '" style="' + inp + ';width:55px"></label></div>' +
+      '<div style="margin-top:8px;color:#bbb">Nunca revidar (automático): <b>suas contas do navegador</b> sempre; marque também:</div><div style="display:flex;gap:12px;flex-wrap:wrap"><label><input id="rv-pa" type="checkbox"' + (c.protAmigos ? ' checked' : '') + '> amigos</label><label><input id="rv-pt" type="checkbox"' + (c.protTribo ? ' checked' : '') + '> minha tribo</label><label><input id="rv-pal" type="checkbox"' + (c.protAliados ? ' checked' : '') + '> tribos aliadas/PNA</label></div>' +
+      '<div style="margin-top:8px">Nunca revidar estes jogadores (um por linha):<textarea id="rv-ign" rows="3" style="' + inp + ';width:100%;box-sizing:border-box;margin-top:3px">' + seqEsc(c.ign) + '</textarea></div>' +
+      '<div style="display:flex;gap:6px;margin-top:8px"><button id="rv-salvar" style="flex:1;background:linear-gradient(100deg,#FFB800,#FFDD55);color:#141200;border:none;border-radius:8px;padding:8px 0;cursor:pointer;font-weight:800;font-size:11px">Salvar</button><button id="rv-ler" style="flex:1;background:#232323;color:#FFC400;border:1px solid #3a3a3a;border-radius:8px;padding:8px 0;cursor:pointer;font-weight:700;font-size:11px">🔎 Ler ataques agora</button><button id="rv-limpar" style="flex:1;background:#232323;color:#ff8a80;border:1px solid #3a3a3a;border-radius:8px;padding:8px 0;cursor:pointer;font-weight:700;font-size:11px">🗑 Limpar alvos</button></div>' +
+      '<div id="rv-st" style="margin-top:10px"></div></div></div>';
+    document.body.appendChild(ov);
+    function ler() { return { on: ov.querySelector('#rv-on').checked, fim: ov.querySelector('#rv-fim').value, alvos: ov.querySelector('#rv-alvos').value, tpl: ov.querySelector('#rv-tpl').value, aldRod: ov.querySelector('#rv-ald').value, limpezas: ov.querySelector('#rv-limp').value, nn: ov.querySelector('#rv-nn').value, maxRod: ov.querySelector('#rv-max').value, ign: ov.querySelector('#rv-ign').value, protAmigos: ov.querySelector('#rv-pa').checked, protTribo: ov.querySelector('#rv-pt').checked, protAliados: ov.querySelector('#rv-pal').checked }; }
+    function pintar() {
+      var est = revEstado(), h = '';
+      Object.keys(est.alvos).forEach(function (k) {
+        var al = est.alvos[k], vs = Object.keys(al.aldeias).map(function (x) { return al.aldeias[x]; });
+        var ok = vs.filter(function (a) { return a.feito; }).length;
+        h += '<div style="background:#141414;border:1px solid #2a2a2a;border-radius:8px;padding:6px 8px;margin-bottom:5px"><b>' + seqEsc(al.nome) + '</b> · ' + ok + '/' + vs.length + ' aldeia(s) resolvidas <span class="rv-del" data-k="' + k + '" style="float:right;cursor:pointer;color:#ff8a80">remover</span>' +
+          vs.slice(0, 12).map(function (a) { return '<div style="color:#bbb;font-size:11px">' + a.coord + ' · ' + (a.feito ? '✔ ' + a.feito : (a.fase === 'demolir' ? 'demolindo' : (a.fase === 'nobrar' ? 'nobres' : 'limpando')) + ' · rodada ' + a.rod + (a.edif != null ? ' · prédios ' + a.edif : '')) + '</div>'; }).join('') + (vs.length > 12 ? '<div style="color:#888;font-size:11px">... +' + (vs.length - 12) + '</div>' : '') + '</div>';
+      });
+      if (!h) { h = '<div style="color:#888">Nenhum alvo ainda.</div>'; }
+      h += '<div style="color:#888;font-size:10.5px;white-space:pre-wrap;margin-top:6px;max-height:110px;overflow:auto">' + seqEsc(est.log.slice(-12).join('\n')) + '</div>';
+      ov.querySelector('#rv-st').innerHTML = h;
+      [].forEach.call(ov.querySelectorAll('.rv-del'), function (b) { b.addEventListener('click', function () { var e2 = revEstado(); delete e2.alvos[b.getAttribute('data-k')]; revGravar(e2); }); });
+    }
+    window.__ORK_REV_PINTAR__ = pintar; pintar();
+    ov.querySelector('#rv-x').addEventListener('click', function () { window.__ORK_REV_PINTAR__ = null; ov.remove(); });
+    ov.addEventListener('mousedown', function (e) { if (e.target === ov) { window.__ORK_REV_PINTAR__ = null; ov.remove(); } });
+    ov.querySelector('#rv-salvar').addEventListener('click', function () { revCfgGravar(ler()); var b = ov.querySelector('#rv-salvar'); b.textContent = '✔ Salvo'; setTimeout(function () { b.textContent = 'Salvar'; }, 1200); });
+    ov.querySelector('#rv-ler').addEventListener('click', async function () {
+      revCfgGravar(ler()); var b = ov.querySelector('#rv-ler'); b.textContent = 'lendo...';
+      try { var r = await revDetectar(); b.textContent = r.nota ? '⚠ ' + r.nota : '✔ ' + r.n + ' ataque(s) lido(s)'; } catch (e) { b.textContent = '⚠ erro'; }
+      setTimeout(function () { b.textContent = '🔎 Ler ataques agora'; }, 2500); pintar();
+    });
+    ov.querySelector('#rv-limpar').addEventListener('click', function () { var e2 = revEstado(); e2.alvos = {}; e2.log = []; e2.prot = {}; revGravar(e2); });
+  }
+  revIniciar();
 
   // ---- janelinha de configuração (botão 🚨 no painel) ----
   function orkAAModal(aoFechar) {
