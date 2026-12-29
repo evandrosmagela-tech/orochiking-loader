@@ -2,11 +2,9 @@
 // @name         OROCHIKING - Painel (Loader + Licença)
 // @namespace    orochiking.painel
 // @version      35.0
-// @description  Valida a licença (e-mail da compra + nick) no servidor OROCHIKING e só então abre o Painel (baixado do Cloudflare, criptografado). Inclui o clique automático no hCaptcha (só com licença válida).
+// @description  Valida a licença (e-mail da compra + nick) no servidor OROCHIKING e só então abre o Painel (baixado do Cloudflare, criptografado).
 // @match        https://*/game.php*
 // @match        http://*/game.php*
-// @match        https://*.hcaptcha.com/*checkbox*
-// @match        https://*.hcaptcha.com/*captcha*
 // @include      *://*.tribalwars.com.br/*
 // @include      *://tribalwars.com.br/*
 // @include      *://*.tribalwars.net/*
@@ -124,40 +122,6 @@
   'use strict';
 
   /* ============================================================
-     v35: hCAPTCHA AUTOMÁTICO (dentro do loader, só com licença válida)
-     Dentro do iframe do hCaptcha este loader NÃO abre o painel: só clica na
-     caixinha "Não sou um robô" — e SÓ se existir uma licença válida guardada
-     (a mesma que o painel usa; ela é renovada pelas páginas do jogo a cada
-     hora e apagada assim que a licença cai/vence). Sem licença: não clica.
-  ============================================================ */
-  if (/(^|\.)hcaptcha\.com$/i.test(location.hostname)) {
-    try {
-      if (location.href.indexOf('checkbox') === -1) { return; }
-      var FOLGA_HC = 168 * 3600000; // mesma folga offline do loader (7 dias, nunca além do vencimento)
-      var licHcOk = false, licHcUlt = 0;
-      var licenciadoHc = function () {
-        if (Date.now() - licHcUlt < 5000) { return licHcOk; }
-        licHcUlt = Date.now();
-        try {
-          var l = JSON.parse(GM_getValue('ork_lic', 'null'));
-          licHcOk = !!(l && l.chave && l.email && (!l.expiraMs || Date.now() < l.expiraMs) && (Date.now() - (l.conferida || 0)) < FOLGA_HC);
-        } catch (e) { licHcOk = false; }
-        return licHcOk;
-      };
-      var iv = setInterval(function () {
-        try {
-          var cb = document.querySelector('#checkbox');
-          if (!cb) { return; }
-          if (cb.getAttribute('aria-checked') === 'true') { clearInterval(iv); return; }
-          if (!licenciadoHc()) { return; }
-          if (cb.offsetParent !== null && cb.getAttribute('aria-checked') === 'false') { cb.click(); }
-        } catch (e) {}
-      }, 500);
-    } catch (e) {}
-    return;
-  }
-
-  /* ============================================================
      v29: MODO VÍDEO (privacidade) — esconde a página IMEDIATAMENTE
      (document-start), ANTES de pintar o nick, se o Modo Vídeo do painel
      estiver ligado. O painel revela a página já mascarada. Isso mata o
@@ -196,12 +160,7 @@
     // confere se saiu versão nova do painel a cada X minutos (arquivo de poucos bytes, grátis)
     versaoMinutos: 20,
     // servidor fora/bloqueado: usa a última licença confirmada por até X horas (nunca além do vencimento)
-    folgaOfflineHoras: 168,
-    // MODO EMERGÊNCIA — só quando o servidor de licenças está fora e não há licença guardada:
-    // abre o painel aberto do GitHub (se ele existir lá). Depois que o servidor voltar e você
-    // apagar o arquivo do GitHub, pode trocar pra false.
-    emergenciaGithub: false,
-    urlPainelGithub: 'https://raw.githubusercontent.com/evandrosmagela-tech/orochiking-loader/main/planejadororochiking.js'
+    folgaOfflineHoras: 168
   };
 
   var W = (typeof unsafeWindow !== 'undefined') ? unsafeWindow : window;
@@ -219,7 +178,7 @@
   function chamar(corpo, cb) {
     GM_xmlhttpRequest({
       method: 'GET',
-      url: CONFIG.urlPainel + '?email=' + encodeURIComponent(String(corpo.email || '')) + '&nick=' + encodeURIComponent(nickAtual()) + '&mundo=' + encodeURIComponent(mundoAtual()),
+      url: CONFIG.urlPainel + '?email=' + encodeURIComponent(String(corpo.email || '')) + '&nick=' + encodeURIComponent(nickAtual()) + '&mundo=' + encodeURIComponent(mundoAtual()) + '&loader=' + encodeURIComponent(CONFIG.versaoLoader),
       timeout: 20000,
       onload: function (res) {
         var j = null; try { j = JSON.parse(res.responseText); } catch (e) {}
@@ -252,7 +211,7 @@
     return l;
   }
   function guardarLic(j) {
-    var l = { email: emailSalvo(), nick: nickAtual(), chave: j.chave, expira: j.expira, expiraMs: j.expira_ms || 0, conferida: Date.now() };
+    var l = { email: emailSalvo(), nick: nickAtual(), chave: j.chave, expira: j.expira, expiraMs: j.expira_ms || 0, conferida: Date.now(), passe: j.passe || '', passeExp: j.passe_exp || 0 };
     gravarGM('ork_lic', l); return l;
   }
   function licencaCaiu() { apagarGM('ork_lic'); apagarGM('ork_copia'); }
@@ -288,15 +247,24 @@
     });
   }
   // devolve (via cb) o painel criptografado da versão mais nova, baixando só se mudou
-  function painelCifrado(cb) {
+  // v35: o servidor só entrega o painel cifrado com um "passe" (vale 1h) que vem junto com a licença válida.
+  function comPasse(lic, cb) {
+    if (lic && lic.passe && (lic.passeExp || 0) - Date.now() > 120000) { cb(lic.passe); return; }
+    conferirLicenca(true, function (l2) { cb((l2 && l2.passe) || (lic && lic.passe) || ''); });
+  }
+  function painelCifrado(lic, cb) {
     var cache = lerGM('ork_painel_enc'), chk = lerGM('ork_painel_chk') || {};
     if (cache && cache.dados && Date.now() - (chk.quando || 0) < CONFIG.versaoMinutos * 60000) { cb(cache, null); return; }
-    baixar(CONFIG.urlArquivos + 'versao.json?t=' + Math.floor(Date.now() / 60000), function (txt, st) {
+    comPasse(lic, function (passe) { painelCifradoComPasse(passe, cache, cb); });
+  }
+  function painelCifradoComPasse(passe, cache, cb) {
+    var pq = passe ? '&p=' + encodeURIComponent(passe) : '';
+    baixar(CONFIG.urlArquivos + 'versao.json?t=' + Math.floor(Date.now() / 60000) + pq, function (txt, st) {
       var v = null; try { v = JSON.parse(txt); } catch (e) {}
       if (!v || !v.arquivo) { if (cache && cache.dados) { cb(cache, null); } else { cb(null, 'não consegui ver a versão do painel (HTTP ' + st + ')'); } return; }
       gravarGM('ork_painel_chk', { quando: Date.now(), versao: v.versao });
       if (cache && cache.dados && cache.versao === v.versao) { cb(cache, null); return; }
-      baixar(CONFIG.urlArquivos + v.arquivo, function (dados, st2) {
+      baixar(CONFIG.urlArquivos + v.arquivo + (v.arquivo.indexOf('?') >= 0 ? '&' : '?') + 'p=' + encodeURIComponent(passe || ''), function (dados, st2) {
         if (!dados) { if (cache && cache.dados) { cb(cache, null); } else { cb(null, 'não consegui baixar o painel (HTTP ' + st2 + ')'); } return; }
         var novo = { versao: v.versao, dados: dados.trim(), quando: Date.now() };
         gravarGM('ork_painel_enc', novo);
@@ -376,8 +344,8 @@
   }
   // abre o painel com a chave da licença (rebusca a licença 1 vez se a chave mudou)
   function abrirPainel(lic, jaTentou) {
-    painelCifrado(function (pc, erro) {
-      if (!pc) { if (!usarCopiaAntiga(erro) && !usarEmergencia(erro)) { caixa('Não foi possível baixar o painel agora (' + erro + '). Recarregue a página em instantes.'); } return; }
+    painelCifrado(lic, function (pc, erro) {
+      if (!pc) { if (!usarCopiaAntiga(erro)) { caixa('Não foi possível baixar o painel agora (' + erro + '). Recarregue a página em instantes.'); } return; }
       decifrar(pc.dados, lic.chave).then(function (codigo) {
         tirarCaixa();
         aguardarTela(function () { injetar(codigo, lic); });
@@ -398,7 +366,7 @@
     });
   }
 
-  /* ---------- servidor fora: cópia antiga (loader v31) e modo emergência ---------- */
+  /* ---------- servidor fora: cópia antiga (loader v31) ---------- */
   function usarCopiaAntiga(motivo) {
     var c = lerGM('ork_copia'), nick = nickAtual();
     if (c && c.codigo && c.codigo.indexOf('__ORK_VERSAO__') !== -1 && c.nick && c.nick.toLowerCase() === nick.toLowerCase() &&
@@ -409,18 +377,6 @@
       return true;
     }
     return false;
-  }
-  function usarEmergencia(motivo) {
-    if (!CONFIG.emergenciaGithub || !emailSalvo()) { return false; }
-    caixa('Servidor de licenças fora do ar — abrindo o painel pelo modo emergência...');
-    baixar(CONFIG.urlPainelGithub + '?t=' + Math.floor(Date.now() / 600000), function (cod, st) {
-      if (!cod || cod.indexOf('__ORK_VERSAO__') === -1) { caixa('Não foi possível checar sua licença agora (' + motivo + '). Recarregue a página em instantes.'); return; }
-      tirarCaixa();
-      console.warn('[OROCHIKING] servidor de licenças indisponível (' + motivo + ') — painel aberto pelo modo emergência.');
-      gravarGM('ork_copia', { quando: Date.now(), conferida: Date.now(), nick: nickAtual(), email: emailSalvo(), expiraMs: 0, expira: 'modo emergência', codigo: cod });
-      aguardarTela(function () { injetar(cod, { nick: nickAtual(), expira: 'modo emergência' }); });
-    });
-    return true;
   }
 
   /* ============================================================
@@ -478,6 +434,7 @@
 
   /* ---------- início ---------- */
   function iniciar() {
+    apagarGM('ork_copia'); // v35: cópia do painel em texto puro não é mais guardada (nem lida)
     var nick = nickAtual();
     if (!nick) {
       // sessão caída (sem game_data): injeta o painel SEM licença liberada — o painel trava sozinho,
@@ -496,7 +453,7 @@
       if (negado) { mostrarNegado(negado); return; }
       if (lic) { abrirPainel(lic); return; }
       // servidor fora e sem licença guardada: cópia antiga (v31) ou modo emergência
-      if (!usarCopiaAntiga(erro) && !usarEmergencia(erro)) { caixa('Não foi possível checar sua licença agora (' + erro + '). Recarregue a página em instantes.'); }
+      if (!usarCopiaAntiga(erro)) { caixa('Não foi possível checar sua licença agora (' + erro + '). Recarregue a página em instantes.'); }
     });
   }
 
